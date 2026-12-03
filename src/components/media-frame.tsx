@@ -50,7 +50,8 @@ export function MediaFrame({
 
   // Catalogue cut-outs on white and line drawings must not sit on a colour
   // wash; only the studio scenes get the blurred continuation.
-  const plain = src.startsWith("/images/products/");
+  const revocable = src.startsWith("/catalogue-image/");
+  const plain = revocable || src.startsWith("/images/products/");
 
   return (
     <div className={`media-frame${plain ? " media-frame-plain" : ""} ${className}`.trim()}>
@@ -70,6 +71,7 @@ export function MediaFrame({
         alt={alt}
         fill
         sizes={sizes}
+        unoptimized={revocable}
         priority={priority}
         className="media-frame-image"
       />

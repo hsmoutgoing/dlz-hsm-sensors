@@ -3,6 +3,7 @@ import { useTranslations, getI18n } from "@/lib/i18n/server";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/page-hero";
+import { FactoryMap } from "@/components/factory-map";
 import { ContactForm } from "@/components/contact-form";
 import { INTENTS, type Intent } from "@/lib/contact-schema";
 import { products } from "@/lib/products";
@@ -71,7 +72,7 @@ export default async function ContactPage({ searchParams }: PageProps) {
           {/* Sidebar */}
           <aside id="direct-contact" tabIndex={-1} className="scroll-mt-24 lg:col-span-4">
             <div className="rounded-lg border border-ink-200 bg-ink-50 p-6">
-              <h2 className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-500">
+              <h2 className="text-base font-semibold text-ink-900">
                 {tx("Direct contact")} </h2>
               <dl className="mt-4 space-y-4">
                 <div>
@@ -124,7 +125,7 @@ export default async function ContactPage({ searchParams }: PageProps) {
             </div>
 
             <div className="mt-5 rounded-lg border border-ink-200 bg-white p-6">
-              <h2 className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-500">
+              <h2 className="text-base font-semibold text-ink-900">
                 {tx("Factory")} </h2>
               <address className="mt-3 not-italic text-[13.5px] leading-relaxed text-ink-800">
                 {tx(site.legalName)}
@@ -135,6 +136,7 @@ export default async function ContactPage({ searchParams }: PageProps) {
                 <br />
                 {tx(site.address.countryName)}
               </address>
+              <FactoryMap address={[site.address.street, site.address.city, site.address.region, site.address.countryName].join(", ")} />
             </div>
 
             <div className="mt-5 rounded-lg border border-ink-200 bg-white p-6">

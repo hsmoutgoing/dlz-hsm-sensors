@@ -8,16 +8,24 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "test:catalogue": "node --conditions=react-server --test scripts/catalogue-workflow.test.mjs",
     "content:build": "node scripts/build-redirects.mjs",
     "prebuild": "node scripts/build-redirects.mjs"
   },
   "dependencies": {
+    "@ant-design/cssinjs": "2.1.2",
+    "@ant-design/nextjs-registry": "1.3.0",
+    "@electric-sql/pglite": "0.6.1",
     "@react-three/drei": "10.0.6",
     "@react-three/fiber": "9.1.2",
     "@vercel/speed-insights": "^2.1.0",
+    "antd": "6.7.2",
     "next": "16.4.5",
+    "postgres": "3.4.10",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "sharp": "0.35.5",
     "three": "0.171.0",
     "zod": "3.24.1"
   },
@@ -27,6 +35,7 @@
     "@types/react": "19.0.7",
     "@types/react-dom": "19.0.3",
     "@types/three": "0.171.0",
+    "jiti": "2.7.0",
     "tailwindcss": "4.3.4",
     "typescript": "5.7.3"
   }

@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:06.000
+HSM10 · Flow. Moving liquid carries heat away from the probe. The switch detects the change without a paddle.
+
+00:00:06.000 --> 00:00:12.000
+HWS10 · Point level. A magnetic float follows the liquid surface. As it passes a reed inside the rod, the contact closes.
+
+00:00:12.000 --> 00:00:18.000
+HPS10 · Continuous level. A submerged probe measures the pressure of the liquid above it. For a known density, that pressure gives the level.
+
+00:00:18.000 --> 00:00:24.000
+PCC100 · Pressure. The controller displays pressure locally. Relay outputs let the control system act on set-points.

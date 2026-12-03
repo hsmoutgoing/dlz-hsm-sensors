@@ -54,8 +54,9 @@ export interface Product {
   readonly highlights: readonly string[];
   /** Ordered spec groups; the first group is rendered open */
   readonly specs: readonly SpecGroup[];
-  /** Primary image path under /public/images/products */
+  /** Primary static image or same-origin published catalogue asset. */
   readonly image: string;
+  readonly imageAlt?: string;
   /** Additional images, if any */
   readonly gallery?: readonly string[];
   /** Optional per-product notes (customisation, ordering, caveats) */

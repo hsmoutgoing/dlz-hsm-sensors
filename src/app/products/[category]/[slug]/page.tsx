@@ -1,6 +1,9 @@
 import { useTranslations, getI18n } from "@/lib/i18n/server";
 import Link from "next/link";
 import { ProductGallery } from "@/components/product-gallery";
+import { ProductViewer } from "@/components/product-viewer";
+import { FilmPlayer } from "@/components/catalogue-film";
+import { getProductMedia } from "@/lib/product-media";
 import { generatedProductGallery } from "@/lib/generated-product-images";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -9,6 +12,7 @@ import { ProductCard } from "@/components/product-card";
 import { JsonLd } from "@/components/json-ld";
 import { getCategory, isCategorySlug } from "@/lib/categories";
 import { getProduct, getProductsByCategory, products } from "@/lib/products";
+import { withPublishedCatalogue, withPublishedCatalogueList } from "@/lib/catalogue/published";
 import { site } from "@/lib/site";
 import { breadcrumbSchema, productSchema } from "@/lib/structured-data";
 import type { Product } from "@/lib/content-types";
@@ -26,8 +30,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const {t} = await getI18n();
   const { slug } = await params;
-  const product = getProduct(slug);
-  if (!product) return {};
+  const base = getProduct(slug);
+  if (!base) return {};
+  const product = await withPublishedCatalogue(base);
 
   const title = `${product.model} ${t(product.name)}${product.variant ? ` — ${t(product.variant)}` : ""}`;
   const url = `/products/${product.category}/${product.slug}`;
@@ -36,7 +41,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const social = {
     title: `${title} | ${site.name}`,
     description,
-    images: [{ url: product.image, alt: `${product.model} ${t(product.name)}` }],
+    images: [{ url: product.image, alt: product.imageAlt ?? `${product.model} ${t(product.name)}` }],
   };
   return {
     title,
@@ -51,13 +56,15 @@ export default async function ProductPage({ params }: PageProps) {
   const tx = (await getI18n()).t;
 
   const { category: categorySlug, slug } = await params;
-  const product = getProduct(slug);
+  const base = getProduct(slug);
   const category = getCategory(categorySlug);
 
-  if (!product || !category || product.category !== categorySlug) notFound();
+  if (!base || !category || base.category !== categorySlug) notFound();
 
-  const siblings = getProductsByCategory(category.slug).filter((p) => p.slug !== product.slug);
+  const product = await withPublishedCatalogue(base);
+  const siblings = await withPublishedCatalogueList(getProductsByCategory(category.slug).filter((p) => p.slug !== product.slug));
   const related = pickRelated(product, siblings);
+  const media = getProductMedia(product.slug);
   const gallery = [product.image, ...(product.gallery ?? []), ...generatedProductGallery(product.model)];
 
   return (
@@ -104,7 +111,7 @@ export default async function ProductPage({ params }: PageProps) {
 
       <section aria-labelledby="product-heading" className="p3-product-detail mx-auto grid max-w-[1400px] items-start gap-8 px-4 pb-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 lg:px-8 lg:pb-16">
         <div className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-          <ProductGallery images={gallery} name={`${product.model} ${tx(product.name)}`} />
+          <ProductGallery images={gallery} name={`${product.model} ${tx(product.name)}`} primaryAlt={product.imageAlt} />
         </div>
         <div className="min-w-0 lg:col-start-2 lg:row-start-1">
           <h1 id="product-heading" className="text-balance font-semibold tracking-tight text-ink-900">
@@ -192,6 +199,9 @@ export default async function ProductPage({ params }: PageProps) {
               <h2 id="working-principle" tabIndex={-1} className="scroll-mt-24 text-xl font-semibold tracking-tight text-ink-900">
                 {tx("How it works")} </h2>
               <p className="mt-4 text-[14.5px] leading-[1.75] text-ink-700">{tx(product.intro)}</p>
+
+              {media?.view && <ProductViewer key={product.slug} view={media.view} model={product.model} />}
+              {media?.film && <section lang={media.film.language} className="mt-6"><h3 className="mb-3 text-lg font-semibold">{media.film.title}</h3><FilmPlayer film={media.film} /></section>}
 
               {product.notes && product.notes.length > 0 && (
                 <div className="mt-8 rounded-lg border border-ink-200 bg-white px-5 py-4">

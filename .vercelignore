@@ -4,6 +4,7 @@
 # Local build output and dependencies
 /.next
 /node_modules
+/.catalogue-p0/
 
 # Local env files (values are set in the Vercel dashboard)
 .env

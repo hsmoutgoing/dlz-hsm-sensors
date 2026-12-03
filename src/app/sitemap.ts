@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { notePath, selectionNotes } from "@/lib/blog";
 import { categories } from "@/lib/categories";
 import { products } from "@/lib/products";
 import { industries } from "@/lib/industries";
@@ -46,5 +47,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticPages, ...categoryPages, ...productPages, ...industryPages];
+  const notePages: MetadataRoute.Sitemap = selectionNotes.map(note => ({
+    url: `${base}${notePath(note)}`, lastModified: note.published,
+  }));
+  return [...staticPages, { url: `${base}/blog` }, ...notePages, ...categoryPages, ...productPages, ...industryPages];
 }

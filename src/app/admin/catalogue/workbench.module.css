@@ -1,0 +1,51 @@
+.workbench { --desk-ink:#182e3d; --desk-muted:#506473; --desk-line:#c7d4da; --desk-link:#155783; color:var(--desk-ink); }
+.heading,.identity,.controls,.row,.groupHeader,.imageControls { display:flex; align-items:center; flex-wrap:wrap; gap:10px 16px; }
+.heading { justify-content:space-between; margin-bottom:22px; }
+.heading h1 { margin:0; font-size:clamp(26px,3vw,38px); font-weight:650; line-height:1.2; }
+.heading p,.help { margin:6px 0 0; color:var(--desk-muted); line-height:1.65; font-size:.875rem; }
+.identity { font-size:.875rem; overflow-wrap:anywhere; max-width:100%; }
+.grid { display:grid; grid-template-columns:minmax(180px,230px) minmax(0,1fr); gap:22px; align-items:start; }
+.inventory,.sheet { background:white; border:1px solid var(--desk-line); border-radius:6px; min-width:0; }
+.inventory { padding:16px; }
+.inventory h2,.panel h2 { font-size:1.125rem; font-weight:650; }
+.inventory summary { cursor:pointer; font-size:.875rem; padding-block:9px; color:var(--desk-link); }
+.inventory ul { list-style:none; padding:0; margin:0; }
+.inventory li { display:flex; justify-content:space-between; gap:8px; padding:7px 0; border-top:1px solid #e0e7eb; font-size:.875rem; color:var(--desk-muted); }
+.inventory .active { margin:12px 0 6px; padding:8px; border:1px solid #aac6d5; background:#eff6fa; border-radius:4px; color:var(--desk-ink); }
+.sheet { padding:clamp(14px,2.4vw,28px); }
+.row { justify-content:space-between; align-items:flex-start; }
+.row h2 { font-size:1.45rem; font-weight:650; overflow-wrap:anywhere; }
+.row p { color:var(--desk-muted); font-size:.875rem; margin-top:5px; }
+.controls a:not([class*='ant-btn']) { color:var(--desk-link); text-decoration:underline; text-underline-offset:3px; padding-block:8px; }
+.notice { margin:16px 0; }
+.panel { padding-block:19px; margin-top:18px; border-top:1px solid var(--desk-line); }
+.panel > .controls { margin-top:12px; }
+.versionSelect { width:min(100%,270px); }
+.block { padding:22px 0 6px; border-top:1px solid var(--desk-line); }
+.block h3,.comparison h3 { font-size:1rem; font-weight:650; margin:0 0 8px; }
+.block > .help { margin-bottom:16px; }
+.imageControls { align-items:flex-start; margin-top:16px; }
+.image { position:relative; width:min(180px,100%); aspect-ratio:5 / 4; background:#f4f7f8; border:1px solid #e0e7eb; flex:none; }
+.image img { object-fit:contain; }
+.imageFields { flex:1 1 250px; min-width:0; }
+.group { border-top:1px solid #e0e7eb; margin:0 0 22px; padding:10px 0 0; min-width:0; }
+.group legend { width:auto; padding-right:10px; margin:0; font-size:.875rem; font-weight:650; }
+.groupHeader,.specRow { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:0 10px; }
+.specRow { grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) auto; }
+.groupHeader > button,.specRow > button { margin-bottom:24px; }
+.save { padding-top:18px; }
+.comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:12px; }
+.comparison section { background:#f4f7f8; border:1px solid #dfe7eb; border-radius:4px; padding:14px; min-width:0; overflow-wrap:anywhere; }
+.comparison section:last-child { background:#eff6fa; border-color:#bdd4e0; }
+.comparison dl,.comparison p { margin-top:8px; white-space:pre-wrap; }
+.comparison dt { margin-top:8px; font-weight:600; }
+.comparison dd { margin:0; color:var(--desk-muted); }
+.comparison details { margin-top:10px; }
+.comparison summary { cursor:pointer; color:var(--desk-link); }
+.comparison li { margin:5px 0; }
+.history { margin:10px 0 0; padding:0; }
+.history li { list-style:none; border-top:1px solid #e0e7eb; padding:10px 0; overflow-wrap:anywhere; }
+.history time,.revision { color:var(--desk-muted); font-size:.82rem; font-variant-numeric:tabular-nums; }
+.history p { margin:3px 0 0; color:var(--desk-muted); white-space:pre-wrap; }
+@media(max-width:760px) { .grid { grid-template-columns:minmax(0,1fr); gap:12px; } .inventory { order:1; } }
+@media(max-width:530px) { .comparison,.specRow { grid-template-columns:minmax(0,1fr); } .specRow { padding-top:10px; border-top:1px solid #e0e7eb; } .specRow > button { justify-self:start; margin-bottom:14px; } .groupHeader { grid-template-columns:minmax(0,1fr); } .groupHeader > button { justify-self:start; } }

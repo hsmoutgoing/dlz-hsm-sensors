@@ -1,6 +1,6 @@
 # HSM Sensors — English site
 
-Production build of `hsmsensors.com`. Next.js 16 (App Router), React 19,
+Production build of `hsm.caraicrm.com`. Next.js 16 (App Router), React 19,
 Tailwind v4, TypeScript. Content lives in typed TypeScript modules; there is
 no CMS.
 
@@ -29,8 +29,12 @@ or renaming a product, or the old-site redirects will drift.
 | `/about` | Company, principles, capabilities |
 | `/resources` | Output-signal and level-principle references, IP ratings |
 | `/contact` | RFQ form, prefilled when arriving from a product page |
-| `/admin/inquiries` | Password-gated inquiry list |
+| `/blog`, `/blog/[slug]` | English selection notes, worked examples, linked models and model-specific RFQs |
+| `/admin`, `/admin/inquiries` | Password-gated Ant Design inquiry queue, search, filters, details and status changes |
+| `/admin/catalogue` | Prepare and download a new-product draft for review; no direct production writes |
 | `/privacy`, `/terms` | Legal |
+
+Contact includes an opt-in map; About includes a captioned catalogue introduction. The HWS10 page includes an interactive, explicitly non-dimensional schematic. See [release and intake guidance](docs/design-plan/catalogue-release.md).
 
 ## Enquiries
 

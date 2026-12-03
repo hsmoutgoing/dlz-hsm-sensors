@@ -71,7 +71,7 @@ export default function HomePage() {
       <section className="p2-guides p2-wrap">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
           <h2>{tx("Selection guide")}</h2>
-          <Link className="text-sm font-semibold text-brand-700 underline underline-offset-4" href="/resources">{tx("Resources")}</Link>
+          <Link className="text-sm font-semibold text-brand-700 underline underline-offset-4" href="/blog">{tx("Blog")}</Link>
         </div>
         <p className="mb-6 max-w-prose text-ink-600">{tx("Compare measuring principles, output signals and environmental ratings to find a sensor for your application.")}</p>
         <div className="p2-guide-grid">
