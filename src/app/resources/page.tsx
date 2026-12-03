@@ -3,6 +3,7 @@ import { useTranslations, getI18n } from "@/lib/i18n/server";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHero, QuoteCta } from "@/components/page-hero";
+import { notePath, selectionNotes } from "@/lib/blog";
 import { categories } from "@/lib/categories";
 import { products } from "@/lib/products";
 import { site } from "@/lib/site";
@@ -126,6 +127,7 @@ export default function ResourcesPage() {
             { id: "outputs", label: "Output signals" },
             { id: "level-principles", label: "Six level principles, and when each one fails" },
             { id: "ingress-protection", label: "Ingress protection" },
+            { id: "selection-notes", label: "Selection notes" },
             { id: "catalogue", label: "Datasheets, drawings and certificates" },
           ].map(({ id, label }) => (
             <li key={id}>
@@ -254,6 +256,16 @@ export default function ResourcesPage() {
             ))}
           </dl>
         </div>
+      </section>
+
+      <section id="selection-notes" tabIndex={-1} aria-labelledby="selection-notes-heading" className="scroll-mt-24 mx-auto max-w-[1400px] border-t border-ink-200 px-4 py-12 sm:px-6 lg:px-8">
+        <h2 id="selection-notes-heading" className="text-2xl font-semibold tracking-tight">
+          <Link href="/blog" className="text-brand-700 underline underline-offset-4">{tx("Selection notes")}</Link>
+        </h2>
+        <p className="mt-2 text-sm text-ink-600">{tx("Published in English")}</p>
+        <ul className="mt-5 max-w-2xl divide-y divide-ink-200" lang="en">
+          {selectionNotes.map(note => <li key={note.slug}><Link href={notePath(note)} className="block py-3 text-brand-700 underline underline-offset-4">{note.title}</Link></li>)}
+        </ul>
       </section>
 
       {/* Datasheets and certificates */}

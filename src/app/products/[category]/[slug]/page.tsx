@@ -1,6 +1,9 @@
 import { useTranslations, getI18n } from "@/lib/i18n/server";
 import Link from "next/link";
 import { ProductGallery } from "@/components/product-gallery";
+import { ProductViewer } from "@/components/product-viewer";
+import { FilmPlayer } from "@/components/catalogue-film";
+import { getProductMedia } from "@/lib/product-media";
 import { generatedProductGallery } from "@/lib/generated-product-images";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -58,6 +61,7 @@ export default async function ProductPage({ params }: PageProps) {
 
   const siblings = getProductsByCategory(category.slug).filter((p) => p.slug !== product.slug);
   const related = pickRelated(product, siblings);
+  const media = getProductMedia(product.slug);
   const gallery = [product.image, ...(product.gallery ?? []), ...generatedProductGallery(product.model)];
 
   return (
@@ -192,6 +196,9 @@ export default async function ProductPage({ params }: PageProps) {
               <h2 id="working-principle" tabIndex={-1} className="scroll-mt-24 text-xl font-semibold tracking-tight text-ink-900">
                 {tx("How it works")} </h2>
               <p className="mt-4 text-[14.5px] leading-[1.75] text-ink-700">{tx(product.intro)}</p>
+
+              {media?.view && <ProductViewer key={product.slug} view={media.view} model={product.model} />}
+              {media?.film && <section lang={media.film.language} className="mt-6"><h3 className="mb-3 text-lg font-semibold">{media.film.title}</h3><FilmPlayer film={media.film} /></section>}
 
               {product.notes && product.notes.length > 0 && (
                 <div className="mt-8 rounded-lg border border-ink-200 bg-white px-5 py-4">

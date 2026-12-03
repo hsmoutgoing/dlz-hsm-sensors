@@ -7,6 +7,8 @@ import { categories } from "@/lib/categories";
 import { products } from "@/lib/products";
 import { site } from "@/lib/site";
 import styles from "./about.module.css";
+import { FilmPlayer } from "@/components/catalogue-film";
+import { catalogueFilm } from "@/lib/product-media";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t, locale } = await getI18n();
@@ -73,6 +75,11 @@ export default function AboutPage() {
           {gallery.map((image) => <div key={image.src} className={styles.productImage}><Image src={image.src} alt={tx(image.alt)} fill sizes="(max-width: 767px) 50vw, 25vw" /></div>)}
         </div>
         <div className={styles.categoryLinks}>{categories.map((category) => <Link key={category.slug} href={`/products/${category.slug}`}>{tx(category.name)} <span aria-hidden="true">↗</span></Link>)}</div>
+      </section>
+
+      <section lang="en" aria-labelledby="film-title" className="mx-auto grid max-w-[1440px] items-start gap-7 px-[5%] pb-20 lg:grid-cols-[1fr_2fr] lg:gap-14">
+        <div><h2 id="film-title">{catalogueFilm.title}</h2><p className="mt-4 max-w-prose">A 24-second introduction to flow, level and pressure sensing, told through catalogue images and on-screen text. No audio.</p></div>
+        <FilmPlayer film={catalogueFilm} />
       </section>
 
       <section className={styles.trust}>

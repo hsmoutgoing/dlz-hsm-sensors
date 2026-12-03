@@ -11,6 +11,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { productRedirects } from "./product-redirects.mjs";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const MODULES = [
@@ -26,29 +28,9 @@ const MODULES = [
   "motion",
 ];
 
-// The product modules are plain object literals, so the fields we need can
-// be read with targeted regexes rather than by executing the TypeScript.
-const legacy = [];
-
-for (const name of MODULES) {
-  const source = readFileSync(join(root, "src/lib/products", `${name}.ts`), "utf8");
-
-  const slugRe = /slug:\s*"([^"]+)"/g;
-  const legacyRe = /legacyPath:\s*"([^"]+)"/g;
-
-  const slugs = [...source.matchAll(slugRe)].map((m) => m[1]);
-  const paths = [...source.matchAll(legacyRe)].map((m) => m[1]);
-
-  if (slugs.length !== paths.length) {
-    throw new Error(
-      `${name}.ts: ${slugs.length} slugs but ${paths.length} legacyPath values — every product needs one.`,
-    );
-  }
-
-  slugs.forEach((slug, i) => {
-    legacy.push({ source: paths[i], destination: `/products/${name}/${slug}`, permanent: true });
-  });
-}
+const legacy = MODULES.flatMap(name => productRedirects(name,
+  readFileSync(join(root, "src/lib/products", `${name}.ts`), "utf8"),
+));
 
 const out = join(root, "src/redirects.data.json");
 writeFileSync(out, JSON.stringify(legacy, null, 2) + "\n", "utf8");
