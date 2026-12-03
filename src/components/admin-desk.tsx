@@ -9,7 +9,7 @@ import styles from "@/app/admin/desk.module.css";
 
 const links = [
   { href: "/admin/inquiries", name: "Inquiries" },
-  { href: "/admin/catalogue", name: "Product intake" },
+  { href: "/admin/catalogue", name: "Product catalogue" },
 ];
 
 export function AdminDesk({ signedIn, children }: { signedIn: boolean; children: React.ReactNode }) {
@@ -39,7 +39,7 @@ export function AdminDesk({ signedIn, children }: { signedIn: boolean; children:
     <div className={styles.desk}><div className={styles.inner}>
       <div className={styles.topline}>
         <span className={styles.deskName}>{tx("HSM workbench")}</span>
-        {signedIn && <>
+        {signedIn && !pathname.startsWith('/admin/catalogue') && <>
           <nav aria-label={tx("Admin navigation")} className={styles.nav}>{links.map(({ href, name }) =>
             <Link key={href} href={href} prefetch={false} aria-current={pathname === href ? "page" : undefined}>{tx(name)}</Link>)}</nav>
           <Button size="small" loading={busy} onClick={signOut}>{tx("Sign out")}</Button>

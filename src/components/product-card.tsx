@@ -28,8 +28,8 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
     >
       <MediaFrame
         className="product-card-media"
-        src={generatedProductImage(product.model) ?? product.image}
-        alt={`${product.model} ${tx(product.name)}`}
+        src={product.image.startsWith('/catalogue-image/') ? product.image : generatedProductImage(product.model) ?? product.image}
+        alt={product.imageAlt ?? `${product.model} ${tx(product.name)}`}
         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         priority={priority}
       />

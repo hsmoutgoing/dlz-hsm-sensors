@@ -1,5 +1,6 @@
 import { localizeMetadata } from "@/lib/i18n/metadata";
-import { useTranslations, getI18n } from "@/lib/i18n/server";
+import { getI18n } from "@/lib/i18n/server";
+import { withPublishedCatalogueList } from "@/lib/catalogue/published";
 import type { Metadata } from "next";
 import { PageHero, QuoteCta } from "@/components/page-hero";
 import { ProductExplorer } from "@/components/product-explorer";
@@ -17,12 +18,12 @@ export async function generateMetadata(): Promise<Metadata> {
  return localizeMetadata(metadata, t, locale);
 }
 
-export default function ProductsIndexPage() {
-  const tx = useTranslations();
+export default async function ProductsIndexPage() {
+  const { t: tx } = await getI18n();
 
   const counts = categoryCounts();
 
-  const items = products.map((p) => {
+  const items = (await withPublishedCatalogueList(products)).map((p) => {
     const category = getCategory(p.category);
     return {
       slug: p.slug,
@@ -34,6 +35,7 @@ export default function ProductsIndexPage() {
       categoryShort: category?.shortName ?? "",
       summary: p.summary,
       image: p.image,
+      imageAlt: p.imageAlt,
       haystack: p.specs
         .flatMap((g) => [g.title, ...g.rows.map((r) => `${r.label} ${r.value}`)])
         .join(" ")

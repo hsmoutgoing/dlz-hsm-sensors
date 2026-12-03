@@ -16,6 +16,7 @@ export interface ExplorerItem {
   readonly categoryShort: string;
   readonly summary: string;
   readonly image: string;
+  readonly imageAlt?: string;
   /** Flattened spec values, lowercased, used for free-text matching */
   readonly haystack: string;
 }
@@ -135,8 +136,8 @@ export function ProductExplorer({ items, categories }: ProductExplorerProps) {
               >
                 <MediaFrame
                   className="product-card-media"
-                  src={generatedProductImage(item.model) ?? item.image}
-                  alt={`${item.model} ${tx(item.name)}`}
+                  src={item.image.startsWith('/catalogue-image/') ? item.image : generatedProductImage(item.model) ?? item.image}
+                  alt={item.imageAlt ?? `${item.model} ${tx(item.name)}`}
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 />
                 <div className="flex flex-1 flex-col p-5">

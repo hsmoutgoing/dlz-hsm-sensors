@@ -25,5 +25,6 @@ next-env.d.ts.timestamp
 # macOS
 .DS_Store
 
-# local tooling caches
+# Local catalogue database and tooling caches
+/.catalogue-p0/
 .impeccable/

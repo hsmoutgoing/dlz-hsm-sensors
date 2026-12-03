@@ -6,6 +6,7 @@ import { PageHero, QuoteCta } from "@/components/page-hero";
 import { ProductCard } from "@/components/product-card";
 import { categories, getCategory } from "@/lib/categories";
 import { categoryCounts, getProductsByCategory, products } from "@/lib/products";
+import { withPublishedCatalogueList } from "@/lib/catalogue/published";
 
 interface PageProps {
   params: Promise<{ category: string }>;
@@ -39,7 +40,7 @@ export default async function CategoryPage({ params }: PageProps) {
   const category = getCategory(slug);
   if (!category) notFound();
 
-  const items = getProductsByCategory(category.slug);
+  const items = await withPublishedCatalogueList(getProductsByCategory(category.slug));
   const others = categories.filter((c) => c.slug !== category.slug);
   const counts = categoryCounts();
 
@@ -48,7 +49,7 @@ export default async function CategoryPage({ params }: PageProps) {
       <PageHero
         eyebrow={`${tx("Product family")} · ${items.length} ${tx("models")}`}
         title={category.name}
-        image={items[0] ? { src: items[0].image, preserveFraming: true } : undefined}
+        image={items[0] ? { src: items[0].image, alt: items[0].imageAlt, preserveFraming: true } : undefined}
         lede={category.intro}
         breadcrumbs={[
           { label: "Home", href: "/" },
