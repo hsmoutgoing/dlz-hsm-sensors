@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { notePath, selectionNotes } from "@/lib/blog";
 import { categories } from "@/lib/categories";
-import { products } from "@/lib/products";
+import { getPublicProducts, productPath } from "@/lib/catalogue/published";
 import { industries } from "@/lib/industries";
 import { site } from "@/lib/site";
 
@@ -10,7 +10,10 @@ import { site } from "@/lib/site";
  * games — legal pages are still listed, just with a low priority, because
  * they need to be findable by a compliance reviewer.
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const products = await getPublicProducts("en");
   const base = site.url;
   const now = new Date();
 
@@ -34,8 +37,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   const productPages: MetadataRoute.Sitemap = products.map((p) => ({
-    url: `${base}/products/${p.category}/${p.slug}`,
-    lastModified: now,
+    url: `${base}${productPath(p)}`,
+    lastModified: p.modifiedAt ?? now,
     changeFrequency: "monthly",
     priority: 0.7,
   }));

@@ -4,17 +4,15 @@ import { AdminLogin } from "@/components/admin-login";
 import { AdminList } from "@/components/admin-list";
 import { adminCookie, isAdminConfigured, isValidSession } from "@/lib/inquiries/admin-auth";
 import { getInquiryStore } from "@/lib/inquiries/store";
-import { getI18n } from "@/lib/i18n/server";
 import styles from "../desk.module.css";
 
-export const metadata: Metadata = { title: "Inquiries" };
+export const metadata: Metadata = { title: '询盘管理' };
 export const dynamic = "force-dynamic";
 
 export default async function AdminInquiriesPage() {
-  const { t } = await getI18n();
   if (!isAdminConfigured()) return <section className={styles.login}>
-    <h1>{t("Admin access is not configured")}</h1>
-    <p>{t("Set")} <code>ADMIN_PASSWORD</code> {t("to at least 12 characters on the server, then reload this page.")}</p>
+    <h1>询盘后台未启用</h1>
+    <p>请联系管理员在服务器上配置至少 12 个字符的 <code>ADMIN_PASSWORD</code>，然后刷新页面。</p>
   </section>;
   if (!isValidSession((await cookies()).get(adminCookie.name)?.value)) return <AdminLogin />;
 

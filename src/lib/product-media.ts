@@ -17,13 +17,6 @@ export type ProductView = { kind: "reed-switch" } | {
 
 type ProductMedia = { view?: ProductView; film?: CatalogueFilm };
 
-// Explicit catalogue slugs only. Never substitute a sibling's files or guess asset URLs.
-const mediaBySlug: Readonly<Partial<Record<string, ProductMedia>>> = {
-  "hws10-float-level-switch": { view: { kind: "reed-switch" } },
-};
-
-export function getProductMedia(slug: string) { return mediaBySlug[slug]; }
-
 export const catalogueFilm: CatalogueFilm = {
   title: "Four instruments from the HSM catalogue",
   src: "/media/catalogue/measurement-introduction.mp4",
@@ -38,3 +31,12 @@ export const catalogueFilm: CatalogueFilm = {
     "PCC100 · Pressure. The controller displays pressure locally. Relay outputs let the control system act on set-points.",
   ],
 };
+
+// Assign only existing media confirmed to show the exact model.
+const mediaBySlug: Readonly<Partial<Record<string, ProductMedia>>> = {
+  'hws10-float-level-switch': { view: { kind: 'reed-switch' }, film: catalogueFilm },
+};
+
+export function getProductMedia(slug: string): ProductMedia | undefined {
+  return Object.hasOwn(mediaBySlug, slug) ? mediaBySlug[slug] : undefined;
+}

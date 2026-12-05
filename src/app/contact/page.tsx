@@ -1,12 +1,12 @@
 import { localizeMetadata } from "@/lib/i18n/metadata";
-import { useTranslations, getI18n } from "@/lib/i18n/server";
+import { getI18n } from "@/lib/i18n/server";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/page-hero";
 import { FactoryMap } from "@/components/factory-map";
 import { ContactForm } from "@/components/contact-form";
 import { INTENTS, type Intent } from "@/lib/contact-schema";
-import { products } from "@/lib/products";
+import { getPublicProducts } from "@/lib/catalogue/published";
 import { site } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,16 +42,16 @@ export default async function ContactPage({ searchParams }: PageProps) {
 
   // If the visitor arrived from a product page, resolve the family so the
   // form arrives pre-tagged and the enquiry can be routed without asking.
-  const product = modelCode ? findByModelSymbol(modelCode) : undefined;
+  const product = modelCode ? (await getPublicProducts("en")).find(p => p.model.toLowerCase() === modelCode.trim().toLowerCase()) : undefined;
 
   return (
     <>
       <PageHero
         compact
         image={{ src: "/images/about-illustrations/materials.webp" }}
-        eyebrow={tx("Contact")} 
-        title={tx("Send the process conditions")} 
-        lede={tx("Medium, pressure, temperature, pipe or vessel size, and the signal your control system accepts — that is enough for us to come back with a model, a price and a lead time.")} 
+        eyebrow={tx("Contact")}
+        title={tx("Send the process conditions")}
+        lede={tx("Medium, pressure, temperature, pipe or vessel size, and the signal your control system accepts — that is enough for us to come back with a model, a price and a lead time.")}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
         actions={[{ label: "Send the process conditions", href: "#enquiry", primary: true }, { label: "Direct contact", href: "#direct-contact" }]}
       />
@@ -61,10 +61,10 @@ export default async function ContactPage({ searchParams }: PageProps) {
           {/* Form */}
           <div id="enquiry" tabIndex={-1} className="scroll-mt-24 lg:col-span-8">
             <ContactForm
-              key={modelCode}
+              key={product?.slug}
               showIntentShortcuts
               initialIntent={intent}
-              initialModel={modelCode}
+              initialModel={product?.model}
               initialCategory={product?.category}
             />
           </div>
@@ -162,22 +162,13 @@ export default async function ContactPage({ searchParams }: PageProps) {
             </div>
 
             <p className="mt-5 text-[12px] leading-relaxed text-ink-500">
-              {tx("Already know the model?")} {tx(" ")} 
+              {tx("Already know the model?")} {tx(" ")}
               <Link href="/products" className="font-medium text-brand-600 hover:text-brand-700">
-                {tx("Find it in the catalogue")} </Link>{tx(" ")} 
+                {tx("Find it in the catalogue")} </Link>{tx(" ")}
               {tx("and the form arrives pre-filled.")} </p>
           </aside>
         </div>
       </section>
     </>
   );
-}
-
-/**
- * The catalogue keys on slug, but a product page passes the printed model
- * code (HSM10). Match on the model symbol so the family is pre-selected.
- */
-function findByModelSymbol(code: string) {
-  const needle = code.trim().toLowerCase();
-  return products.find((p) => p.model.toLowerCase() === needle);
 }

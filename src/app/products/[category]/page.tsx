@@ -1,12 +1,11 @@
-import { useTranslations, getI18n } from "@/lib/i18n/server";
+import { getI18n } from "@/lib/i18n/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageHero, QuoteCta } from "@/components/page-hero";
 import { ProductCard } from "@/components/product-card";
 import { categories, getCategory } from "@/lib/categories";
-import { categoryCounts, getProductsByCategory, products } from "@/lib/products";
-import { withPublishedCatalogueList } from "@/lib/catalogue/published";
+import { getPublicProducts, hasCompleteStaticFamily, publicCardImage, publicCategoryCounts } from "@/lib/catalogue/published";
 
 interface PageProps {
   params: Promise<{ category: string }>;
@@ -24,11 +23,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const category = getCategory(slug);
   if (!category) return {};
 
-  const count = getProductsByCategory(category.slug).length;
+  const products = await getPublicProducts();
+  const count = products.filter(product => product.category === category.slug).length;
+  const summary = t("{count} models, factory-direct from Xiamen.", { count });
 
   return {
     title: t(category.name),
-    description: `${t(category.tagline)}. ${t("{count} models, factory-direct from Xiamen.", { count })}`,
+    description: hasCompleteStaticFamily(category.slug, products) ? `${t(category.tagline)}. ${summary}` : summary,
     alternates: { canonical: `/products/${category.slug}` },
   };
 }
@@ -40,9 +41,11 @@ export default async function CategoryPage({ params }: PageProps) {
   const category = getCategory(slug);
   if (!category) notFound();
 
-  const items = await withPublishedCatalogueList(getProductsByCategory(category.slug));
+  const products = await getPublicProducts();
+  const items = products.filter(product => product.category === category.slug);
+  const showFamilyOverview = hasCompleteStaticFamily(category.slug, products);
   const others = categories.filter((c) => c.slug !== category.slug);
-  const counts = categoryCounts();
+  const counts = publicCategoryCounts(products);
 
   return (
     <>
@@ -50,7 +53,7 @@ export default async function CategoryPage({ params }: PageProps) {
         eyebrow={`${tx("Product family")} · ${items.length} ${tx("models")}`}
         title={category.name}
         image={items[0] ? { src: items[0].image, alt: items[0].imageAlt, preserveFraming: true } : undefined}
-        lede={category.intro}
+        lede={showFamilyOverview ? category.intro : undefined}
         breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "Products", href: "/products" },
@@ -64,19 +67,19 @@ export default async function CategoryPage({ params }: PageProps) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="text-2xl font-semibold tracking-tight text-ink-900 sm:text-[1.9rem]">
             {tx(items.length)} {tx(items.length === 1 ? "model" : "models")} {tx("in this family")} </h2>
-          <p className="text-[13px] text-ink-500">
-            {tx("Sorted by typical duty — workhorse models first")} </p>
+          {!!items.length && <p className="text-[13px] text-ink-500">
+            {tx("Sorted by typical duty — workhorse models first")} </p>}
         </div>
 
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.map((p, i) => (
-            <ProductCard key={p.slug} product={p} priority={i < 4} />
+            <ProductCard key={p.slug} product={p} image={publicCardImage(p)} priority={i < 4} />
           ))}
         </div>
       </section>
 
       {/* Measured quantities and outputs */}
-      <section className="border-b border-ink-200 bg-white">
+      {showFamilyOverview && <section className="border-b border-ink-200 bg-white">
         <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8">
           <div className="grid gap-8 sm:grid-cols-2">
             <div>
@@ -109,7 +112,7 @@ export default async function CategoryPage({ params }: PageProps) {
             </div>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Cross-navigation */}
       <section className="border-t border-ink-200 bg-ink-50">
@@ -134,7 +137,7 @@ export default async function CategoryPage({ params }: PageProps) {
             ))}
           </ul>
           <p className="mt-6 text-[13px] text-ink-600">
-            {tx("Looking across the whole catalogue instead?")} {tx(" ")} 
+            {tx("Looking across the whole catalogue instead?")} {tx(" ")}
             <Link href="/products" className="font-medium text-brand-600 hover:text-brand-700">
               {tx("See all")} {tx(products.length)} {tx("models →")} </Link>
           </p>

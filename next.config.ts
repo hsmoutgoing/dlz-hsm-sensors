@@ -48,6 +48,8 @@ const nextConfig: NextConfig = {
       { pathname: "/images/**", search: "" },
       { pathname: "/brand/**", search: "" },
       { pathname: "/_next/static/media/**", search: "" },
+      { pathname: "/media/products/hws10-tank-scene.webp", search: "" },
+      { pathname: "/media/products/hws10-sump-scene.webp", search: "" },
     ],
     formats: ["image/avif", "image/webp"],
     deviceSizes: [360, 640, 828, 1080, 1200, 1600, 1920],

@@ -85,11 +85,32 @@ test('image surfaces omit captions in all supported languages', async () => {
   }));
 });
 
+test('the homepage first slide links its bilingual product CTA to the HWS10 detail', async () => {
+  for (const [locale, label, tagline] of [
+    ['zh', '浏览产品', '一根导杆，最多四个液位点。'],
+    ['en', 'Browse product', 'One rod, up to four level points.'],
+  ]) {
+    const response = await fetch(new URL('/', origin), { headers: { Cookie: `hsm-locale=${locale}` }, signal: AbortSignal.timeout(30_000) });
+    assert.equal(response.status, 200);
+    const hero = (await response.text()).match(/<section class="p0-hero[^>]*>[\s\S]*?<\/section>/)?.[0];
+    assert.ok(hero?.includes(tagline));
+    assert.ok(hero?.includes(`href="/products/level/hws10-float-level-switch">${label}</a>`));
+    assert.match(hero, /hws10-sump-scene\.webp/);
+    assert.match(hero, /hws10-hero-cutout\.webp/);
+  }
+});
+
+test('the Chinese HWS10 page uses the approved technical-data jump label', async () => {
+  const page = await render('/products/level/hws10-float-level-switch', 'zh');
+  assert.ok(page.includes('更多技术数据'));
+});
+
 test('Japanese product copy orders the model and category naturally', async () => {
   const page = await render('/products/flow/hsm10-thermal-flow-switch', 'ja');
   assert.ok(page.includes('HSM10の技術仕様'));
   assert.ok(page.includes('流量の全モデル'));
-  assert.ok(page.includes('HSM10 熱式フロースイッチの画像1を表示'));
+  const galleryPage = await render('/products/analytical/dog200-dissolved-oxygen-meter', 'ja');
+  assert.ok(galleryPage.includes('HSM-DOG200 溶存酸素計の画像1を表示'));
 });
 
 for (const [path, snippets] of Object.entries(cases)) {

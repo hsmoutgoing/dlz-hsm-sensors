@@ -1,4 +1,4 @@
-// Offline asset source. Run with Node; only the sibling GLB and WebP are written.
+// Offline asset source. Pass --hero-cutout to render only the transparent homepage image.
 // Relative proportions reconstructed from the exterior line drawing, not fabrication data.
 import * as T from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
@@ -77,8 +77,12 @@ for(const mesh of [glandNut,scene.getObjectByName('Neck wrench flats')]) { const
 lathe('Compression lip',[[.079,.341],[.107,.341],[.108,.365],[.104,.374],[.091,.378],[.079,.375],[.074,.366],[.074,.332]],inox,gland);
 lathe('Cable grommet',[[.076,.334],[.077,.365],[.068,.367],[.052,.362],[.045,.353],[.045,.291],[0,.287]],seal,gland);
 scene.updateMatrixWorld(true);
+if (process.argv.includes('--hero-cutout')) {
+  await renderPoster(scene, new URL('../../public/media/products/hws10-hero-cutout.webp', import.meta.url), { transparent: true });
+  process.exit(0);
+}
 // GLTFExporter only needs these two browser FileReader methods for a texture-free GLB.
 globalThis.FileReader=class { async readAsArrayBuffer(blob){ this.result=await blob.arrayBuffer(); this.onloadend?.(); } };
 const glb=await new GLTFExporter().parseAsync(scene,{binary:true,onlyVisible:true});
-await writeFile(new URL('hws10-exterior.glb',import.meta.url),new Uint8Array(glb));
-await renderPoster(scene,new URL('hws10-exterior.webp',import.meta.url));
+await writeFile(new URL('../../public/media/products/hws10-exterior.glb', import.meta.url), new Uint8Array(glb));
+await renderPoster(scene, new URL('../../src/components/product-detail/hws10-exterior.webp', import.meta.url));

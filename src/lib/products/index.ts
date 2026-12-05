@@ -1,14 +1,14 @@
 import type { CategorySlug, Product } from "@/lib/content-types";
-import { flowProducts } from "@/lib/products/flow";
-import { levelProducts } from "@/lib/products/level";
-import { pressureProducts } from "@/lib/products/pressure";
-import { temperatureProducts } from "@/lib/products/temperature";
-import { ultrasonicProducts } from "@/lib/products/ultrasonic";
-import { gasProducts } from "@/lib/products/gas";
-import { displacementProducts } from "@/lib/products/displacement";
-import { analyticalProducts } from "@/lib/products/analytical";
-import { iotProducts } from "@/lib/products/iot";
-import { motionProducts } from "@/lib/products/motion";
+import { flowProducts } from "./flow";
+import { levelProducts } from "./level";
+import { pressureProducts } from "./pressure";
+import { temperatureProducts } from "./temperature";
+import { ultrasonicProducts } from "./ultrasonic";
+import { gasProducts } from "./gas";
+import { displacementProducts } from "./displacement";
+import { analyticalProducts } from "./analytical";
+import { iotProducts } from "./iot";
+import { motionProducts } from "./motion";
 
 /**
  * The catalogue, assembled in the order products should be offered within

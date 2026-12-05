@@ -4,7 +4,6 @@ import Link from "next/link";
 import { MediaFrame } from "@/components/media-frame";
 import { useMemo, useState } from "react";
 import type { CategorySlug } from "@/lib/content-types";
-import { generatedProductImage } from "@/lib/generated-product-images";
 
 export interface ExplorerItem {
   readonly slug: string;
@@ -34,8 +33,8 @@ interface ProductExplorerProps {
 }
 
 /**
- * Catalogue filter. The list is already in the bundle — 66 models is small
- * enough that searching client-side is instant and needs no API. Keeping
+ * Catalogue filter. The published list is sent with the page so that
+ * searching client-side is instant and needs no API. Keeping
  * the filter here rather than in the URL avoids a round-trip on every
  * keystroke, which matters most on the connections these buyers use.
  */
@@ -113,7 +112,7 @@ export function ProductExplorer({ items, categories }: ProductExplorerProps) {
         <div className="mt-12 rounded-lg border border-dashed border-ink-300 bg-ink-50 px-6 py-14 text-center">
           <p className="text-[15px] font-medium text-ink-900">{tx("No model matches that search.")} </p>
           <p className="mx-auto mt-2 max-w-md text-[13.5px] leading-relaxed text-ink-600">
-            {tx("The catalogue covers 66 models but the factory builds to order. Describe the process conditions and we will specify something that does fit.")} </p>
+            {tx("Send us the medium, range, thread and output you need.")} </p>
           <Link
             href="/contact?intent=quote"
             className="mt-5 inline-block rounded bg-brand-600 px-5 py-3 text-[13.5px] font-medium text-white transition-colors hover:bg-brand-700"
@@ -136,7 +135,7 @@ export function ProductExplorer({ items, categories }: ProductExplorerProps) {
               >
                 <MediaFrame
                   className="product-card-media"
-                  src={item.image.startsWith('/catalogue-image/') ? item.image : generatedProductImage(item.model) ?? item.image}
+                  src={item.image}
                   alt={item.imageAlt ?? `${item.model} ${tx(item.name)}`}
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 />

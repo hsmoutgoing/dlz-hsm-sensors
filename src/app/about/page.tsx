@@ -1,17 +1,17 @@
 import { localizeMetadata } from "@/lib/i18n/metadata";
-import { useTranslations, getI18n } from "@/lib/i18n/server";
+import { getI18n } from "@/lib/i18n/server";
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { categories } from "@/lib/categories";
-import { products } from "@/lib/products";
+import { getPublicProducts, isPublicProductImage, productPath } from "@/lib/catalogue/published";
 import { site } from "@/lib/site";
 import styles from "./about.module.css";
 import { FilmPlayer } from "@/components/catalogue-film";
 import { catalogueFilm } from "@/lib/product-media";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t, locale } = await getI18n();
+  const [{ t, locale }, products] = await Promise.all([getI18n(), getPublicProducts()]);
   return localizeMetadata({
     title: "About HSM Sensors — Sensor Manufacturer in Xiamen, China",
     description: t("HSM Sensors Technology (Xiamen) Co., Ltd. designs, assembles and calibrates industrial flow, level, pressure, temperature and gas instrumentation at its facility in Jimei District, Xiamen. {count} catalogue models plus custom builds.", { count: products.length }),
@@ -26,8 +26,11 @@ const gallery = [
   { src: "/images/products/hsm300-wearable-methane-detector.jpg", alt: "HSM300 wearable laser methane detector" },
 ];
 
-export default function AboutPage() {
-  const tx = useTranslations();
+export default async function AboutPage() {
+  const [{ t: tx }, products] = await Promise.all([getI18n(), getPublicProducts()]);
+  const visibleGallery = gallery.filter(image => isPublicProductImage(products, image.src));
+  const paths = new Set(products.map(productPath));
+  const showFilm = ["/products/flow/hsm10-thermal-flow-switch", "/products/level/hws10-float-level-switch", "/products/level/hps10-submersible-level-transmitter", "/products/pressure/pcc100-pressure-controller"].every(path => paths.has(path));
   return (
     <div className={styles.about}>
       <section className={styles.intro}>
@@ -71,16 +74,16 @@ export default function AboutPage() {
           <h2>{tx("Ten measurement families")}</h2>
           <Link href="/products">{tx("View all products →")}</Link>
         </div>
-        <div className={styles.gallery}>
-          {gallery.map((image) => <div key={image.src} className={styles.productImage}><Image src={image.src} alt={tx(image.alt)} fill sizes="(max-width: 767px) 50vw, 25vw" /></div>)}
-        </div>
+        {!!visibleGallery.length && <div className={styles.gallery}>
+          {visibleGallery.map((image) => <div key={image.src} className={styles.productImage}><Image src={image.src} alt={tx(image.alt)} fill sizes="(max-width: 767px) 50vw, 25vw" /></div>)}
+        </div>}
         <div className={styles.categoryLinks}>{categories.map((category) => <Link key={category.slug} href={`/products/${category.slug}`}>{tx(category.name)} <span aria-hidden="true">↗</span></Link>)}</div>
       </section>
 
-      <section lang="en" aria-labelledby="film-title" className="mx-auto grid max-w-[1440px] items-start gap-7 px-[5%] pb-20 lg:grid-cols-[1fr_2fr] lg:gap-14">
+      {showFilm && <section lang="en" aria-labelledby="film-title" className="mx-auto grid max-w-[1440px] items-start gap-7 px-[5%] pb-20 lg:grid-cols-[1fr_2fr] lg:gap-14">
         <div><h2 id="film-title">{catalogueFilm.title}</h2><p className="mt-4 max-w-prose">A 24-second introduction to flow, level and pressure sensing, told through catalogue images and on-screen text. No audio.</p></div>
         <FilmPlayer film={catalogueFilm} />
-      </section>
+      </section>}
 
       <section className={styles.trust}>
         <div><h2>{tx("Documentation supplied per project")}</h2><p>{tx("Every unit is assembled and calibrated in our own facility. Test records, material certificates and CE or RoHS scans are supplied on request with the quotation, matched to the revision you are buying.")}</p></div>

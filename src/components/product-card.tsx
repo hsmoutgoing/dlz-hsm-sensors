@@ -4,11 +4,11 @@ import Link from "next/link";
 import { MediaFrame } from "@/components/media-frame";
 import type { Product } from "@/lib/content-types";
 import { getCategory } from "@/lib/categories";
-import { generatedProductImage } from "@/lib/generated-product-images";
 
 interface ProductCardProps {
   product: Product;
   priority?: boolean;
+  image?: string;
 }
 
 /**
@@ -16,7 +16,7 @@ interface ProductCardProps {
  * the frame taking its colours from the photograph itself, so a square render
  * and a tall cut-out sit consistently side by side.
  */
-export function ProductCard({ product, priority = false }: ProductCardProps) {
+export function ProductCard({ product, image = product.image, priority = false }: ProductCardProps) {
   const tx = useTranslations();
 
   const category = getCategory(product.category);
@@ -28,7 +28,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
     >
       <MediaFrame
         className="product-card-media"
-        src={product.image.startsWith('/catalogue-image/') ? product.image : generatedProductImage(product.model) ?? product.image}
+        src={image}
         alt={product.imageAlt ?? `${product.model} ${tx(product.name)}`}
         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         priority={priority}
