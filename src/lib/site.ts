@@ -80,6 +80,7 @@ export const site = {
     email: requiredInProd("NEXT_PUBLIC_SALES_EMAIL", "157583564@qq.com"),
     phone: "+86 130 0393 6813",
     phoneHref: "tel:+8613003936813",
+    secondaryPhone: { label: "+86 189 0699 6842", href: "tel:+8618906996842" },
     whatsapp: process.env.NEXT_PUBLIC_WHATSAPP ?? "",
     wechat: "13003936813",
     hours: "Mon–Fri, 09:00–18:00 (GMT+8)",

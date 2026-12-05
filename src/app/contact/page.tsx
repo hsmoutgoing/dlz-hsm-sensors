@@ -96,6 +96,14 @@ export default async function ContactPage({ searchParams }: PageProps) {
                       {site.contact.phone}
                     </a>
                   </dd>
+                  <dd className="mt-0.5">
+                    <a
+                      href={site.contact.secondaryPhone.href}
+                      className="text-[14px] font-medium text-ink-900 hover:text-brand-600"
+                    >
+                      {site.contact.secondaryPhone.label}
+                    </a>
+                  </dd>
                 </div>
                 {site.contact.whatsapp && (
                   <div>
