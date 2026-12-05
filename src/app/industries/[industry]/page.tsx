@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/page-hero";
 import { industries } from "@/lib/industries";
+import { getPublicProducts, isPublicProductImage, productPath } from "@/lib/catalogue/published";
 import { getI18n } from "@/lib/i18n/server";
 import { localizeMetadata } from "@/lib/i18n/metadata";
 import { site } from "@/lib/site";
@@ -21,9 +22,9 @@ export async function generateMetadata({ params }: IndustryPageProps): Promise<M
   const { industry: slug } = await params;
   const industry = industries.find(({ id }) => id === slug);
   if (!industry) return {};
-  const { t, locale } = await getI18n();
+  const [{ t, locale }, products] = await Promise.all([getI18n(), getPublicProducts()]);
   const url = `/industries/${industry.id}`;
-  const images = [{ url: industry.image, alt: t(industry.imageAlt) }];
+  const images = isPublicProductImage(products, industry.image) ? [{ url: industry.image, alt: t(industry.imageAlt) }] : [];
   return localizeMetadata({
     title: industry.name,
     description: industry.lede,
@@ -44,7 +45,9 @@ export default async function IndustryPage({ params }: IndustryPageProps) {
   const { industry: slug } = await params;
   const industry = industries.find(({ id }) => id === slug);
   if (!industry) notFound();
-  const { t } = await getI18n();
+  const [{ t }, products] = await Promise.all([getI18n(), getPublicProducts()]);
+  const categoryPaths = new Set(products.map(product => `/products/${product.category}`));
+  const productPaths = new Set(products.map(productPath));
 
   return (
     <>
@@ -52,7 +55,7 @@ export default async function IndustryPage({ params }: IndustryPageProps) {
         eyebrow="Applications"
         title={industry.name}
         lede={industry.lede}
-        image={{ src: industry.image, alt: industry.imageAlt, preserveFraming: true }}
+        image={isPublicProductImage(products, industry.image) ? { src: industry.image, alt: industry.imageAlt, preserveFraming: true } : undefined}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Industries", href: "/industries" }, { label: industry.name }]}
         actions={[
           { label: "Typical applications", href: "#applications", primary: true },
@@ -72,7 +75,7 @@ export default async function IndustryPage({ params }: IndustryPageProps) {
         <aside className="self-start bg-ink-50 p-6">
           <h2 className="text-xl font-semibold">{t("Products")}</h2>
           <ul className="mt-4 divide-y divide-ink-200">
-            {industry.products.map(({ label, href }) => (
+            {industry.products.filter(({ href }) => categoryPaths.has(href) || productPaths.has(href)).map(({ label, href }) => (
               <li key={href}><Link href={href} className="block py-3 font-medium text-brand-700 hover:underline">{t(label)}</Link></li>
             ))}
           </ul>

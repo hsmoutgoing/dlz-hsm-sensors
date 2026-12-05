@@ -1,0 +1,25 @@
+Follow the float	观察浮球动作
+{model} model view	{model} 模型视图
+A magnetic float rides the guide rod. At the marked position its magnet closes a sealed reed contact; away from that position the contact is open. This schematic shows one set-point, not dimensional CAD.	磁性浮球沿导杆移动。到达标记位置时，磁铁使密封的干簧触点闭合；离开该位置后，触点断开。示意模型仅展示一个动作点，不是尺寸 CAD 图。
+{description} Revision: {revision}. Visual reference only; not dimensional CAD.	{description} 版本：{revision}。仅供外观参考，不是尺寸 CAD 图。
+Close 3D view	关闭 3D 视图
+Open interactive 3D schematic	打开交互式 3D 原理图
+Open 3D model	打开 3D 模型
+The 3D view is unavailable. The catalogue image and description remain available.	暂时无法显示 3D 视图，仍可查看目录图片和文字说明。
+Loading 3D view…	正在加载 3D 视图…
+Drag to orbit, or use the view buttons.	拖动旋转，或使用下方按钮切换视角。
+Rotate left	向左旋转
+Rotate right	向右旋转
+Reset view	重置视角
+Liquid surface	液面位置
+Below the reed	低于干簧管
+At the reed	与干簧管齐平
+Above the reed	高于干簧管
+Contact open: the float is below the marked reed.	触点断开：浮球低于标记的干簧管。
+Contact closed: the float magnet is aligned with the reed.	触点闭合：浮球磁铁与干簧管对齐。
+Contact open: the float has passed above the reed.	触点断开：浮球已越过干簧管。
+Read the transcript ({language})	查看文字稿（{language}）
+Open the MP4 file	打开 MP4 视频
+Your browser does not support this video. The transcript follows the player.	浏览器无法播放此视频，可在播放器下方查看文字稿。
+Four instruments from the HSM catalogue	HSM 目录中的四款仪表
+English	英语

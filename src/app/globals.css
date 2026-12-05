@@ -334,6 +334,11 @@
    breakpoint; the frame behind it takes the photograph's own edge tones. */
 .p0-hero-image img, .p1-feature-image img, .p2-story-image img, .p2-banner-image img,
 .p2-guide-image img, .p2-product-image img { object-fit: contain; padding: 0; }
+.p0-hero-feature h1 { font-size: clamp(36px, 4.4vw, 64px); line-height: 1.08; text-wrap: balance; }
+:lang(zh) .p0-hero-feature h1 { font-size: clamp(30px, 3.35vw, 54px); text-wrap: pretty; }
+.p0-hero-feature h1 span { margin-top: .15em; }
+.p0-hero-composite img.p0-hero-backdrop { object-fit: cover; filter: blur(2px) brightness(.78) saturate(.73); transform: scale(1.02); }
+.p0-hero-composite img.p0-hero-cutout { z-index: 1; object-fit: contain; padding: 5%; }
 .p0-carousel-controls { display: flex; align-items: center; gap: 1px; position: absolute; right: 11%; bottom: 22px; }
 .p0-carousel-controls button { display: grid; place-items: center; width: 30px; height: 34px; color: white; cursor: pointer; }
 .p0-carousel-controls button span { width: 9px; height: 9px; border: 1px solid #fff; border-radius: 99px; }
@@ -474,6 +479,10 @@
 .p2-footer-brand p, .p2-footer-brand address { max-width: 40ch; margin-top: 20px; font-size: 13px; line-height: 1.65; font-style: normal; }
 .p2-footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; border-top: 1px solid #343b42; margin-top: 60px; padding-top: 26px; font-size: 12px; color: #aab4bd; }
 .p2-footer-bottom > div { display: flex; flex-wrap: wrap; gap: 20px; }
+@media (max-width: 767px) {
+  .p2-footer ul { gap: 0; }
+  .p2-footer ul a, .p2-footer-bottom a { display: inline-flex; align-items: center; min-height: 44px; }
+}
 @media(max-width: 767px) { .p2-wrap { padding-inline: 24px; } .p2-stories, .p2-guide-grid, .p2-product-grid, .p2-banner { grid-template-columns: 1fr; } .p2-stories, .p2-guides, .p2-products { padding-block: 55px; } .p2-story-copy { padding: 30px; min-height: 220px; } .p2-banner-image { min-height: 320px; } .p2-footer { padding-top: 55px; } .p2-footer-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 40px 25px; } .p2-footer-brand { grid-column: 1 / -1; } }
 
 /* Catalogue cards and public interior headers */

@@ -28,7 +28,9 @@ export async function POST(request: Request) {
       if (length>CATALOGUE_MAX_IMAGE_BYTES) { await reader.cancel(); return tooLarge(); }
       chunks.push(value);
     }
-    const uploaded = await uploadCatalogueAsset(actor,{bytes:Buffer.concat(chunks,length),contentType});
+    const sku = new URL(request.url).searchParams.get('sku');
+    if (!sku) return Response.json({ error: '请先打开需要上传主图的产品。' }, { status: 400 });
+    const uploaded = await uploadCatalogueAsset(actor, { bytes: Buffer.concat(chunks,length), contentType }, sku);
     return Response.json(uploaded,{status:201,headers:{'Cache-Control':'no-store'}});
   } catch (error) {
     if (error instanceof CatalogueError) return Response.json({error:error.status === 400 ? '无法读取图片。请选择有效的 JPG、PNG 或 WebP。' : '无法上传，请检查权限和文件后重试。'},{status:error.status});

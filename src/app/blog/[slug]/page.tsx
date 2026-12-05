@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/json-ld';
-import { getSelectionNote, selectionNotes } from '@/lib/blog';
+import { getSelectionNote, selectionNotes, type SelectionNote } from '@/lib/blog';
 import { blogMetadata, blogPosting } from '@/lib/blog-seo';
 import { getI18n } from '@/lib/i18n/server';
-import { getProduct } from '@/lib/products';
+import { getPublicProducts, isPublicProductImage, productPath, type PublicProduct } from '@/lib/catalogue/published';
 import { site } from '@/lib/site';
 import { breadcrumbSchema } from '@/lib/structured-data';
 import styles from '../notes.module.css';
@@ -18,17 +18,23 @@ export function generateStaticParams() {
 async function resolveNote(params: Props['params']) {
   return getSelectionNote((await params).slug) ?? notFound();
 }
+function publicNote(note: SelectionNote, products: readonly PublicProduct[]): SelectionNote {
+  const productCover = note.image.startsWith('/images/products/') ? note.image
+    : note.image === '/images/wide-detail-flow.webp' ? '/images/products/hsm10-thermal-flow-switch.jpg' : undefined;
+  return productCover && !isPublicProductImage(products, productCover)
+    ? { ...note, image: '/images/about-illustrations/materials.webp' } : note;
+}
+
 export async function generateMetadata({ params }: Props) {
-  return blogMetadata(await resolveNote(params));
+  const [note, products] = await Promise.all([resolveNote(params), getPublicProducts('en')]);
+  return blogMetadata(publicNote(note, products));
 }
 
 export default async function NotePage({ params }: Props) {
-  const [note, { t, locale }] = await Promise.all([resolveNote(params), getI18n()]);
-  const models = note.models.map(slug => {
-    const product = getProduct(slug);
-    if (!product) throw new Error(`Unknown model ${slug} in selection note ${note.slug}`);
-    return product;
-  });
+  const [entry, { t, locale }, products] = await Promise.all([resolveNote(params), getI18n(), getPublicProducts('en')]);
+  const note = publicNote(entry, products);
+  const bySlug = new Map(products.map(product => [product.slug, product]));
+  const models = note.models.flatMap(slug => bySlug.get(slug) ?? []);
   const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(note.published));
   return (
     <div className={styles.sheet} lang="en">
@@ -59,13 +65,15 @@ export default async function NotePage({ params }: Props) {
             </section>
           </div>
           <aside className={styles.references} aria-label="Catalogue references">
-            <h2>Models in this note</h2>
-            <ul>{models.map(p => (
-              <li key={p.slug}>
-                <Link href={`/products/${p.category}/${p.slug}`}><strong>{p.model}</strong> {p.name}</Link>
-                <Link className={styles.rfq} href={`/contact?intent=quote&model=${encodeURIComponent(p.model)}#enquiry`}>Request a {p.model} quote</Link>
-              </li>
-            ))}</ul>
+            {models.length > 0 && <>
+              <h2>Models in this note</h2>
+              <ul>{models.map(p => (
+                <li key={p.slug}>
+                  <Link href={productPath(p)}><strong>{p.model}</strong> {p.name}</Link>
+                  <Link className={styles.rfq} href={`/contact?intent=quote&model=${encodeURIComponent(p.model)}#enquiry`}>Request a {p.model} quote</Link>
+                </li>
+              ))}</ul>
+            </>}
             <h2>Selection guide</h2><Link href={`/resources#${note.guide.anchor}`}>{note.guide.label}</Link>
           </aside>
         </div>

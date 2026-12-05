@@ -4,8 +4,8 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import type { CatalogueActor } from '@/lib/catalogue/types';
 
 const accounts = {
-  editor: { id: 'catalogue-local-editor', label: 'Local editor', role: 'editor' },
-  publisher: { id: 'catalogue-local-publisher', label: 'Local publisher', role: 'publisher' },
+  editor: { id: 'catalogue-local-editor', label: '本地编辑', role: 'editor' },
+  publisher: { id: 'catalogue-local-publisher', label: '本地管理员', role: 'publisher' },
 } as const satisfies Record<string, CatalogueActor>;
 
 type Account = keyof typeof accounts;

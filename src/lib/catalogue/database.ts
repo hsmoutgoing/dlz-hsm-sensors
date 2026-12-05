@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { PGlite } from "@electric-sql/pglite";
-import { levelProducts } from "../products/level";
+import { products } from "../products";
+import { chineseCatalogueContent } from './localized-content';
 import { HWS10_DEFAULT_SUMMARY, type CatalogueActor, type CatalogueContent } from "./types";
 
 type Parameter = string | boolean | null;
@@ -36,29 +37,33 @@ const importActor: CatalogueActor = { id: "catalogue-seed", label: "Catalogue im
 
 async function seed(database: Database): Promise<void> {
   await database.transaction(async (query) => {
-    for (const product of levelProducts) {
-      const editable = product.slug === HWS10_SKU;
+    for (const product of products) {
+      const flagship = product.slug === HWS10_SKU;
+      // A legacy row has no category. Only initialize its listing once; preserve
+      // all version pointers and never relist a product an administrator removed.
+      await query(`UPDATE catalogue_p0.products SET category = $2, editable = true,
+        listed = published_id IS NOT NULL WHERE sku = $1 AND category IS NULL`, [product.slug, product.category]);
       const inserted = await query<{ sku: string }>(
-        `INSERT INTO catalogue_p0.products (sku, model, editable, head)
-         VALUES ($1, $2, $3, $4) ON CONFLICT (sku) DO NOTHING RETURNING sku`,
-        [product.slug, product.model, editable, randomUUID()],
+        `INSERT INTO catalogue_p0.products (sku, model, category, editable, head)
+         VALUES ($1, $2, $3, true, $4) ON CONFLICT (sku) DO NOTHING RETURNING sku`,
+        [product.slug, product.model, product.category, randomUUID()],
       );
       if (!inserted.length) continue;
       const id = randomUUID();
       const content: CatalogueContent = {
         name: product.name,
-        summary: editable ? HWS10_DEFAULT_SUMMARY : product.summary,
+        summary: flagship ? HWS10_DEFAULT_SUMMARY : product.summary,
         specs: product.specs.map(({ title, rows }) => ({ title, rows: rows.map((row) => ({ ...row })) })),
         image: product.image,
-        imageAlt: editable
+        imageAlt: flagship
           ? "Manufacturer’s catalogue drawing of the HWS10 flange-mounted configuration"
           : `${product.model} ${product.name}`,
       };
       await query(
         `INSERT INTO catalogue_p0.revisions (sku, id, content, actor) VALUES ($1, $2, $3, $4)`,
-        [product.slug, id, JSON.stringify(content), JSON.stringify(importActor)],
+        [product.slug, id, JSON.stringify({ ...chineseCatalogueContent(content), english: content }), JSON.stringify(importActor)],
       );
-      await query(`UPDATE catalogue_p0.products SET published_id = $2 WHERE sku = $1`, [product.slug, id]);
+      await query(`UPDATE catalogue_p0.products SET published_id = $2, listed = true WHERE sku = $1`, [product.slug, id]);
       await query(`INSERT INTO catalogue_p0.events (sku, action, revision_id, actor) VALUES ($1, 'seed', $2, $3)`,
         [product.slug, id, JSON.stringify(importActor)]);
     }

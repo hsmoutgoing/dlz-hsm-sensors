@@ -1,0 +1,129 @@
+.float {
+  --assistant-ink: #182e3d;
+  --assistant-muted: #506473;
+  --assistant-line: #c7d4da;
+  --assistant-accent: #155783;
+  --assistant-wash: #eff6fa;
+  --dock-right: max(24px, env(safe-area-inset-right));
+  --dock-bottom: max(16px, env(safe-area-inset-bottom));
+  position: fixed;
+  z-index: 30;
+  inset-inline-end: var(--dock-right);
+  inset-block-end: var(--dock-bottom);
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  color: var(--assistant-ink);
+  pointer-events: none;
+}
+
+.launcher {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--assistant-accent);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgb(24 46 61 / 22%);
+  pointer-events: auto;
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.launcher:hover { background: #11476b; }
+.launcher:active, .launcher[aria-expanded='true'] { background: #103d5b; }
+.launcher:focus-visible, .popover select:focus-visible, .log summary:focus-visible {
+  outline: 2px solid var(--assistant-accent);
+  outline-offset: 3px;
+}
+
+.launcherStatus {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 25px;
+  padding-inline: 8px;
+  border: 1px solid var(--assistant-line);
+  border-radius: 6px;
+  background: #fff;
+  font-size: .8125rem;
+  white-space: nowrap;
+}
+
+.launcherStatus:empty { border-color: transparent; background: transparent; }
+
+.popover {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: calc(100% + 10px);
+  display: flex;
+  flex-direction: column;
+  width: min(492px, calc(100vw - var(--dock-right) - max(12px, env(safe-area-inset-left))));
+  height: min(690px, calc(100dvh - var(--dock-bottom) - 93px - max(12px, env(safe-area-inset-top))));
+  overflow: hidden;
+  border: 1px solid var(--assistant-line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 38px rgb(24 46 61 / 17%);
+  font-size: .875rem;
+  line-height: 1.6;
+  pointer-events: auto;
+}
+
+.header, .scope, .activity { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.header { padding: 8px 16px; border-bottom: 1px solid var(--assistant-line); }
+.header h2 { margin: 0; font-size: 1.125rem; font-weight: 650; }
+.headerActions { display: flex; gap: 3px; }
+
+.chat { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow: auto; }
+.scope { flex-wrap: wrap; padding: 10px 16px; border-bottom: 1px solid var(--assistant-line); background: #f4f7f8; }
+.scopeControls { display: flex; flex-wrap: wrap; gap: 6px; }
+.scopeControls button[aria-pressed='true'] { border-color: #aac6d5; background: var(--assistant-wash); color: var(--assistant-accent); font-weight: 650; }
+.scopeLabel { min-width: 0; max-width: 100%; margin: 0; color: var(--assistant-muted); overflow-wrap: anywhere; }
+.scopeLabel strong { color: var(--assistant-ink); }
+.activity { padding: 4px 16px; border-bottom: 1px solid var(--assistant-line); background: var(--assistant-wash); color: var(--assistant-muted); }
+.activity > span { min-width: 0; overflow-wrap: anywhere; }
+
+.log { flex: 1; min-height: 64px; overflow: auto; padding: 16px; overflow-wrap: anywhere; }
+.log h3, .settings h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 650; }
+.welcome > p, .settings > p, .destination, .progress { color: var(--assistant-muted); }
+.welcome > p, .progress, .composer > p { margin: 0; }
+.user, .assistant { margin: 0 0 12px; padding: 10px 12px; border-radius: 6px; }
+.user { margin-inline-start: 8%; background: var(--assistant-wash); }
+.assistant { border: 1px solid var(--assistant-line); }
+.log h4 { margin: 0 0 3px; color: var(--assistant-muted); font-size: .8125rem; font-weight: 650; }
+.log h5 { margin: 8px 0 0; font-size: .875rem; font-weight: 650; }
+.user p, .assistant p { margin: 0; white-space: pre-wrap; }
+.assistant .outcome { margin-top: 8px; font-weight: 650; }
+.references { margin: 4px 0 0; padding-inline-start: 20px; }
+.references li { margin-bottom: 4px; }
+.log summary { margin-top: 6px; color: var(--assistant-accent); cursor: pointer; }
+
+.composer { display: grid; flex: 0 1 auto; gap: 8px; max-height: 66%; padding: 12px 16px; overflow: auto; border-top: 1px solid var(--assistant-line); }
+.destination { font-size: .8125rem; overflow-wrap: anywhere; }
+.drop { display: grid; gap: 8px; border: 1px solid var(--assistant-line); border-radius: 6px; padding: 10px; }
+.dragging { border-color: var(--assistant-accent); background: var(--assistant-wash); }
+.drop > label:first-child { font-weight: 650; }
+.drop textarea { caret-color: var(--assistant-accent); }
+.drop textarea::placeholder { color: var(--assistant-muted); }
+.attach { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; color: var(--assistant-muted); font-size: .8125rem; }
+.fileList { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.fileList li { display: flex; justify-content: space-between; align-items: center; background: var(--assistant-wash); padding: 2px 6px 2px 10px; border-radius: 4px; }
+.fileList li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px; }
+.settings { display: grid; align-content: start; gap: 12px; overflow: auto; padding: 16px; }
+.settings label, .settingField { display: grid; gap: 4px; font-weight: 650; }
+.settings h3, .settings p { margin: 0; }
+.settings select { width: 100%; min-height: 38px; padding: 5px 10px; color: var(--assistant-ink); background: #fff; border: 1px solid #b5c5ce; border-radius: 4px; font: inherit; font-weight: 400; }
+.fieldHelp { color: var(--assistant-muted); font-size: .8125rem; font-weight: 400; }
+
+@media (max-width: 520px) {
+  .float { --dock-right: max(12px, env(safe-area-inset-right)); --dock-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .header, .scope, .activity, .log, .composer, .settings { padding-inline: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .launcher { transition: none; }
+}

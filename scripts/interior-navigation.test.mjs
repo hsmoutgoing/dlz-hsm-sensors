@@ -25,11 +25,81 @@ test('product overview and model-specific quote precede the technical data', asy
   assertJump(html, 'technical-data');
 });
 
-test('model gallery precedes the product heading and links to related applications', async () => {
+test('model detail renders its own catalogue image and links to related applications', async () => {
   const html = await page('/products/flow/hsm10-thermal-flow-switch');
-  const gallery = html.indexOf('class="p3-gallery-main"');
-  assert.ok(gallery >= 0 && gallery < html.indexOf('id="product-heading"'));
+  const visual = html.match(/<div\b[^>]*data-product-visual[^>]*>.*?<\/div>/s)?.[0];
+  assert.match(visual ?? '', /hsm10-thermal-flow-switch\.(?:jpg|png|webp)/);
+  assert.doesNotMatch(html, /Rotate in 3D|id="film"/);
   assertJump(html, 'applications');
+});
+
+test('all catalogue detail URLs use the shared layout with only their assigned media', async () => {
+  const sitemap = await page('/sitemap.xml');
+  const products = [...sitemap.matchAll(/<loc>[^<]+(\/products\/[a-z-]+\/([a-z0-9-]+))<\/loc>/g)];
+  assert.ok(products.length >= 66, 'sitemap should include the rollout inventory');
+  assert.equal(new Set(products.map(([, route]) => route)).size, products.length);
+
+  let hws10Pages = 0;
+  for (let start = 0; start < products.length; start += 5) {
+    await Promise.all(products.slice(start, start + 5).map(async ([, route, slug]) => {
+      const html = await page(route);
+      assert.equal(html.match(/<h1\b/g)?.length, 1, route);
+      assert.ok(html.includes(`data-product-detail="${slug}"`), route);
+      const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+      assert.ok(canonical, route);
+      assert.equal(new URL(canonical, origin).pathname, route);
+      assert.match(html, /data-product-visual[^>]*>\s*<img\b/, route);
+      assertJump(html, 'technical-data');
+      assertJump(html, 'working-principle');
+      const hasHws10Media = slug === 'hws10-float-level-switch';
+      if (hasHws10Media) hws10Pages += 1;
+      assert.equal(html.includes('data-hws10-flagship'), hasHws10Media, route);
+      assert.equal(html.includes('Rotate in 3D'), hasHws10Media, route);
+      assert.equal(html.includes('id="film"'), hasHws10Media, route);
+      assert.equal(html.includes('<video'), hasHws10Media, route);
+      if (hasHws10Media) assertJump(html, 'film');
+    }));
+  }
+  assert.equal(hws10Pages, 1);
+
+  const glb = await fetch(new URL('/media/products/hws10-exterior.glb', origin), { signal: AbortSignal.timeout(30_000) });
+  assert.equal(glb.status, 200);
+  assert.equal(Buffer.from(await glb.arrayBuffer()).toString('ascii', 0, 4), 'glTF');
+  for (const path of ['/preview/hws10', '/media/preview/hws10.glb', '/products/flow/hws10-float-level-switch']) {
+    const response = await fetch(new URL(path, origin), { signal: AbortSignal.timeout(30_000) });
+    assert.equal(response.status, 404, path);
+  }
+});
+
+test('the HWS10 flagship uses application scenes, model enquiries and a controllable keyword band', async () => {
+  const html = await page('/products/level/hws10-float-level-switch');
+  const heading = (markup) => markup.match(/<h1 id="product-heading">(.*?)<\/h1>/s)?.[1].replaceAll('<!-- -->', '');
+  assert.equal(heading(html), '<span>HWS10</span> Rod Float Level Switch');
+  assert.doesNotMatch(html, /One guide rod, up to four switch points|AI-generated application images/);
+  assert.match(html, /href="\/contact\?intent=quote&amp;model=HWS10#enquiry"/);
+  assert.match(html, /href="\/contact\?intent=datasheet&amp;model=HWS10#enquiry"/);
+  assert.match(html, /Pause scrolling/);
+  for (const id of ['applications', 'ordering', 'film']) assertJump(html, id);
+  const sequence = ['applications', 'ordering', 'film', 'technical-data'].map(id => html.indexOf(`id="${id}"`));
+  assert.deepEqual(sequence, [...sequence].sort((a, b) => a - b));
+  const chinese = await fetch(new URL('/products/level/hws10-float-level-switch', origin), {
+    headers: { cookie: ['hsm-locale', 'zh'].join('=') }, signal: AbortSignal.timeout(30_000),
+  });
+  assert.equal(chinese.status, 200);
+  const chineseHtml = (await chinese.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  assert.equal(heading(chineseHtml), '<span>HWS10</span> 杆式浮球液位开关');
+  assert.match(chineseHtml, /工作压力/);
+  assert.doesNotMatch(chineseHtml, /工况图片由\s*AI\s*生成|客户现场实拍/);
+  for (const asset of ['hws10-tank-scene.webp', 'hws10-sump-scene.webp']) {
+    const path = `/media/products/${asset}`;
+    assert.ok(html.includes(encodeURIComponent(path)), path);
+    const response = await fetch(new URL(path, origin), { signal: AbortSignal.timeout(30_000) });
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get('content-type') ?? '', /^image\/webp\b/);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    assert.equal(bytes.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+  }
 });
 
 test('industry hub links to six standalone guides with a direct enquiry path', async () => {

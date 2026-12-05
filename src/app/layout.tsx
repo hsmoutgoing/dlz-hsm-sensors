@@ -6,6 +6,7 @@ import { organizationSchema } from "@/lib/structured-data";
 import { site } from "@/lib/site";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { PublicSiteChrome } from '@/components/public-site-chrome';
 import "./globals.css";
 import { getI18n } from "@/lib/i18n/server";
 import { I18nProvider } from "@/lib/i18n/client";
@@ -77,12 +78,12 @@ export default async function RootLayout({
       <body className="min-h-screen bg-white text-ink-900 antialiased">
         <I18nProvider locale={locale} messages={messages}>
         <JsonLd data={organizationSchema()} />
-        <a href="#main" className="skip-link">
-          {t("Skip to content")}
-        </a>
-        <SiteHeader />
+        <PublicSiteChrome>
+          <a href="#main" className="skip-link">{t("Skip to content")}</a>
+          <SiteHeader />
+        </PublicSiteChrome>
         <main id="main">{children}</main>
-        <SiteFooter />
+        <PublicSiteChrome><SiteFooter /></PublicSiteChrome>
         </I18nProvider>
         <SpeedInsights />
       </body>

@@ -1,11 +1,11 @@
 import { localizeMetadata } from "@/lib/i18n/metadata";
-import { useTranslations, getI18n } from "@/lib/i18n/server";
+import { getI18n } from "@/lib/i18n/server";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHero, QuoteCta } from "@/components/page-hero";
 import { notePath, selectionNotes } from "@/lib/blog";
 import { categories } from "@/lib/categories";
-import { products } from "@/lib/products";
+import { getPublicProducts, publicCategoryCounts } from "@/lib/catalogue/published";
 import { site } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -31,6 +31,7 @@ const outputSignals = [
     use: "Machine control — PLC digital input, conveyor logic, OEM equipment.",
     watch: "Sinking versus sourcing is not interchangeable. Order the type the input card expects.",
     models: "HSM flow switches, UB ultrasonic sensors, HSM41 laser displacement",
+    exampleSku: "hsm41-laser-displacement-sensor",
   },
   {
     signal: "4–20 mA (2-wire)",
@@ -49,6 +50,7 @@ const outputSignals = [
     use: "Multiple instruments on one pair of wires into a PLC, gateway or SCADA.",
     watch: "Every device needs a unique address on the bus, and the bus needs termination at both ends.",
     models: "HPS submersible level, TPT100, edge gateway, power meter",
+    exampleSku: "tpt100-temperature-transmitter-controller",
   },
   {
     signal: "Wireless — 4G / LoRa / NB-IoT",
@@ -103,13 +105,15 @@ const ipRatings = [
   { code: "IP68", meaning: "Dust-tight; protected against continuous immersion at a stated depth and duration." },
 ];
 
-export default function ResourcesPage() {
-  const tx = useTranslations();
+export default async function ResourcesPage() {
+  const [{ t: tx }, products] = await Promise.all([getI18n(), getPublicProducts()]);
+  const counts = publicCategoryCounts(products);
+  const publicSkus = new Set(products.map(product => product.slug));
 
   return (
     <>
       <PageHero
-        eyebrow={tx("Resources")} 
+        eyebrow={tx("Resources")}
         image={{ src: "/images/reference-style/resource-banner.webp" }}
         title={tx("Selection guide")}
         lede={tx("Compare measuring principles, output signals and environmental ratings to find a sensor for your application.")}
@@ -182,7 +186,7 @@ export default function ResourcesPage() {
                     {tx(row.watch)}
                   </td>
                   <td className="px-4 py-4 align-top text-[12px] leading-relaxed text-ink-500">
-                    {tx(row.models)}
+                    {!row.exampleSku || publicSkus.has(row.exampleSku) ? tx(row.models) : "—"}
                   </td>
                 </tr>
               ))}
@@ -222,11 +226,11 @@ export default function ResourcesPage() {
                     <dd className="mt-1 text-[12.5px] leading-relaxed text-ink-600">{tx(p.avoid)}</dd>
                   </div>
                 </dl>
-                <Link
+                {counts.level > 0 && <Link
                   href={p.href}
                   className="mt-4 inline-block text-[12.5px] font-medium text-brand-600 hover:text-brand-700"
                 >
-                  {tx("Level models →")} </Link>
+                  {tx("Level models →")} </Link>}
               </li>
             ))}
           </ul>
@@ -327,7 +331,7 @@ export default function ResourcesPage() {
                   {tx(c.name)}
                 </span>
                 <span className="shrink-0 font-mono text-[11px] text-ink-400">
-                  {tx(products.filter((p) => p.category === c.slug).length)}
+                  {tx(counts[c.slug])}
                 </span>
               </Link>
             </li>

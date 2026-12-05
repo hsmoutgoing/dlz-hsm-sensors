@@ -1,10 +1,10 @@
 import { localizeMetadata } from "@/lib/i18n/metadata";
-import { useTranslations, getI18n } from "@/lib/i18n/server";
+import { getI18n } from "@/lib/i18n/server";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { HomeHero } from "@/components/home-hero";
 import { categories } from "@/lib/categories";
-import { featuredProducts } from "@/lib/products";
+import { getPublicProducts, isPublicProductImage, productPath } from "@/lib/catalogue/published";
 import { industries } from "@/lib/industries";
 import { trustPoints } from "@/lib/site";
 import { MediaFrame } from "@/components/media-frame";
@@ -27,17 +27,50 @@ const guides = [
   { title: "Reading an IP code", href: "/resources#ingress-protection", image: "/images/reference-style/guide-ip.webp" },
 ];
 
-export default function HomePage() {
-  const tx = useTranslations();
+const heroSlides = {
+  hws10: {
+    title: "HWS10 Rod Float Level Switch",
+    second: "One rod, up to four level points.",
+    description: "Specify switch points to your drawing. Passive dry contacts need no power supply for tank level alarms or pump start/stop control.",
+    image: "/media/products/hws10-hero-cutout.webp",
+    backdrop: "/media/products/hws10-sump-scene.webp",
+    alt: "HWS10 float level switch against a pump sump backdrop",
+    href: "/products/level/hws10-float-level-switch",
+    cta: "Browse product",
+  },
+  flow: { title: "Industrial sensors,", second: "built in our own factory.", description: "Flow, level, pressure, temperature, ultrasonic and gas instrumentation for plant engineers and machine builders.", image: "/images/reference-style/hero-flow.webp", alt: "HSM10 thermal flow switch", href: "/products/flow" },
+  level: { title: "Level Sensors", second: "Custom ranges", description: "We build to order with custom lengths, threads, materials and output ranges.", image: "/images/reference-style/hero-level.webp", alt: "HPS10 submersible level transmitter", href: "/products/level" },
+  pressure: { title: "Pressure Sensors", second: "Factory-direct", description: "We assemble and calibrate every unit at our factory in Xiamen.", image: "/images/reference-style/story-custom.webp", alt: "PCC100 pressure controller", href: "/products/pressure" },
+};
 
+const featured = [
+  { href: "/products/flow/hsm10-thermal-flow-switch", image: "/images/reference-style/product-flow.webp" },
+  { href: "/products/level/hps10-submersible-level-transmitter", image: "/images/reference-style/product-level.webp" },
+];
+
+export default async function HomePage() {
+  const [{ t: tx }, products] = await Promise.all([getI18n(), getPublicProducts()]);
+  const byPath = new Map(products.map(product => [productPath(product), product]));
+  const hasFlow = byPath.has(featured[0].href);
+  const hasLevel = byPath.has(featured[1].href);
+  const slides = [
+    byPath.has(heroSlides.hws10.href) ? heroSlides.hws10 : hasFlow ? heroSlides.flow
+      : { ...heroSlides.flow, image: "/images/about-illustrations/wide.webp", alt: "", href: "/products" },
+    ...(hasLevel ? [heroSlides.level] : []),
+    ...(byPath.has("/products/pressure/pcc100-pressure-controller") ? [heroSlides.pressure] : []),
+  ];
+  const workhorses = featured.flatMap(({ href, image }) => {
+    const product = byPath.get(href);
+    return product ? [{ product, href, image: product.modifiedAt ? product.image : image }] : [];
+  });
 
   return (
     <>
-      <HomeHero />
+      <HomeHero slides={slides} />
       <PartnersStrip />
 
       {/* P1: alternating product features, applications and capabilities */}
-      <section className="p1-feature p1-feature-light">
+      {byPath.has("/products/flow/hsm20-thermal-flow-switch-dual") && <section className="p1-feature p1-feature-light">
         <MediaFrame className="p1-feature-image" src="/images/reference-style/feature-flow.webp" alt={tx("HSM20 Thermal Flow Switch")} sizes="(max-width: 767px) 100vw, 58vw" />
         <div className="p1-feature-copy">
           <h2>{tx(categories[0].name)}</h2>
@@ -45,8 +78,8 @@ export default function HomePage() {
           <p>{tx("Flow, level, pressure, temperature, ultrasonic and gas instrumentation for plant engineers and machine builders.")}</p>
           <div className="p1-actions"><Link href="/products/flow">{tx("View all products →")}</Link><Link href="/contact?intent=quote">{tx("Request a quote")}</Link></div>
         </div>
-      </section>
-      <section className="p1-feature p1-feature-dark">
+      </section>}
+      {hasLevel && <section className="p1-feature p1-feature-dark">
         <div className="p1-feature-copy">
           <h2>{tx(categories[1].name)}</h2>
           <p>{tx(categories[1].tagline)}</p>
@@ -54,14 +87,14 @@ export default function HomePage() {
           <div className="p1-actions"><Link href="/products/level">{tx("View all products →")}</Link><Link href="/contact?intent=quote">{tx("Request a quote")}</Link></div>
         </div>
         <MediaFrame className="p1-feature-image" src="/images/reference-style/feature-level.webp" alt={tx("HPS10 submersible level transmitter")} sizes="(max-width: 767px) 100vw, 58vw" />
-      </section>
+      </section>}
       <section className="p1-applications">
         <div className="p1-wrap">
           <h2>{tx("Where these instruments run")}</h2>
           <div className="home-industry-grid">
             {industries.map((industry) => (
               <Link key={industry.id} className="home-industry-link group" href={`/industries/${industry.id}`}>
-                <MediaFrame className="aspect-[16/10]" src={industry.image} alt="" sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw" />
+                <MediaFrame className="aspect-[16/10]" src={isPublicProductImage(products, industry.image) ? industry.image : "/images/about-illustrations/materials.webp"} alt="" sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw" />
                 <h3>{tx(industry.name)}</h3>
               </Link>
             ))}
@@ -97,9 +130,9 @@ export default function HomePage() {
           </article>
         ))}
       </section>
-      <section className="p2-products">
-        <div className="p2-wrap"><h2>{tx("Workhorse models")}</h2><div className="p2-product-grid">{featuredProducts.filter((product) => product.model === "HSM10" || product.model === "HPS10").map((product) => <article key={product.slug}><MediaFrame className="p2-product-image" src={product.model === "HSM10" ? "/images/reference-style/product-flow.webp" : "/images/reference-style/product-level.webp"} alt={product.model + " " + tx(product.name)} sizes="(max-width: 767px) 100vw, 50vw" /><div className="p2-product-copy"><h3>{product.model} {tx(product.name)}</h3><p>{tx(product.summary)}</p><Link href={`/products/${product.category}/${product.slug}`}>{tx("View specifications")}</Link></div></article>)}</div></div>
-      </section>
+      {!!workhorses.length && <section className="p2-products">
+        <div className="p2-wrap"><h2>{tx("Workhorse models")}</h2><div className="p2-product-grid">{workhorses.map(({ product, href, image }) => <article key={href}><MediaFrame className="p2-product-image" src={image} alt={tx(product.imageAlt) ?? `${product.model} ${tx(product.name)}`} sizes="(max-width: 767px) 100vw, 50vw" /><div className="p2-product-copy"><h3>{product.model} {tx(product.name)}</h3><p>{tx(product.summary)}</p><Link href={href}>{tx("View specifications")}</Link></div></article>)}</div></div>
+      </section>}
     </>
   );
 }

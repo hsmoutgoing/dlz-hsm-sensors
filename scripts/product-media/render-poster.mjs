@@ -8,7 +8,7 @@ const sharp=createRequire(require.resolve('next/package.json'))('sharp');
 const sat=x=>Math.max(0,Math.min(1,x));
 function smooth(a,b,x){const t=sat((x-a)/(b-a));return t*t*(3-2*t);}
 function card(x,z,center,width,blur){const d=Math.abs(Math.atan2(Math.sin(Math.atan2(x,z)-center),Math.cos(Math.atan2(x,z)-center)));return 1-smooth(width,width+blur,d);}
-export async function renderPoster(scene,out){
+export async function renderPoster(scene,out,{transparent=false}={}){
   const W=1000,H=1440,S=2,w=W*S,h=H*S;
   const eye=new T.Vector3(-.37,.40,1).normalize();
   const right=new T.Vector3().crossVectors(new T.Vector3(0,1,0),eye).normalize().applyAxisAngle(eye,.205);
@@ -68,5 +68,17 @@ export async function renderPoster(scene,out){
     let occ=0;for(const r of [8,25])for(const [dx,dy] of dirs){const delta=depth[j+Math.round(dy*r)*w+Math.round(dx*r)]-depth[j];if(delta>.003&&delta<.20)occ+=smooth(.003,r/scale*2,delta)*(1-smooth(.08,.20,delta));}
     for(let k=0;k<3;k++)rgb[3*j+k]*=1-occ*.012;
   }
-  await sharp(rgb,{raw:{width:w,height:h,channels:3}}).resize(W,H).webp({quality:94,effort:6,smartSubsample:true}).toFile(fileURLToPath(out));
+  if (transparent) {
+    const rgba = Buffer.alloc(w * h * 4);
+    for (let i = 0; i < depth.length; i++) {
+      if (!Number.isFinite(depth[i])) continue;
+      rgba[4*i] = rgb[3*i];
+      rgba[4*i+1] = rgb[3*i+1];
+      rgba[4*i+2] = rgb[3*i+2];
+      rgba[4*i+3] = 255;
+    }
+    await sharp(rgba,{raw:{width:w,height:h,channels:4}}).resize(W,H).webp({quality:94,effort:6,smartSubsample:true}).toFile(fileURLToPath(out));
+  } else {
+    await sharp(rgb,{raw:{width:w,height:h,channels:3}}).resize(W,H).webp({quality:94,effort:6,smartSubsample:true}).toFile(fileURLToPath(out));
+  }
 }

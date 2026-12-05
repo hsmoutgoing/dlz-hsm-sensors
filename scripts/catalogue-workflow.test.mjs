@@ -12,7 +12,8 @@ import sharp from 'sharp';
 const jiti = createJiti(import.meta.url, { alias: { 'server-only': fileURLToPath(import.meta.resolve('server-only')) } });
 const { getCatalogueDatabase } = await jiti.import('../src/lib/catalogue/database.ts');
 const { HWS10_DEFAULT_SUMMARY, CATALOGUE_MAX_IMAGE_BYTES } = await jiti.import('../src/lib/catalogue/types.ts');
-const { catalogueCommand, isCatalogueEnabled, readAsset, readCatalogue, readTrialInventory, readPublishedHws10, uploadCatalogueAsset } =
+const { catalogueContentForLocale, catalogueForEditing } = await jiti.import('../src/lib/catalogue/localized-content.ts');
+const { catalogueCommand, isCatalogueEnabled, readAsset, readCatalogue, readCatalogueEntries, readPublicCatalogue, createCatalogueProduct, readPublishedHws10, uploadCatalogueAsset } =
   await jiti.import('../src/lib/catalogue/store.ts');
 const root = fileURLToPath(new URL('..', import.meta.url));
 const editor = { id: 'test-editor', label: 'Editor', role: 'editor' };
@@ -36,32 +37,76 @@ after(async () => {
 });
 
 function change(actor, state, command) {
-  return catalogueCommand(actor, { expectedHead: state.head, ...command });
+  return catalogueCommand(actor, { sku: state.sku, expectedHead: state.head, ...command });
 }
 
-test('imports 17 published Level products and makes only HWS10 editable', async () => {
+test('imports all 66 products as editable, keeping the HWS10 public content and revision', async () => {
   assert.equal(isCatalogueEnabled(), true);
   const state = await readCatalogue();
   const database = await getCatalogueDatabase();
   const rows = await database.query(`SELECT p.sku, p.editable, r.content FROM catalogue_p0.products p
     JOIN catalogue_p0.revisions r ON r.sku = p.sku AND r.id = p.published_id`);
-  assert.equal(rows.length, 17);
-  assert.deepEqual(rows.filter((row) => row.editable).map((row) => row.sku), ['hws10-float-level-switch']);
-  const inventory = await readTrialInventory();
+  assert.equal(rows.length, 66);
+  assert.ok(rows.every(row => row.editable));
+  const inventory = await readCatalogueEntries();
   assert.equal(inventory.length, rows.length);
-  assert.deepEqual(inventory[0], { editable: true, model: 'HWS10', sku: 'hws10-float-level-switch' });
-  const remaining = inventory.slice(1).map(({ model }) => model);
-  assert.deepEqual(remaining, remaining.toSorted());
-  assert.equal(state.published.content.summary, HWS10_DEFAULT_SUMMARY);
+  assert.ok(inventory.every(item => item.visibility === 'listed'));
+  assert.deepEqual(new Set((await readPublicCatalogue()).map(item => item.sku)), new Set(inventory.map(item => item.sku)));
+  assert.equal(state.published.content.name, '杆式浮球液位开关');
+  assert.match(state.published.content.summary, /磁性浮球/);
+  assert.equal(state.published.content.specs[0].title, '测量');
+  assert.equal(catalogueContentForLocale(state.published.content, 'en').summary, HWS10_DEFAULT_SUMMARY);
+  assert.equal(catalogueContentForLocale(state.published.content, 'en').name, 'Rod Float Level Switch');
   assert.equal(state.published.content.image, '/images/products/hws10-float-level-switch.jpg');
   assert.deepEqual(await readPublishedHws10(), state.published.content);
   assert.deepEqual(state.history, [state.published]);
   assert.deepEqual(state.events.map(({ action }) => action), ['seed']);
 });
 
+test('discards only the selected draft and never changes the approved product', async () => {
+  const initial = await readCatalogue();
+  const { english: _, ...published } = catalogueForEditing(initial).published.content;
+  const first = await change(editor, initial, { action: 'save', content: { ...published, summary: '测试草稿。' } });
+  const deleteFirst = { action: 'discard-draft', expectedDraft: first.draft.id };
+  const queued = await change(editor, first, { action: 'submit' });
+  await assert.rejects(change(editor, queued, deleteFirst), code('conflict'));
+  const returned = await change(publisher, queued, { action: 'reject', expectedSubmission: queued.submitted.id, reason: '测试退回' });
+  const replacement = await change(editor, returned, { action: 'save', content: { ...published, summary: '新草稿。' } });
+  await assert.rejects(change(editor, returned, deleteFirst), code('conflict'));
+  await assert.rejects(change(editor, replacement, deleteFirst), code('conflict'));
+  const removed = await change(editor, replacement, { ...deleteFirst, expectedDraft: replacement.draft.id });
+  assert.equal(removed.draft, undefined);
+  assert.equal(removed.listed, initial.listed);
+  assert.equal(removed.archived, false);
+  assert.deepEqual(removed.published, initial.published);
+  assert.deepEqual(removed.history, initial.history);
+  assert.deepEqual(await readPublishedHws10(), initial.published.content);
+  assert.equal(removed.events[0].action, 'discard-draft');
+  assert.equal(removed.events[0].revisionId, replacement.draft.id);
+});
+
+test('discarding a never-approved draft sends it to the recycle bin and preserves it for recovery', async () => {
+  const draft = await createCatalogueProduct(editor, { model: 'DRAFT-BIN-01', category: 'level',
+    content: { name: '液位测试产品', summary: '回收站测试。', specs: [], image: '', imageAlt: '' } });
+  const command = { action: 'discard-draft', expectedDraft: draft.draft.id };
+  const archived = await change(editor, draft, command);
+  assert.equal(archived.archived, true);
+  assert.equal(archived.listed, false);
+  assert.equal(archived.published, undefined);
+  assert.equal(archived.draft.id, draft.draft.id);
+  assert.equal((await readCatalogueEntries()).find(item => item.sku === draft.sku).visibility, 'archived');
+  assert.ok(!(await readPublicCatalogue()).some(item => item.sku === draft.sku));
+  await assert.rejects(change(editor, archived, { action: 'restore' }), code('forbidden'));
+  const restored = await change(publisher, archived, { action: 'restore' });
+  assert.equal(restored.archived, false);
+  assert.equal(restored.listed, false);
+  assert.deepEqual(restored.draft, draft.draft);
+  await change(publisher, restored, { action: 'archive' });
+});
+
 test('validates roles, content, asset references and reason before changing state', async () => {
   const state = await readCatalogue();
-  const content = state.published.content;
+  const content = catalogueForEditing(state).published.content;
   await assert.rejects(change({ ...editor, role: 'viewer' }, state, { action: 'save', content }), code('forbidden'));
   await assert.rejects(change(editor, state, { action: 'rollback', revisionId: state.published.id }), code('forbidden'));
   await assert.rejects(change(editor, state, { action: 'submit' }), code('conflict'));
@@ -79,7 +124,7 @@ test('validates roles, content, asset references and reason before changing stat
 test('saves immutable drafts, serializes writes, rejects stale reviews, publishes and rolls back', async () => {
   const initial = await readCatalogue();
   const original = initial.published;
-  const content = { ...original.content, summary: 'Review candidate. 😀' };
+  const content = { ...catalogueForEditing(initial).published.content, summary: '送审候选稿。😀' };
   const first = await change(editor, initial, { action: 'save', content });
   assert.notEqual(first.head, initial.head);
   const saves = await Promise.allSettled([
@@ -91,7 +136,9 @@ test('saves immutable drafts, serializes writes, rejects stale reviews, publishe
   const latest = await readCatalogue();
   assert.notEqual(latest.draft.id, first.draft.id);
   const database = await getCatalogueDatabase();
-  assert.deepEqual((await database.query('SELECT content FROM catalogue_p0.revisions WHERE id = $1', [first.draft.id]))[0].content, content);
+  const saved = (await database.query('SELECT content FROM catalogue_p0.revisions WHERE id = $1', [first.draft.id]))[0].content;
+  assert.deepEqual(catalogueContentForLocale(saved, 'zh'), content);
+  assert.deepEqual(catalogueContentForLocale(saved, 'en'), catalogueContentForLocale(original.content, 'en'));
   assert.deepEqual(await readPublishedHws10(), original.content);
 
   const submitted = await change(editor, latest, { action: 'submit' });
@@ -117,6 +164,8 @@ test('saves immutable drafts, serializes writes, rejects stale reviews, publishe
   assert.equal(live.published.id, submitted.submitted.id);
   assert.equal(live.events.filter(({ action }) => action === 'publish').length, 1);
   assert.deepEqual(await readPublishedHws10(), live.published.content);
+  assert.notEqual(catalogueContentForLocale(live.published.content, 'zh').summary, original.content.summary);
+  assert.equal(catalogueContentForLocale(live.published.content, 'en').summary, HWS10_DEFAULT_SUMMARY);
   await assert.rejects(change(publisher, live, { action: 'rollback', revisionId: first.draft.id }), code('not_found'));
   const restored = await change(publisher, live, { action: 'rollback', revisionId: original.id });
   assert.deepEqual(restored.published, original);
@@ -148,7 +197,7 @@ test('validates and re-encodes uploads; opens anonymous access only for active r
   assert.equal(privateAsset.contentType, 'image/webp');
   assert.equal((await sharp(privateAsset.bytes).metadata()).width, 5);
   assert.equal((await readCatalogue()).events[0].assetId, uploaded.id);
-  const saved = await change(publisher, initial, { action: 'save', content: { ...initial.published.content, image: uploaded.image } });
+  const saved = await change(publisher, initial, { action: 'save', content: { ...catalogueForEditing(initial).published.content, image: uploaded.image } });
   assert.deepEqual(saved.draft.actor, publisher);
   assert.deepEqual(await readPublishedHws10(), initial.published.content);
   await assert.rejects(change(publisher, saved, { action: 'publish', expectedSubmission: saved.draft.id }), code('conflict'));
@@ -173,17 +222,63 @@ test('reopens persisted draft, published pointer and audit in a fresh process', 
       const loader = createJiti(import.meta.url, { alias: { 'server-only': fileURLToPath(import.meta.resolve('server-only')) } });
       const { catalogueCommand, readCatalogue } = await loader.import('./src/lib/catalogue/store.ts');
       const { getCatalogueDatabase } = await loader.import('./src/lib/catalogue/database.ts');
+      const { catalogueForEditing } = await loader.import('./src/lib/catalogue/localized-content.ts');
       ${source}
       await (await getCatalogueDatabase()).close();
     `], { cwd: root, env: { ...process.env, HSM_CATALOGUE_LOCAL_DIR: fresh }, encoding: 'utf8', timeout: 15_000 }));
     const written = run(`const state = await readCatalogue();
-      const next = await catalogueCommand(${JSON.stringify(editor)}, { action: 'save', expectedHead: state.head,
-        content: { ...state.published.content, summary: 'Persist across process exit.' } });
+      const content = catalogueForEditing(state).published.content;
+      content.summary = '服务重启后仍保留草稿。';
+      content.specs[0].rows[0].label = '改名后的参数';
+      const next = await catalogueCommand(${JSON.stringify(editor)}, { action: 'save', expectedHead: state.head, content });
       console.log(JSON.stringify(next));`);
     assert.deepEqual(run('console.log(JSON.stringify(await readCatalogue()));'), written);
+    const difference = run(`const { catalogueChanges } = await loader.import('./src/lib/catalogue/changes.ts');
+      const {published, draft} = catalogueForEditing(await readCatalogue());
+      console.log(JSON.stringify(catalogueChanges(published.content, draft.content).map(({kind, after}) => [kind, after])));`);
+    assert.deepEqual(difference, [['spec-label', '改名后的参数'], ['summary', '服务重启后仍保留草稿。']]);
   } finally {
     await rm(fresh, { recursive: true, force: true });
   }
+});
+
+test('new products require approval and independent listing; archive keeps versions and managed image private', async () => {
+  const { emptyCatalogueContent } = await jiti.import('../src/lib/catalogue/types.ts');
+  const identity = { model: 'QA-LIFE-01', category: 'flow', content: emptyCatalogueContent };
+  const draft = await createCatalogueProduct(editor, identity);
+  assert.equal(draft.published, undefined);
+  assert.equal(draft.listed, false);
+  await assert.rejects(createCatalogueProduct(editor, { ...identity, model: 'qa-life-01' }), code('conflict'));
+  await assert.rejects(createCatalogueProduct(editor, { ...identity, model: 'HWS10' }), code('conflict'));
+  await assert.rejects(change(editor, draft, { action: 'submit' }), code('invalid'));
+  const bytes = await sharp({ create: { width: 4, height: 4, channels: 3, background: '#264567' } }).png().toBuffer();
+  const image = await uploadCatalogueAsset(editor, { bytes, contentType: 'image/png' }, draft.sku);
+  const content = { name: '验收流量开关', summary: '用于产品库验收。', image: image.image, imageAlt: '验收主图',
+    specs: [{ title: '输出', rows: [{ label: '信号', value: '4–20 mA' }] }] };
+  const another = await readCatalogue('hws10-float-level-switch');
+  await assert.rejects(change(editor, another, { action: 'save', content: { ...another.published.content, image: image.image, english: undefined } }), code('invalid'));
+  const english = { ...content, name: 'Acceptance flow switch', summary: 'Synthetic product for acceptance.', imageAlt: 'Fixture image',
+    specs: [{ title: 'Output', rows: [{ label: 'Signal', value: '4–20 mA' }] }] };
+  const complete = await change(editor, draft, { action: 'save', content, english });
+  const submitted = await change(editor, complete, { action: 'submit' });
+  assert.equal(await readAsset(image.id), null);
+  await assert.rejects(change(editor, submitted, { action: 'list' }), code('forbidden'));
+  const approved = await change(publisher, submitted, { action: 'publish', expectedSubmission: submitted.submitted.id });
+  assert.ok(!(await readPublicCatalogue()).some(item => item.sku === draft.sku));
+  const listed = await change(publisher, approved, { action: 'list' });
+  assert.equal((await readPublicCatalogue()).find(item => item.sku === draft.sku).content.english.name, english.name);
+  assert.ok(await readAsset(image.id));
+  const unlisted = await change(publisher, listed, { action: 'unlist' });
+  assert.equal(await readAsset(image.id), null);
+  const archived = await change(publisher, unlisted, { action: 'archive' });
+  assert.equal(archived.history[0].id, approved.published.id);
+  assert.ok(await readAsset(image.id, true));
+  await assert.rejects(change(editor, archived, { action: 'save', content }), code('forbidden'));
+  await assert.rejects(createCatalogueProduct(editor, identity), code('conflict'));
+  const restored = await change(publisher, archived, { action: 'restore' });
+  assert.equal(restored.archived, false);
+  assert.equal(restored.listed, false);
+  assert.equal(restored.published.id, approved.published.id);
 });
 
 test('grants only server application privileges to the private schema', async () => {
@@ -200,7 +295,9 @@ test('grants only server application privileges to the private schema', async ()
         has_table_privilege('hsm_catalogue_app', 'catalogue_p0.revisions', 'SELECT,INSERT') AS app_allowed,
         NOT has_table_privilege('hsm_catalogue_app', 'catalogue_p0.revisions', 'UPDATE,DELETE') AS immutable,
         has_column_privilege('hsm_catalogue_app', 'catalogue_p0.products', 'head', 'UPDATE') AS head_allowed,
-        NOT has_column_privilege('hsm_catalogue_app', 'catalogue_p0.products', 'editable', 'UPDATE') AS editable_denied`);
+        NOT has_column_privilege('hsm_catalogue_app', 'catalogue_p0.products', 'model', 'UPDATE') AS model_update_denied,
+        NOT has_table_privilege('hsm_catalogue_app', 'catalogue_p0.sources', 'UPDATE,DELETE') AS source_immutable,
+        NOT has_table_privilege('authenticated', 'catalogue_p0.sources', 'SELECT') AS source_private`);
     assert.ok(Object.values(rows[0]).every(Boolean), JSON.stringify(rows));
   } finally {
     await db.close();

@@ -1,6 +1,7 @@
 "use client";
 
 import { Alert, Button, ConfigProvider } from "antd";
+import zhCN from 'antd/locale/zh_CN';
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -31,12 +32,14 @@ export function AdminDesk({ signedIn, children }: { signedIn: boolean; children:
     }
   }
 
-  return <ConfigProvider theme={{ token: {
+  return <ConfigProvider locale={zhCN} theme={{ token: {
     colorPrimary: "#155783", colorText: "#182e3d", colorTextSecondary: "#506473",
     colorBorder: "#b5c5ce", borderRadius: 4, controlHeight: 38,
     fontFamily: "var(--font-work-sans), system-ui, sans-serif",
   } }}>
-    <div className={styles.desk}><div className={styles.inner}>
+    <div className={styles.desk} lang="zh-CN" data-admin-desk>
+      <a href="#admin-main" className="skip-link">跳至正文</a>
+      <div className={styles.inner}>
       <div className={styles.topline}>
         <span className={styles.deskName}>{tx("HSM workbench")}</span>
         {signedIn && !pathname.startsWith('/admin/catalogue') && <>
@@ -46,7 +49,7 @@ export function AdminDesk({ signedIn, children }: { signedIn: boolean; children:
         </>}
       </div>
       {failed && <Alert showIcon type="error" title={tx("Could not sign out. Check your connection and try again.")} />}
-      {children}
+      <div id="admin-main" tabIndex={-1}>{children}</div>
     </div></div>
   </ConfigProvider>;
 }

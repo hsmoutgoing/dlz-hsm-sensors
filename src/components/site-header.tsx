@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { mainNav } from "@/lib/site";
 import { categories } from "@/lib/categories";
-import { categoryCounts } from "@/lib/products";
+import type { CategorySlug } from "@/lib/content-types";
 
 /**
  * Mega-menu column layout. Grouping mirrors the reference site: each column is
@@ -32,8 +32,18 @@ export function SiteHeader() {
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
   const productsLinkRef = useRef<HTMLAnchorElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const counts = categoryCounts();
+  const [counts, setCounts] = useState<Record<CategorySlug, number>>();
   const productsActive = pathname.startsWith("/products");
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const request = new AbortController();
+    fetch("/api/catalogue/counts", { cache: "no-store", signal: request.signal })
+      .then(response => response.ok ? response.json() : undefined)
+      .then(data => { if (!request.signal.aborted) setCounts(data); })
+      .catch(() => {}); // No counts on error, not stale static inventory.
+    return () => request.abort();
+  }, [mobileOpen]);
 
   // Close menus on route change
   useEffect(() => {
@@ -237,7 +247,10 @@ export function SiteHeader() {
               aria-expanded={mobileOpen}
               aria-haspopup="dialog"
               aria-controls="mobile-navigation"
-              onClick={() => setMobileOpen((v) => !v)}
+              onClick={() => {
+                setCounts(undefined);
+                setMobileOpen((v) => !v);
+              }}
             >
               <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
                 {mobileOpen ? (
@@ -297,7 +310,7 @@ export function SiteHeader() {
                           return (
                             <li key={slug}>
                               <Link href={`/products/${slug}`} onNavigate={() => setMobileOpen(false)}>
-                                {tx(category.name)}<span>{counts[category.slug]}</span>
+                                {tx(category.name)}{counts && <span>{counts[category.slug]}</span>}
                               </Link>
                             </li>
                           );

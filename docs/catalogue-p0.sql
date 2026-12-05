@@ -12,7 +12,7 @@
 -- hsm_catalogue_app.<project-ref> as the user; the app disables prepared statements.
 -- Do not add catalogue_p0 to Supabase's exposed schemas or grant app-role membership
 -- to PostgREST roles. Do not use the database owner, service role or anon credentials
--- in the app. The app populates any unseeded Level products on first use; it never
+-- in the app. The app imports the bundled product library on first use; it never
 -- applies schema migrations via CATALOGUE_DATABASE_URL. Back up before migrations.
 
 BEGIN;
@@ -30,6 +30,20 @@ CREATE TABLE IF NOT EXISTS catalogue_p0.products (
     CHECK (draft_id IS NULL OR submitted_id IS NULL)
 );
 
+-- A nullable category identifies legacy rows until the bundled catalogue import
+-- backfills them. Do not infer visibility from a revision after that backfill.
+ALTER TABLE catalogue_p0.products ADD COLUMN IF NOT EXISTS category text;
+ALTER TABLE catalogue_p0.products ADD COLUMN IF NOT EXISTS listed boolean NOT NULL DEFAULT false;
+ALTER TABLE catalogue_p0.products ADD COLUMN IF NOT EXISTS archived boolean NOT NULL DEFAULT false;
+CREATE UNIQUE INDEX IF NOT EXISTS products_model_key ON catalogue_p0.products (lower(model));
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint
+        WHERE conrelid = 'catalogue_p0.products'::regclass AND conname = 'products_listing_state') THEN
+        ALTER TABLE catalogue_p0.products ADD CONSTRAINT products_listing_state CHECK (
+            NOT listed OR (NOT archived AND published_id IS NOT NULL));
+    END IF;
+END $$;
+
 CREATE TABLE IF NOT EXISTS catalogue_p0.assets (
     sku text NOT NULL REFERENCES catalogue_p0.products (sku),
     id uuid NOT NULL UNIQUE,
@@ -46,24 +60,41 @@ CREATE TABLE IF NOT EXISTS catalogue_p0.revisions (
     actor jsonb NOT NULL CHECK (jsonb_typeof(actor) = 'object'),
     created_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (sku, id),
-    FOREIGN KEY (sku, asset_id) REFERENCES catalogue_p0.assets (sku, id),
-    CHECK (content->>'image' IS NOT NULL AND (
-        asset_id IS NOT NULL AND content->>'image' = '/catalogue-image/' || asset_id::text
-        OR asset_id IS NULL AND content->>'image' LIKE '/images/products/%'))
+    FOREIGN KEY (sku, asset_id) REFERENCES catalogue_p0.assets (sku, id)
 );
 
--- Composite foreign keys prevent one SKU from pointing at another SKU's data.
+-- Legacy P0 combined its upgrade marker with a ban on unpublished drafts.
+-- Keep the composite foreign keys; allow an incomplete, image-less draft.
+ALTER TABLE catalogue_p0.products DROP CONSTRAINT IF EXISTS products_revision_pointers;
+ALTER TABLE catalogue_p0.revisions DROP CONSTRAINT IF EXISTS revisions_check;
 DO $$ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint
-        WHERE conrelid = 'catalogue_p0.products'::regclass AND conname = 'products_revision_pointers') THEN
+        WHERE conrelid = 'catalogue_p0.products'::regclass AND conname = 'products_sku_published_id_fkey') THEN
         ALTER TABLE catalogue_p0.products
-            ADD CONSTRAINT products_revision_pointers CHECK (
-                published_id IS NOT NULL OR (draft_id IS NULL AND submitted_id IS NULL)),
             ADD FOREIGN KEY (sku, published_id) REFERENCES catalogue_p0.revisions (sku, id),
             ADD FOREIGN KEY (sku, draft_id) REFERENCES catalogue_p0.revisions (sku, id),
             ADD FOREIGN KEY (sku, submitted_id) REFERENCES catalogue_p0.revisions (sku, id);
     END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint
+        WHERE conrelid = 'catalogue_p0.revisions'::regclass AND conname = 'revisions_image_reference') THEN
+        ALTER TABLE catalogue_p0.revisions ADD CONSTRAINT revisions_image_reference CHECK (
+            content->>'image' IS NOT NULL AND (
+                asset_id IS NOT NULL AND content->>'image' = '/catalogue-image/' || asset_id::text
+                OR asset_id IS NULL AND (content->>'image' = '' OR content->>'image' LIKE '/images/products/%')));
+    END IF;
 END $$;
+
+-- Original source documents are never served by the public image route.
+CREATE TABLE IF NOT EXISTS catalogue_p0.sources (
+    id uuid PRIMARY KEY,
+    sku text NOT NULL,
+    revision_id uuid NOT NULL,
+    name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 180),
+    content_type text NOT NULL CHECK (content_type IN ('application/pdf', 'image/jpeg', 'image/png', 'image/webp')),
+    bytes bytea NOT NULL CHECK (octet_length(bytes) BETWEEN 1 AND 2097152),
+    FOREIGN KEY (sku, revision_id) REFERENCES catalogue_p0.revisions (sku, id)
+);
+CREATE INDEX IF NOT EXISTS sources_sku ON catalogue_p0.sources (sku);
 
 CREATE TABLE IF NOT EXISTS catalogue_p0.events (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -80,6 +111,30 @@ CREATE TABLE IF NOT EXISTS catalogue_p0.events (
     CHECK ((action = 'reject') = (reason IS NOT NULL)),
     CHECK (reason IS NULL OR char_length(reason) BETWEEN 1 AND 500)
 );
+
+ALTER TABLE catalogue_p0.events DROP CONSTRAINT IF EXISTS events_action_check;
+ALTER TABLE catalogue_p0.events DROP CONSTRAINT IF EXISTS events_check;
+-- Replace the allowlist and revision rule together so existing libraries can record draft removals.
+ALTER TABLE catalogue_p0.events
+    DROP CONSTRAINT IF EXISTS events_allowed_action,
+    DROP CONSTRAINT IF EXISTS events_expected_reference,
+    ADD CONSTRAINT events_allowed_action CHECK (action IN
+        ('seed','create','save','discard-draft','submit','publish','reject','rollback','upload','list','unlist','archive','restore')),
+    ADD CONSTRAINT events_expected_reference CHECK (
+        (action = 'upload') = (asset_id IS NOT NULL) AND
+        (action IN ('seed','create','save','discard-draft','submit','publish','reject','rollback')) = (revision_id IS NOT NULL));
+
+CREATE TABLE IF NOT EXISTS catalogue_p0.assistant_connection (
+    singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+    version uuid NOT NULL,
+    base_url text NOT NULL,
+    model text NOT NULL,
+    encrypted_key text NOT NULL
+);
+
+-- Existing encrypted Claude settings keep their existing key and version.
+ALTER TABLE catalogue_p0.assistant_connection ADD COLUMN IF NOT EXISTS protocol text
+    NOT NULL DEFAULT 'anthropic-messages' CHECK (protocol IN ('anthropic-messages', 'openai-responses', 'openai-chat'));
 
 CREATE INDEX IF NOT EXISTS events_sku_order ON catalogue_p0.events (sku, id DESC);
 CREATE INDEX IF NOT EXISTS events_publication ON catalogue_p0.events (sku, revision_id, id DESC)
@@ -101,8 +156,11 @@ DO $$ DECLARE restricted_role text; BEGIN
         GRANT USAGE ON SCHEMA catalogue_p0 TO hsm_catalogue_app;
         GRANT SELECT, INSERT ON catalogue_p0.products, catalogue_p0.assets,
             catalogue_p0.revisions, catalogue_p0.events TO hsm_catalogue_app;
-        GRANT UPDATE (head, published_id, draft_id, submitted_id)
+        GRANT UPDATE (head, published_id, draft_id, submitted_id, category, editable, listed, archived)
             ON catalogue_p0.products TO hsm_catalogue_app;
+        GRANT SELECT, INSERT ON catalogue_p0.sources TO hsm_catalogue_app;
+        GRANT SELECT, INSERT ON catalogue_p0.assistant_connection TO hsm_catalogue_app;
+        GRANT UPDATE (version, base_url, model, encrypted_key, protocol) ON catalogue_p0.assistant_connection TO hsm_catalogue_app;
         GRANT USAGE ON SEQUENCE catalogue_p0.events_id_seq TO hsm_catalogue_app;
     END IF;
 END $$;
