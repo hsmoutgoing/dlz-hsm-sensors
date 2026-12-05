@@ -16,7 +16,9 @@ export function SiteFooter() {
             <Link href="/" aria-label={tx("HSM Sensors home")}><Image src="/brand/logo-white.png" alt="" width={52} height={41} /><strong>{tx("HSM Sensors")}</strong></Link>
             <p>{tx("Manufacturer of industrial flow, level, pressure, temperature and gas instrumentation. Every unit is assembled and calibrated in our own facility, and custom ranges are built to order.")}</p>
             <address>{tx(site.address.street)}<br />{tx(site.address.city)} {site.address.postalCode}, {tx(site.address.countryName)}</address>
-            <a href={site.contact.phoneHref}>{site.contact.phone}</a><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a><p>{tx(site.contact.hours)}</p>
+            <a href={site.contact.phoneHref}>{site.contact.phone}</a>
+            <a href={site.contact.secondaryPhone.href}>{site.contact.secondaryPhone.label}</a>
+            <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a><p>{tx(site.contact.hours)}</p>
           </div>
           <div><h2>{tx("Products")}</h2><ul>{categories.map((c) => <li key={c.slug}><Link href={`/products/${c.slug}`}>{tx(c.shortName)}</Link></li>)}<li><Link href="/products">{tx("All products →")}</Link></li></ul></div>
           <div><h2>{tx("Company")}</h2><ul>{mainNav.filter((item) => item.href !== "/products" && item.href !== "/blog").map((item) => <li key={item.href}><Link href={item.href}>{tx(item.label)}</Link></li>)}</ul></div>
