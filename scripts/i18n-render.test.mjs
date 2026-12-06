@@ -16,7 +16,7 @@ const normalize = (text) => text.replace(/&(#x[\da-f]+|#\d+|amp|quot|apos|lt|gt|
 }).replace(/\s+/g, ' ').trim();
 
 const cases = {
-  '/': ['Compare measuring principles, output signals and environmental ratings', 'Carousel controls', 'Play slideshow', 'carousel', 'HSM Sensors home'],
+  '/': ['Compare measuring principles, output signals and environmental ratings', 'Carousel controls', 'Play slideshow', 'carousel', 'HSM Sensor home'],
   '/industries': ['Choose an industry to explore typical measurement tasks', 'HSM laser methane detector'],
   '/industries/oil-gas': ['Leak detection on long lines', 'HSM laser methane detector'],
   '/about': ['Factory tour and project documents', 'Our factory configures measuring ranges'],
@@ -97,6 +97,27 @@ test('the homepage first slide links its bilingual product CTA to the HWS10 deta
     assert.ok(hero?.includes(`href="/products/level/hws10-float-level-switch">${label}</a>`));
     assert.match(hero, /hws10-sump-scene\.webp/);
     assert.match(hero, /hws10-hero-cutout\.webp/);
+  }
+});
+
+test('contact and footer display the new brand and secondary dialing link in every locale', async () => {
+  for (const locale of ['en', ...locales]) {
+    const response = await fetch(new URL('/contact', origin), {
+      headers: { Cookie: `hsm-locale=${locale}` },
+      signal: AbortSignal.timeout(30_000),
+    });
+    assert.equal(response.status, 200, locale);
+    const html = await response.text();
+    assert.doesNotMatch(html, /HSM Sensors|189(?:\s*)0699(?:\s*)6842/, locale);
+    const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
+    const directContact = html.match(/<aside\b[^>]*\bid="direct-contact"[^>]*>[\s\S]*?<\/aside>/)?.[0];
+    const footer = html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0];
+    assert.match(header ?? '', />HSM Sensor</, locale);
+    assert.match(footer ?? '', />HSM Sensor</, locale);
+    for (const section of [directContact, footer]) {
+      assert.match(section ?? '', /href="tel:\+8613655000701"[^>]*>\+86 136 5500 0701<\/a>/, locale);
+      assert.match(section ?? '', /href="tel:\+8613003936813"/, locale);
+    }
   }
 });
 

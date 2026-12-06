@@ -52,7 +52,7 @@ for (i, scene) in scenes.enumerated() {
         let ctx = CGContext(data: CVPixelBufferGetBaseAddress(b), width: w, height: h, bitsPerComponent: 8, bytesPerRow: CVPixelBufferGetBytesPerRow(b), space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue)!
         NSGraphicsContext.saveGraphicsState(); NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
         white.setFill(); CGRect(x: 0, y: 0, width: w, height: h).fill(); ink.setFill(); CGRect(x: 0, y: 0, width: 492, height: h).fill()
-        text("HSM Sensors   /   Catalogue introduction", CGRect(x: 38, y: 465, width: 440, height: 36), 20, white, .medium)
+        text("HSM Sensor   /   Catalogue introduction", CGRect(x: 38, y: 465, width: 440, height: 36), 20, white, .medium)
         text(model, CGRect(x: 38, y: 349, width: 410, height: 36), 23, blue, .semibold)
         text(title, CGRect(x: 36, y: 259, width: 456, height: 88), 49, white, .semibold)
         text(copy, CGRect(x: 38, y: 57, width: 418, height: 187), 27, white)
@@ -61,7 +61,12 @@ for (i, scene) in scenes.enumerated() {
         let iw = image.size.width * scale, ih = image.size.height * scale
         image.draw(in: CGRect(x: 727 - iw / 2, y: 270 - ih / 2, width: iw, height: ih), from: .zero, operation: .sourceOver, fraction: 1)
         for j in 0..<scenes.count { (j == i ? blue : NSColor.darkGray).setFill(); CGRect(x: 38 + 50 * j, y: 34, width: 42, height: 4).fill() }
-        if i == 0 && frame == 0 { let bmp = NSBitmapImageRep(cgImage: ctx.makeImage()!); try! bmp.representation(using: .jpeg, properties: [.compressionFactor: 0.86])!.write(to: out.appendingPathComponent("measurement-introduction.jpg")) }
+        if frame == 0 && (i == 0 || model == "HWS10") {
+            let poster = i == 0 ? out.appendingPathComponent("measurement-introduction.jpg")
+                : root.appendingPathComponent("public/media/products/hws10-catalogue-film.jpg")
+            let bmp = NSBitmapImageRep(cgImage: ctx.makeImage()!)
+            try! bmp.representation(using: .jpeg, properties: [.compressionFactor: 0.86])!.write(to: poster)
+        }
         NSGraphicsContext.restoreGraphicsState(); CVPixelBufferUnlockBaseAddress(b, [])
         check(adapter.append(b, withPresentationTime: CMTime(value: Int64(start * fps + frame), timescale: Int32(fps))))
     } }

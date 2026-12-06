@@ -13,7 +13,7 @@ import { PartnersStrip } from "@/components/partners-strip";
 export async function generateMetadata(): Promise<Metadata> {
  const {t, locale} = await getI18n();
  const metadata: Metadata = {
-  title: "Industrial Sensors — Flow, Level, Pressure, Temperature | HSM Sensors",
+  title: "Industrial Sensors — Flow, Level, Pressure, Temperature | HSM Sensor",
   description:
     "Factory-direct manufacturer of industrial flow switches, level transmitters, pressure transmitters, RTD sensors, ultrasonic and gas detectors. 4-20 mA, RS485 and relay outputs, custom ranges, worldwide shipping from Xiamen, China.",
   alternates: { canonical: "/" },

@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
  const metadata: Metadata = {
   title: "Terms of Use",
   description:
-    "Terms governing use of the HSM Sensors website, the status of catalogue information, and how quotations and orders are formed.",
+    "Terms governing use of the HSM Sensor website, the status of catalogue information, and how quotations and orders are formed.",
   alternates: { canonical: "/terms" },
 };
  return localizeMetadata(metadata, t, locale);
@@ -61,7 +61,7 @@ export default function TermsPage() {
 
         <Section title={tx("Intellectual property")} >
           <p>
-            {tx("The HSM Sensors name, logo, product photography, catalogue text and page design are our property or are used by us under licence. Third-party trademarks mentioned on this site — including fitting standards and protocol names — belong to their respective owners and are used only to describe compatibility.")} </p>
+            {tx("The HSM Sensor name, logo, product photography, catalogue text and page design are our property or are used by us under licence. Third-party trademarks mentioned on this site — including fitting standards and protocol names — belong to their respective owners and are used only to describe compatibility.")} </p>
         </Section>
 
         <Section title={tx("Enquiries you send us")} >

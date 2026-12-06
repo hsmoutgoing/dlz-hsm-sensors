@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
  const metadata: Metadata = {
   title: "Contact — Request a Quote or Ask an Engineer",
   description:
-    "Send your process conditions to the HSM Sensors engineering desk in Xiamen. Quotes, custom builds, datasheets and technical support — by form, email or phone.",
+    "Send your process conditions to the HSM Sensor engineering desk in Xiamen. Quotes, custom builds, datasheets and technical support — by form, email or phone.",
   alternates: { canonical: "/contact" },
 };
  return localizeMetadata(metadata, t, locale);
