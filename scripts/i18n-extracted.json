@@ -1,5 +1,5 @@
 {
-  "About HSM Sensors — Sensor Manufacturer in Xiamen, China": [
+  "About HSM Sensor — Sensor Manufacturer in Xiamen, China": [
     "app\\about\\page.tsx"
   ],
   "Factory-direct, not a trading desk": [
@@ -94,7 +94,7 @@
   "A sensor factory in Jimei District, Xiamen": [
     "app\\about\\page.tsx"
   ],
-  "HSM Sensors designs, assembles and calibrates industrial instrumentation under one roof. The catalogue covers ten measurement families and 66 models; the engineering team behind it covers the variants that are not in the catalogue.": [
+  "HSM Sensor designs, assembles and calibrates industrial instrumentation under one roof. The catalogue covers ten measurement families and 66 models; the engineering team behind it covers the variants that are not in the catalogue.": [
     "app\\about\\page.tsx"
   ],
   "Home": [
@@ -192,7 +192,7 @@
   "Contact — Request a Quote or Ask an Engineer": [
     "app\\contact\\page.tsx"
   ],
-  "Send your process conditions to the HSM Sensors engineering desk in Xiamen. Quotes, custom builds, datasheets and technical support — by form, email or phone.": [
+  "Send your process conditions to the HSM Sensor engineering desk in Xiamen. Quotes, custom builds, datasheets and technical support — by form, email or phone.": [
     "app\\contact\\page.tsx"
   ],
   "Contact": [
@@ -718,7 +718,7 @@
     "app\\not-found.tsx",
     "app\\page.tsx"
   ],
-  "Industrial Sensors — Flow, Level, Pressure, Temperature | HSM Sensors": [
+  "Industrial Sensors — Flow, Level, Pressure, Temperature | HSM Sensor": [
     "app\\page.tsx"
   ],
   "Factory-direct manufacturer of industrial flow switches, level transmitters, pressure transmitters, RTD sensors, ultrasonic and gas detectors. 4-20 mA, RS485 and relay outputs, custom ranges, worldwide shipping from Xiamen, China.": [
@@ -889,7 +889,7 @@
   "Privacy Notice": [
     "app\\privacy\\page.tsx"
   ],
-  "What data HSM Sensors collects when you submit an enquiry, why it is collected, how long it is kept, and how to have it removed.": [
+  "What data HSM Sensor collects when you submit an enquiry, why it is collected, how long it is kept, and how to have it removed.": [
     "app\\privacy\\page.tsx"
   ],
   "Legal": [
@@ -1407,7 +1407,7 @@
   "Terms of Use": [
     "app\\terms\\page.tsx"
   ],
-  "Terms governing use of the HSM Sensors website, the status of catalogue information, and how quotations and orders are formed.": [
+  "Terms governing use of the HSM Sensor website, the status of catalogue information, and how quotations and orders are formed.": [
     "app\\terms\\page.tsx"
   ],
   "Terms of use": [
@@ -1453,7 +1453,7 @@
   "Intellectual property": [
     "app\\terms\\page.tsx"
   ],
-  "The HSM Sensors name, logo, product photography, catalogue text and page design are our property or are used by us under licence. Third-party trademarks mentioned on this site — including fitting standards and protocol names — belong to their respective owners and are used only to describe compatibility.": [
+  "The HSM Sensor name, logo, product photography, catalogue text and page design are our property or are used by us under licence. Third-party trademarks mentioned on this site — including fitting standards and protocol names — belong to their respective owners and are used only to describe compatibility.": [
     "app\\terms\\page.tsx"
   ],
   "Enquiries you send us": [
@@ -1731,7 +1731,7 @@
   "Download catalogue": [
     "components\\site-footer.tsx"
   ],
-  "HSM Sensors": [
+  "HSM Sensor": [
     "components\\site-footer.tsx",
     "components\\site-header.tsx"
   ],
@@ -6124,7 +6124,7 @@
   "At maximum range, mount away from large flat surfaces that produce strong secondary echoes.": [
     "lib\\products\\ultrasonic.ts"
   ],
-  "HSM Sensors Technology (Xiamen) Co., Ltd.": [
+  "HSM Sensor Technology (Xiamen) Co., Ltd.": [
     "lib\\site.ts"
   ],
   "Industrial Sensors, Engineered and Built in Xiamen": [

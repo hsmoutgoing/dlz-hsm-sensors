@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
  const [{ t, locale }, products] = await Promise.all([getI18n(), getPublicProducts()]);
  const metadata: Metadata = {
   title: "Product Catalogue — Flow, Level, Pressure, Temperature Sensors",
-  description: t("All {count} industrial sensor models from HSM Sensors: flow switches, level transmitters, pressure transmitters, RTD probes, ultrasonic sensors, laser methane detectors and wireless IoT instruments. Filter by model, output or material.", { count: products.length }),
+  description: t("All {count} industrial sensor models from HSM Sensor: flow switches, level transmitters, pressure transmitters, RTD probes, ultrasonic sensors, laser methane detectors and wireless IoT instruments. Filter by model, output or material.", { count: products.length }),
   alternates: { canonical: "/products" },
 };
  return localizeMetadata(metadata, t, locale);

@@ -61,8 +61,8 @@ function resolveSiteUrl(): string {
 }
 
 export const site = {
-  name: "HSM Sensors",
-  legalName: "HSM Sensors Technology (Xiamen) Co., Ltd.",
+  name: "HSM Sensor",
+  legalName: "HSM Sensor Technology (Xiamen) Co., Ltd.",
   chineseName: "海思迈（厦门）传感技术有限公司",
   tagline: "Industrial Sensors, Engineered and Built in Xiamen",
   description:
@@ -80,7 +80,7 @@ export const site = {
     email: requiredInProd("NEXT_PUBLIC_SALES_EMAIL", "157583564@qq.com"),
     phone: "+86 130 0393 6813",
     phoneHref: "tel:+8613003936813",
-    secondaryPhone: { label: "+86 189 0699 6842", href: "tel:+8618906996842" },
+    secondaryPhone: { label: "+86 136 5500 0701", href: "tel:+8613655000701" },
     whatsapp: process.env.NEXT_PUBLIC_WHATSAPP ?? "",
     wechat: "13003936813",
     hours: "Mon–Fri, 09:00–18:00 (GMT+8)",

@@ -13,8 +13,8 @@ import { catalogueFilm } from "@/lib/product-media";
 export async function generateMetadata(): Promise<Metadata> {
   const [{ t, locale }, products] = await Promise.all([getI18n(), getPublicProducts()]);
   return localizeMetadata({
-    title: "About HSM Sensors — Sensor Manufacturer in Xiamen, China",
-    description: t("HSM Sensors Technology (Xiamen) Co., Ltd. designs, assembles and calibrates industrial flow, level, pressure, temperature and gas instrumentation at its facility in Jimei District, Xiamen. {count} catalogue models plus custom builds.", { count: products.length }),
+    title: "About HSM Sensor — Sensor Manufacturer in Xiamen, China",
+    description: t("HSM Sensor Technology (Xiamen) Co., Ltd. designs, assembles and calibrates industrial flow, level, pressure, temperature and gas instrumentation at its facility in Jimei District, Xiamen. {count} catalogue models plus custom builds.", { count: products.length }),
     alternates: { canonical: "/about" },
   }, t, locale);
 }

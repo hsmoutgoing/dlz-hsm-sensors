@@ -1,4 +1,4 @@
-# HSM Sensors — English site
+# HSM Sensor — English site
 
 Production build of `hsm.caraicrm.com`. Next.js 16 (App Router), React 19,
 Tailwind v4, TypeScript. Content lives in typed TypeScript modules; there is

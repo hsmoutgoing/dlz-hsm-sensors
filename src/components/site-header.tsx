@@ -119,7 +119,7 @@ export function SiteHeader() {
           <Link
             href="/"
             className="site-header-brand"
-            aria-label={tx("HSM Sensors home")}
+            aria-label={tx("HSM Sensor home")}
           >
             <Image
               src="/brand/logo.png"
@@ -130,7 +130,7 @@ export function SiteHeader() {
               priority
             />
             <span className="flex flex-col leading-none">
-              <span className="text-[19px] font-semibold tracking-tight">{tx("HSM Sensors")}</span>
+              <span className="text-[19px] font-semibold tracking-tight">{tx("HSM Sensor")}</span>
               <span className="mt-0.5 font-mono text-[9.5px] uppercase tracking-[0.16em] text-white/55">
                 {tx("Flow · Level · Pressure")}
               </span>
@@ -290,7 +290,7 @@ export function SiteHeader() {
         >
           <div className="site-mobile-sheet">
             <div className="site-mobile-heading">
-              <strong>{tx("HSM Sensors")}</strong>
+              <strong>{tx("HSM Sensor")}</strong>
               <button type="button" aria-label={tx("Close menu")} onClick={() => setMobileOpen(false)}>
                 <span aria-hidden="true">×</span>
               </button>

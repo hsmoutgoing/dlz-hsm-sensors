@@ -1,4 +1,4 @@
--- Inquiry table for HSM Sensors.
+-- Inquiry table for HSM Sensor.
 --
 -- Run this in the Supabase SQL editor. Row Level Security is enabled with no
 -- policies: the site reaches this table with the service-role key from a

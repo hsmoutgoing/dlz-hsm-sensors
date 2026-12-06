@@ -1,4 +1,4 @@
-0	About HSM Sensors — Sensor Manufacturer in Xiamen, China
+0	About HSM Sensor — Sensor Manufacturer in Xiamen, China
 1	Factory-direct, not a trading desk
 2	Enquiries are answered by the engineering team that sets the production parameters. A non-standard thread, a longer probe or a 450 °C variant is a normal order rather than an exception, because the person quoting it is the person building it.
 3	Built to national and industry standards
@@ -15,7 +15,7 @@
 14	Documentation
 15	About us
 16	A sensor factory in Jimei District, Xiamen
-17	HSM Sensors designs, assembles and calibrates industrial instrumentation under one roof. The catalogue covers ten measurement families and 66 models; the engineering team behind it covers the variants that are not in the catalogue.
+17	HSM Sensor designs, assembles and calibrates industrial instrumentation under one roof. The catalogue covers ten measurement families and 66 models; the engineering team behind it covers the variants that are not in the catalogue.
 18	Home
 19	About
 20	Request a quote
@@ -37,7 +37,7 @@
 36	Want to audit the factory before you order?
 37	Ask for a video walk-through of the assembly and calibration areas, or request the documentation relevant to your project — standards conformity, material certificates or the certificate scans you need for import.
 38	Contact — Request a Quote or Ask an Engineer
-39	Send your process conditions to the HSM Sensors engineering desk in Xiamen. Quotes, custom builds, datasheets and technical support — by form, email or phone.
+39	Send your process conditions to the HSM Sensor engineering desk in Xiamen. Quotes, custom builds, datasheets and technical support — by form, email or phone.
 40	Contact
 41	Send the process conditions
 42	Medium, pressure, temperature, pipe or vessel size, and the signal your control system accepts — that is enough for us to come back with a model, a price and a lead time.
@@ -201,7 +201,7 @@
 200	The address may have changed, or the model may have been retired from the catalogue. If you followed a link from the old site, the product is probably still listed — try the family below, or tell us the model code and we will find it.
 201	Ask an engineer
 202	Product families
-203	Industrial Sensors — Flow, Level, Pressure, Temperature | HSM Sensors
+203	Industrial Sensors — Flow, Level, Pressure, Temperature | HSM Sensor
 204	Factory-direct manufacturer of industrial flow switches, level transmitters, pressure transmitters, RTD sensors, ultrasonic and gas detectors. 4-20 mA, RS485 and relay outputs, custom ranges, worldwide shipping from Xiamen, China.
 205	Oil & gas
 206	Differential pressure, level and methane detection for separators, storage and gathering lines.
@@ -256,7 +256,7 @@
 255	Medium, pressure, temperature, pipe or vessel size, and the signal your control system accepts — that is enough for us to come back with a model, a price and a lead time. If a catalogue item will not do, we say what will.
 256	HSM magnetic level transmitter
 257	Privacy Notice
-258	What data HSM Sensors collects when you submit an enquiry, why it is collected, how long it is kept, and how to have it removed.
+258	What data HSM Sensor collects when you submit an enquiry, why it is collected, how long it is kept, and how to have it removed.
 259	Legal
 260	Privacy notice
 261	This notice explains what happens to the information you send us through this website. It is written to be read, not to be survived.
@@ -380,7 +380,7 @@
 379	Two or three candidate models against your process conditions.
 380	Browse by family
 381	Terms of Use
-382	Terms governing use of the HSM Sensors website, the status of catalogue information, and how quotations and orders are formed.
+382	Terms governing use of the HSM Sensor website, the status of catalogue information, and how quotations and orders are formed.
 383	Terms of use
 384	These terms cover the website. Quotations and orders are governed by the terms stated on the quotation and the sales contract, which take precedence over anything written here.
 385	Terms
@@ -395,7 +395,7 @@
 394	Nothing on this website is an offer capable of acceptance. Prices, lead times and availability are confirmed only in a written quotation.
 395	Selection guidance on this site — including the output-signal and level-principle references — is general technical information. It is not a substitute for engineering judgement about your process, and we are not responsible for a specification chosen without reference to us. Where a wrong selection could cause injury, environmental release or significant loss, confirm the specification with our engineering team in writing before ordering.
 396	Intellectual property
-397	The HSM Sensors name, logo, product photography, catalogue text and page design are our property or are used by us under licence. Third-party trademarks mentioned on this site — including fitting standards and protocol names — belong to their respective owners and are used only to describe compatibility.
+397	The HSM Sensor name, logo, product photography, catalogue text and page design are our property or are used by us under licence. Third-party trademarks mentioned on this site — including fitting standards and protocol names — belong to their respective owners and are used only to describe compatibility.
 398	Enquiries you send us
 399	By submitting an enquiry you confirm that the information is accurate and that you are entitled to share it, and you authorise us to reply to the address or number you provide. Do not send us confidential third-party information through the form.
 400	Availability
@@ -482,7 +482,7 @@
 481	Selection guide
 482	Output signal guide
 483	Download catalogue
-484	HSM Sensors
+484	HSM Sensor
 485	Xiamen · Factory-direct
 486	Manufacturer of industrial flow, level, pressure, temperature and gas instrumentation. Every unit is assembled and calibrated in our own facility, and custom ranges are built to order.
 487	products →
@@ -598,7 +598,7 @@
 597	Please describe the application in a sentence or two.
 598	Please keep the message under 4000 characters.
 599	elapsedMs
-600	HSM Sensors Technology (Xiamen) Co., Ltd.
+600	HSM Sensor Technology (Xiamen) Co., Ltd.
 601	Industrial Sensors, Engineered and Built in Xiamen
 602	Manufacturer of industrial flow, level, pressure, temperature, ultrasonic and gas sensors with 4-20 mA, RS485 and relay outputs. Factory-direct pricing, custom ranges, worldwide shipping from Xiamen, China.
 603	NEXT_PUBLIC_SALES_EMAIL

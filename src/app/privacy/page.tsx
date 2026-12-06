@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
  const metadata: Metadata = {
   title: "Privacy Notice",
   description:
-    "What data HSM Sensors collects when you submit an enquiry, why it is collected, how long it is kept, and how to have it removed.",
+    "What data HSM Sensor collects when you submit an enquiry, why it is collected, how long it is kept, and how to have it removed.",
   alternates: { canonical: "/privacy" },
 };
  return localizeMetadata(metadata, t, locale);
