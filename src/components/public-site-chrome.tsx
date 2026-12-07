@@ -5,5 +5,15 @@ import { usePathname } from 'next/navigation';
 
 export function PublicSiteChrome({ children }: { children: ReactNode }) {
   const path = usePathname();
-  return path === '/admin' || path.startsWith('/admin/') ? null : children;
+  if (
+    path === '/admin' ||
+    path.startsWith('/admin/') ||
+    path === '/new' ||
+    path.startsWith('/new/') ||
+    path === '/new' ||
+    path.startsWith('/new/')
+  ) {
+    return null;
+  }
+  return children;
 }

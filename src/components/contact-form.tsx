@@ -2,6 +2,7 @@
 import { useTranslations } from "@/lib/i18n/client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import Script from "next/script";
 import {
   INTENTS,
   intentLabels,
@@ -12,6 +13,7 @@ import { categories } from "@/lib/categories";
 import { site } from "@/lib/site";
 
 const shortcutIntents = ["quote", "custom", "datasheet", "support"] as const;
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
 const subscribeToHydration = () => () => {};
 const readClientHydration = () => true;
@@ -61,12 +63,32 @@ export function ContactForm({ initialIntent, initialModel, initialCategory, show
   const [state, setState] = useState<State>("idle");
   const [formError, setFormError] = useState("");
   const [reference, setReference] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
   const mountedAt = useRef<number>(0);
   const errorSummary = useRef<HTMLDivElement>(null);
+  const widgetRef = useRef<HTMLDivElement>(null);
+  const widgetIdRef = useRef<string | null>(null);
+
+  function mountTurnstile() {
+    if (!TURNSTILE_SITE_KEY || !widgetRef.current || !window.turnstile) return;
+    if (widgetIdRef.current) return;
+    widgetIdRef.current = window.turnstile.render(widgetRef.current, {
+      sitekey: TURNSTILE_SITE_KEY,
+      action: "contact",
+      callback: (token) => setTurnstileToken(token),
+      "expired-callback": () => setTurnstileToken(""),
+    });
+  }
 
   useEffect(() => {
     mountedAt.current = Date.now();
   }, []);
+
+  useEffect(() => {
+    if (state !== "success") {
+      mountTurnstile();
+    }
+  }, [state]);
 
   useEffect(() => {
     setValues((prev) => ({ ...prev, intent: initialIntent }));
@@ -97,6 +119,7 @@ export function ContactForm({ initialIntent, initialModel, initialCategory, show
         body: JSON.stringify({
           ...values,
           elapsedMs: Date.now() - (mountedAt.current || Date.now()),
+          turnstileToken: turnstileToken || undefined,
         }),
       });
 
@@ -110,6 +133,10 @@ export function ContactForm({ initialIntent, initialModel, initialCategory, show
           requestAnimationFrame(() => errorSummary.current?.focus());
         }
         setFormError(data?.error ?? "Something went wrong. Please email us directly.");
+        if (widgetIdRef.current && window.turnstile) {
+          window.turnstile.reset(widgetIdRef.current);
+          setTurnstileToken("");
+        }
         setState("error");
         return;
       }
@@ -161,6 +188,8 @@ export function ContactForm({ initialIntent, initialModel, initialCategory, show
             onClick={() => {
               setValues(initialValues);
               setReference("");
+              setTurnstileToken("");
+              widgetIdRef.current = null;
               setState("idle");
               mountedAt.current = Date.now();
             }}
@@ -338,6 +367,17 @@ export function ContactForm({ initialIntent, initialModel, initialCategory, show
             />
           </label>
         </div>
+
+        {TURNSTILE_SITE_KEY && (
+          <div>
+            <Script
+              src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+              strategy="afterInteractive"
+              onLoad={mountTurnstile}
+            />
+            <div ref={widgetRef} />
+          </div>
+        )}
 
         <div className="flex flex-col gap-3 border-t border-ink-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-sm text-[12px] leading-relaxed text-ink-500">

@@ -62,7 +62,12 @@ const nextConfig: NextConfig = {
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
   async redirects() {
-    return [...legacyCategoryRedirects, ...legacyRedirects];
+    return [
+      { source: "/new-fresh", destination: "/new", permanent: true },
+      { source: "/new-fresh/:path*", destination: "/new/:path*", permanent: true },
+      ...legacyCategoryRedirects,
+      ...legacyRedirects,
+    ];
   },
   async headers() {
     return [

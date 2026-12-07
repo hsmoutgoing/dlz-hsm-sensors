@@ -1,0 +1,1292 @@
+/* ==========================================================================
+   HSM CMS Studio — Quiet Swiss Operate Design System
+   One neutral palette, one crisp accent (#0062ff), unified soft radius scale
+   (14px surfaces / 10px controls / 8px chips), zero nested boxes.
+   ========================================================================== */
+
+.shell {
+  --cms-ground: #f7f8fa;
+  --cms-rail: #ffffff;
+  --cms-surface: #ffffff;
+  --cms-subtle: #f3f5f8;
+  --cms-border: #e6e9ef;
+  --cms-border-strong: #d0d7e2;
+  --cms-ink: #111827;
+  --cms-ink-2: #5b6472;
+  --cms-ink-3: #8590a2;
+  --cms-accent: #0062ff;
+  --cms-accent-soft: #edf4ff;
+  --cms-ok: #16a34a;
+  --cms-warn: #d97706;
+  --cms-danger: #dc2626;
+  --r-surface: 14px;
+  --r-control: 10px;
+  --r-chip: 8px;
+
+  min-height: 100vh;
+  background: var(--cms-ground);
+  color: var(--cms-ink);
+  font-family:
+    var(--font-cms-sans),
+    var(--font-work-sans),
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "Microsoft YaHei",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+}
+
+.shell ::selection {
+  background: rgba(0, 98, 255, 0.16);
+  color: var(--cms-ink);
+}
+
+.shell :focus-visible {
+  outline: 2px solid var(--cms-accent);
+  outline-offset: 2px;
+}
+
+/* Custom calm scrollbar */
+.shell ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.shell ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.shell ::-webkit-scrollbar-thumb {
+  background: rgba(17, 24, 39, 0.14);
+  border-radius: 999px;
+}
+
+.shell ::-webkit-scrollbar-thumb:hover {
+  background: rgba(17, 24, 39, 0.26);
+}
+
+/* --------------------------------------------------------------------------
+   Left Navigation Rail
+   -------------------------------------------------------------------------- */
+.rail {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background: var(--cms-rail);
+  border-right: 1px solid var(--cms-border);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px 16px;
+  gap: 20px;
+  overflow-y: auto;
+  z-index: 30;
+}
+
+.railBrand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+}
+
+.railMark {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--cms-accent);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.railTitle {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--cms-ink);
+  line-height: 1.2;
+}
+
+.railNavScroll {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.railNavGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.railGroupLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--cms-ink-3);
+  padding: 4px 10px 6px;
+}
+
+.railItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--cms-ink-2);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.railItem:hover {
+  background: var(--cms-subtle);
+  color: var(--cms-ink);
+}
+
+.railItemActive {
+  background: var(--cms-accent-soft);
+  color: var(--cms-accent);
+  font-weight: 600;
+}
+
+.railItemActive:hover {
+  background: var(--cms-accent-soft);
+  color: var(--cms-accent);
+}
+
+.railFooter {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--cms-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.railQuickLinks {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+}
+
+.railQuickLink {
+  flex: 1;
+  height: 32px;
+  border-radius: var(--r-chip);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--cms-ink-2);
+  text-decoration: none;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.railQuickLink:hover {
+  background: var(--cms-subtle);
+  color: var(--cms-ink);
+}
+
+.healthBtn {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--cms-border);
+  border-radius: var(--r-control);
+  background: var(--cms-surface);
+  color: var(--cms-ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.healthBtn:hover {
+  border-color: var(--cms-border-strong);
+  background: var(--cms-subtle);
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cms-ink-3);
+  flex-shrink: 0;
+}
+
+.statusDotOk {
+  background: var(--cms-ok);
+}
+
+.statusDotWarn {
+  background: var(--cms-warn);
+}
+
+.statusDotBlue {
+  background: var(--cms-accent);
+}
+
+/* --------------------------------------------------------------------------
+   Workspace Column & Calm Top Bar
+   -------------------------------------------------------------------------- */
+.workspace {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  height: 60px;
+  padding: 0 32px;
+  background: rgba(247, 248, 250, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--cms-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.topHeadingWrap {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--cms-ink);
+  white-space: nowrap;
+}
+
+.pageSubtitle {
+  font-size: 13px;
+  color: var(--cms-ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.topActionBtn {
+  height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--cms-border);
+  border-radius: var(--r-control);
+  background: var(--cms-surface);
+  color: var(--cms-ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.topActionBtn:hover {
+  border-color: var(--cms-border-strong);
+  background: var(--cms-subtle);
+  color: var(--cms-ink);
+}
+
+.topActionBtnAccent {
+  border-color: rgba(0, 98, 255, 0.22);
+  background: var(--cms-accent-soft);
+  color: var(--cms-accent);
+}
+
+.topActionBtnAccent:hover {
+  border-color: rgba(0, 98, 255, 0.4);
+  background: #e1ecff;
+  color: var(--cms-accent);
+}
+
+.main {
+  flex: 1;
+  padding: 28px 32px 48px;
+  max-width: 1600px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* --------------------------------------------------------------------------
+   Surfaces & Split Layouts (Max 1 container depth, generous air)
+   -------------------------------------------------------------------------- */
+.surface {
+  background: var(--cms-surface);
+  border: 1px solid var(--cms-border);
+  border-radius: var(--r-surface);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.splitGrid {
+  display: grid;
+  grid-template-columns: minmax(420px, 45%) minmax(460px, 55%);
+  gap: 24px;
+  align-items: start;
+}
+
+.directorySplit {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.damGrid {
+  display: grid;
+  grid-template-columns: minmax(320px, 42%) minmax(0, 58%);
+  gap: 24px;
+  align-items: start;
+}
+
+/* --------------------------------------------------------------------------
+   Live Preview Frame
+   -------------------------------------------------------------------------- */
+.previewCol {
+  position: sticky;
+  top: 84px;
+  background: var(--cms-surface);
+  border: 1px solid var(--cms-border);
+  border-radius: var(--r-surface);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 112px);
+  min-height: 600px;
+}
+
+.previewHeader {
+  height: 48px;
+  padding: 0 16px;
+  background: var(--cms-surface);
+  border-bottom: 1px solid var(--cms-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.previewTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cms-ink-2);
+}
+
+.viewportPills {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--cms-subtle);
+  border-radius: var(--r-chip);
+}
+
+.viewportBtn {
+  width: 30px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cms-ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.viewportBtn:hover {
+  color: var(--cms-ink);
+}
+
+.viewportBtnActive {
+  background: var(--cms-surface);
+  color: var(--cms-ink);
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08);
+}
+
+.previewStage {
+  flex: 1;
+  background: #eceff4;
+  display: flex;
+  justify-content: center;
+  overflow: auto;
+  padding: 16px;
+}
+
+.previewFrame {
+  height: 100%;
+  border: 1px solid var(--cms-border-strong);
+  border-radius: var(--r-control);
+  background: #ffffff;
+  transition: width 240ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Minimal Single-Line Workflow Bar (ONE primary CTA)
+   -------------------------------------------------------------------------- */
+.workflowBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--cms-border);
+  flex-wrap: wrap;
+}
+
+.workflowStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--cms-ink-2);
+}
+
+.workflowTools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.iconGhostBtn {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: var(--r-chip);
+  background: transparent;
+  color: var(--cms-ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.iconGhostBtn:hover:not(:disabled) {
+  background: var(--cms-subtle);
+  color: var(--cms-ink);
+}
+
+.iconGhostBtn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.iconGhostBtnActive {
+  background: var(--cms-accent-soft);
+  color: var(--cms-accent);
+}
+
+.iconBadge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--cms-accent);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   Form Rhythm & Progressive Disclosure
+   -------------------------------------------------------------------------- */
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 18px;
+}
+
+.fieldGroup:last-child {
+  margin-bottom: 0;
+}
+
+.fieldLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cms-ink-2);
+}
+
+.inlineMetaActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.charHint {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--cms-ink-3);
+}
+
+.charWarn {
+  color: var(--cms-warn);
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.sectionDivider {
+  border: 0;
+  border-top: 1px solid var(--cms-border);
+  margin: 6px 0;
+}
+
+/* Clean progressive-disclosure toggle (replaces noisy boxed sections) */
+.disclosureBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--cms-ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+
+.disclosureBtn:hover {
+  color: var(--cms-accent);
+}
+
+.disclosureBody {
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--cms-border);
+}
+
+/* Section selector strip for Home Composer (focus ONE section at a time!) */
+.sectionRailList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sectionChip {
+  height: 36px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--cms-border);
+  border-radius: var(--r-control);
+  background: var(--cms-surface);
+  color: var(--cms-ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.sectionChip:hover {
+  border-color: var(--cms-border-strong);
+  color: var(--cms-ink);
+}
+
+.sectionChipActive {
+  border-color: var(--cms-accent);
+  background: var(--cms-accent-soft);
+  color: var(--cms-accent);
+  font-weight: 600;
+}
+
+.sectionChipHidden {
+  opacity: 0.52;
+}
+
+.eyeToggleMini {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity 140ms ease, background 140ms ease;
+}
+
+.eyeToggleMini:hover {
+  opacity: 1;
+  background: rgba(17, 24, 39, 0.06);
+}
+
+/* Compact visual item picker chips (click one item to edit inline) */
+.itemStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.itemPill {
+  height: 38px;
+  padding: 4px 12px 4px 5px;
+  border: 1px solid var(--cms-border);
+  border-radius: var(--r-control);
+  background: var(--cms-surface);
+  color: var(--cms-ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.itemPill:hover {
+  border-color: var(--cms-border-strong);
+  color: var(--cms-ink);
+}
+
+.itemPillActive {
+  border-color: var(--cms-accent);
+  background: var(--cms-accent-soft);
+  color: var(--cms-accent);
+  font-weight: 600;
+}
+
+.itemPillNoThumb {
+  padding-left: 12px;
+}
+
+.itemPillThumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #111827;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Visual Media Slot Picker (replaces raw URL text walls!)
+   -------------------------------------------------------------------------- */
+.mediaSlotCard {
+  position: relative;
+  width: 100%;
+  border-radius: var(--r-control);
+  border: 1px solid var(--cms-border);
+  background: var(--cms-subtle);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mediaSlotWide {
+  height: 156px;
+}
+
+.mediaSlotPortrait {
+  height: 180px;
+}
+
+.mediaSlotLogo {
+  height: 88px;
+  background: #ffffff;
+}
+
+.mediaSlotImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mediaSlotImgLogo {
+  max-height: 44px;
+  max-width: 72%;
+  object-fit: contain;
+  display: block;
+}
+
+.mediaSlotEmpty,
+.mediaVideoBadge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cms-ink-2);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.mediaSlotOverlayBtn {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--r-chip);
+  background: rgba(17, 24, 39, 0.78);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 140ms ease, transform 140ms ease;
+}
+
+.mediaSlotOverlayBtn:hover {
+  background: rgba(17, 24, 39, 0.92);
+  transform: translateY(-1px);
+}
+
+/* --------------------------------------------------------------------------
+   Clean Flat Directory List Rows (Newsroom / Industries / Products / Locales)
+   -------------------------------------------------------------------------- */
+.listPanel {
+  background: var(--cms-surface);
+  border: 1px solid var(--cms-border);
+  border-radius: var(--r-surface);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.listToolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.listScroll {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
+  margin: 0 -6px;
+  padding: 0 6px;
+}
+
+.listRow {
+  width: 100%;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  padding: 11px 12px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background 140ms ease;
+}
+
+.listRow:hover {
+  background: var(--cms-subtle);
+}
+
+.listRowActive {
+  background: var(--cms-accent-soft);
+}
+
+.listRowActive:hover {
+  background: var(--cms-accent-soft);
+}
+
+.listRowTitle {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--cms-ink);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.listRowActive .listRowTitle {
+  color: var(--cms-accent);
+  font-weight: 600;
+}
+
+.listRowMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--cms-ink-3);
+}
+
+/* Locale 5-dot visual matrix */
+.localeDotsRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.localeDotBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--cms-ink-3);
+}
+
+.localeMiniDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d8dee8;
+}
+
+.localeMiniDotPublished {
+  background: var(--cms-ok);
+}
+
+.localeMiniDotDraft {
+  background: var(--cms-accent);
+}
+
+/* --------------------------------------------------------------------------
+   Theme Presets & Color Swatches
+   -------------------------------------------------------------------------- */
+.themeBanner {
+  height: 52px;
+  border-radius: var(--r-control);
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.swatchRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.swatchChip {
+  height: 36px;
+  padding: 0 12px 0 8px;
+  border: 1px solid var(--cms-border);
+  border-radius: var(--r-control);
+  background: var(--cms-surface);
+  color: var(--cms-ink);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 140ms ease;
+}
+
+.swatchChip:hover {
+  border-color: var(--cms-border-strong);
+}
+
+.swatchDot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.colorGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   Editorial Writing Surface (Newsroom)
+   -------------------------------------------------------------------------- */
+.titleInputLarge {
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em;
+  padding: 10px 14px !important;
+}
+
+/* --------------------------------------------------------------------------
+   PIM SKU Chips (Product Lines)
+   -------------------------------------------------------------------------- */
+.skuChipGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skuChip {
+  padding: 7px 12px;
+  border-radius: var(--r-control);
+  background: var(--cms-subtle);
+  border: 1px solid var(--cms-border);
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cms-ink);
+  text-decoration: none;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.skuChip:hover {
+  border-color: var(--cms-accent);
+  background: var(--cms-accent-soft);
+}
+
+.skuCode {
+  font-weight: 600;
+  color: var(--cms-accent);
+}
+
+/* --------------------------------------------------------------------------
+   Media Library (DAM) & Interactive Focal Point Canvas
+   -------------------------------------------------------------------------- */
+.uploadDropzone {
+  border: 1.5px dashed var(--cms-border-strong);
+  border-radius: var(--r-control);
+  background: var(--cms-subtle);
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.uploadDropzone:hover {
+  border-color: var(--cms-accent);
+  background: var(--cms-accent-soft);
+}
+
+.assetGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+  gap: 12px;
+}
+
+.assetTile {
+  border: 1.5px solid var(--cms-border);
+  border-radius: var(--r-control);
+  overflow: hidden;
+  background: var(--cms-surface);
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+
+.assetTile:hover {
+  border-color: var(--cms-border-strong);
+  transform: translateY(-2px);
+}
+
+.assetTileActive {
+  border-color: var(--cms-accent);
+  box-shadow: 0 0 0 3px rgba(0, 98, 255, 0.14);
+}
+
+.assetThumbBox {
+  height: 102px;
+  background: #161c26;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.assetThumbBox img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.assetMeta {
+  padding: 9px 10px;
+  font-size: 12.5px;
+}
+
+.focalCanvas {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  border-radius: var(--r-control);
+  overflow: hidden;
+  border: 1px solid var(--cms-border);
+  cursor: crosshair;
+  background: #111827;
+  user-select: none;
+}
+
+.focalCanvas img {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  width: auto;
+  height: auto;
+}
+
+.focalPin {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: rgba(0, 98, 255, 0.8);
+  box-shadow: 0 0 0 4px rgba(0, 98, 255, 0.25), 0 2px 8px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  transition: left 120ms ease, top 120ms ease;
+}
+
+.focalPin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.presetPreviewGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.presetCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.presetImgFrame {
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--r-control);
+  background: #161c26;
+  border: 1px solid var(--cms-border);
+}
+
+.presetImgFrame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.presetFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--cms-ink-2);
+}
+
+/* --------------------------------------------------------------------------
+   System Health Popover List
+   -------------------------------------------------------------------------- */
+.healthList {
+  width: 268px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.healthRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--cms-ink-2);
+}
+
+.healthValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  color: var(--cms-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Skeleton Loading Placeholders (never bare centered Spin)
+   -------------------------------------------------------------------------- */
+.skeletonCard {
+  background: var(--cms-surface);
+  border: 1px solid var(--cms-border);
+  border-radius: var(--r-surface);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.skeletonBar {
+  height: 14px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eff2f6 25%, #e5e9f0 50%, #eff2f6 75%);
+  background-size: 200% 100%;
+  animation: cmsShimmer 1.4s ease infinite;
+}
+
+@keyframes cmsShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Breakpoints (Clean mobile collapse, zero overflow at 390px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1180px) {
+  .splitGrid,
+  .damGrid,
+  .directorySplit {
+    grid-template-columns: 1fr;
+  }
+  .previewCol {
+    position: static;
+    height: 620px;
+  }
+}
+
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+  .rail {
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--cms-border);
+    padding: 12px 16px;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .railNavScroll {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+  .railNavGroup {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .railGroupLabel {
+    display: none;
+  }
+  .railItem {
+    width: auto;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .railFooter {
+    display: none;
+  }
+  .topBar {
+    padding: 0 16px;
+    height: 56px;
+  }
+  .pageSubtitle {
+    display: none;
+  }
+  .main {
+    padding: 16px 16px 32px;
+  }
+  .surface {
+    padding: 18px;
+  }
+  .twoCol,
+  .colorGrid,
+  .presetPreviewGrid {
+    grid-template-columns: 1fr;
+  }
+}

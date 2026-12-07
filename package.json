@@ -9,6 +9,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test:catalogue": "node --conditions=react-server --test scripts/catalogue-*.test.mjs",
+    "test:cms": "node --conditions=react-server --test scripts/cms-*.test.mjs",
     "content:build": "node scripts/build-redirects.mjs",
     "prebuild": "node scripts/build-redirects.mjs"
   },

@@ -1,0 +1,86 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import type { HeroPromoBlock } from "@/lib/new-fresh/schema";
+import styles from "../new-fresh.module.css";
+import { ArrowRightIcon, PauseIcon, PlayIcon } from "./icons";
+
+export function NewFreshHero({ data }: { data: HeroPromoBlock }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isPlaying, setIsPlaying] = useState(true);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      video.pause();
+      setIsPlaying(false);
+      return;
+    }
+    const playPromise = video.play();
+    if (playPromise) {
+      playPromise.catch(() => {
+        setIsPlaying(false);
+      });
+    }
+  }, []);
+
+  function togglePlayback() {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      video.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+    } else {
+      video.pause();
+      setIsPlaying(false);
+    }
+  }
+
+  return (
+    <section className={styles.hero} aria-label="Featured spotlight">
+      <video
+        ref={videoRef}
+        className={styles.heroVideo}
+        autoPlay
+        muted
+        loop
+        playsInline
+        poster={data.posterSrc}
+        onPlay={() => setIsPlaying(true)}
+        onPause={() => setIsPlaying(false)}
+      >
+        <source src={data.videoSrc} type="video/mp4" />
+      </video>
+
+      <div className={styles.heroScrim} />
+
+      <div className={styles.heroContentWrap}>
+        <div className={styles.heroCopy}>
+          <div className={styles.heroEyebrowDash} aria-hidden="true" />
+          <p className={styles.heroEyebrow}>{data.eyebrow}</p>
+          <h1 className={`${styles.displayH1} ${styles.heroTitle}`}>
+            {data.headline}
+          </h1>
+          <p className={styles.heroSubtitle}>{data.subtitle}</p>
+          <div className={styles.heroActions}>
+            <Link href={data.cta.href} className={styles.pillPrimary}>
+              <span>{data.cta.label}</span>
+              <ArrowRightIcon size={18} />
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        className={styles.heroPlayToggle}
+        onClick={togglePlayback}
+        aria-label={isPlaying ? "Pause background video" : "Play background video"}
+        aria-pressed={!isPlaying}
+      >
+        {isPlaying ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
+      </button>
+    </section>
+  );
+}

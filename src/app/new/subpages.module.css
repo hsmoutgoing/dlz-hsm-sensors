@@ -1,0 +1,2686 @@
+/* ==========================================================================
+   /new-fresh Sub-Page Templates Stylesheet (1:1 ABB AOT — Electric Blue B1)
+   Covers: Section Sub-Nav, Footer Breadcrumbs, section-template,
+   sub-section-template, product-line-template, article-template,
+   media hub, press-release-template, find-my-template, and AOT Contact.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Header Sub-Nav (Single-Tier 73px & Smooth Collapsible Two-Tier) + Breadcrumb
+   -------------------------------------------------------------------------- */
+.headerPersistent {
+  height: auto !important;
+}
+
+.headerTierOne {
+  height: var(--nf-header-height);
+}
+
+.headerTierTwoCollapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 220ms ease;
+}
+
+.headerTierTwoOpen {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.headerTierTwoInner {
+  overflow: hidden;
+}
+
+.headerTierTwo {
+  height: 60px;
+  background: var(--nf-white);
+  border-top: 1px solid var(--nf-gray-100);
+}
+
+.tierTwoTitle {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--nf-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.headerLeftCluster {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
+  gap: 24px;
+}
+
+.subNavInline {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 20px;
+  min-width: 0;
+  animation: nfSubNavFade 240ms cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+.subNavSectionTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--nf-ink);
+  white-space: nowrap;
+  transition: color 0.16s ease;
+}
+
+.subNavSectionTitle:hover {
+  color: var(--nf-blue);
+}
+
+.subNavDivider {
+  width: 1px;
+  height: 22px;
+  background: var(--nf-gray-200);
+  flex-shrink: 0;
+}
+
+.subNavList {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 22px;
+}
+
+.subNavItem {
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.subNavLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--nf-ink);
+  white-space: nowrap;
+  transition: color 0.16s ease;
+}
+
+.subNavLink:hover {
+  color: var(--nf-blue);
+}
+
+.subNavLinkActive {
+  font-weight: 600;
+  color: var(--nf-ink);
+}
+
+/* Single shared FLIP blue sliding underline inside Sub-Nav */
+.subNavIndicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 3px;
+  background: var(--nf-blue);
+  transform-origin: left center;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.subNavIndicatorAnimated {
+  transition:
+    transform 340ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 200ms ease;
+}
+
+.footerBreadcrumbBar {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 0 0 24px;
+  margin-top: -28px;
+  margin-bottom: 44px;
+}
+
+.footerBreadcrumbList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.footerBreadcrumbItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footerBreadcrumbSep {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.footerBreadcrumbLink {
+  transition: color 0.16s ease;
+}
+
+.footerBreadcrumbLink:hover {
+  color: var(--nf-blue-cyan);
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   Shared Sub-Page Photo Hero (section-template / sub-section / media)
+   -------------------------------------------------------------------------- */
+.subHero {
+  position: relative;
+  width: 100%;
+  min-height: 540px;
+  background: #0d131b;
+  color: var(--nf-white);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+.subHeroTall {
+  min-height: 680px;
+}
+
+.subHeroMedia {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.subHeroScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(6, 12, 20, 0.22) 0%, rgba(6, 12, 20, 0.48) 55%, rgba(6, 12, 20, 0.78) 100%),
+    linear-gradient(90deg, rgba(6, 12, 20, 0.65) 0%, rgba(6, 12, 20, 0.2) 65%, transparent 100%);
+  pointer-events: none;
+}
+
+.subHeroContent {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--nf-max-width);
+  margin-inline: auto;
+  padding: 96px var(--nf-gutter) 52px;
+}
+
+.subHeroTitle {
+  font-size: clamp(36px, 4.6vw, 64px);
+  line-height: 1.04;
+  font-weight: 600;
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  color: var(--nf-white);
+  max-width: 980px;
+}
+
+.subHeroSubtitle {
+  margin-top: 18px;
+  font-size: 20px;
+  line-height: 30px;
+  max-width: 720px;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.heroPillStrip {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+  max-width: 820px;
+}
+
+/* --------------------------------------------------------------------------
+   Template 1: Industries Hub (2-col intro + 6-col #F5F5F5 icon square grid)
+   -------------------------------------------------------------------------- */
+.splitIntroSection {
+  padding: 80px 0 48px;
+  background: var(--nf-white);
+}
+
+.splitIntroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.splitIntroBody {
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--nf-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.industryGridSection {
+  padding: 40px 0 88px;
+  background: var(--nf-white);
+}
+
+.industrySubHeading {
+  margin-top: 24px;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  font-stretch: 118%;
+  font-variation-settings: "wdth" 118;
+  color: var(--nf-ink);
+}
+
+.industryIconGrid {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.industryIconCard {
+  aspect-ratio: 1 / 1.05;
+  background: #f5f5f5;
+  border-radius: 8px;
+  padding: 24px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  color: var(--nf-ink);
+  border: 1px solid transparent;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.22s var(--nf-ease-out),
+    color 0.2s ease;
+}
+
+.industryIconCard:hover {
+  background: var(--nf-blue-tint);
+  border-color: var(--nf-blue);
+  color: var(--nf-blue);
+  transform: translateY(-2px);
+}
+
+.industryIconCardLabel {
+  font-size: 14px;
+  line-height: 19px;
+  font-weight: 500;
+  color: var(--nf-ink);
+  transition: color 0.2s ease;
+}
+
+.industryIconCard:hover .industryIconCardLabel {
+  color: var(--nf-blue);
+}
+
+.areaOfferingsGrid {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.areaOfferingsGridThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.areaOfferingCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--nf-white);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--nf-gray-100);
+  transition: transform 0.22s var(--nf-ease-out), border-color 0.2s ease;
+}
+
+.areaOfferingCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--nf-blue);
+}
+
+.areaOfferingMedia {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #141920;
+}
+
+.areaOfferingMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s var(--nf-ease-out);
+}
+
+.areaOfferingCard:hover .areaOfferingMedia img {
+  transform: scale(1.04);
+}
+
+.areaOfferingBody {
+  padding: 20px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.areaOfferingTitle {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--nf-ink);
+  transition: color 0.16s ease;
+}
+
+.areaOfferingCard:hover .areaOfferingTitle {
+  color: var(--nf-blue);
+}
+
+.areaOfferingSub {
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--nf-gray-700);
+}
+
+.industryPictogramImg {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  display: block;
+}
+
+/* 3-Column Rounded Pillar Cards (ABB productbenefits / iconlist) */
+.pillarsSection {
+  padding: 72px 0;
+  background: #f5f5f5;
+}
+
+.pillarsGrid {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.pillarCard {
+  background: var(--nf-white);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--nf-gray-100);
+}
+
+.pillarCardMedia {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #141920;
+}
+
+.pillarCardMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pillarCardContent {
+  padding: 26px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pillarCardAccent {
+  width: 28px;
+  height: 3px;
+  background: var(--nf-blue);
+  margin-bottom: 4px;
+}
+
+.pillarCardTitle {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--nf-ink);
+}
+
+.pillarCardBody {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--nf-gray-700);
+}
+
+/* Campaign 9-Section Authentic ABB Blocks */
+.campaignQuoteBand {
+  padding: 88px 0;
+  background: var(--nf-white);
+}
+
+.campaignQuoteGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 56px;
+  align-items: center;
+}
+
+.campaignPortraitWrap {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #121720;
+}
+
+.campaignPortraitWrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.campaignQuoteText {
+  font-size: clamp(22px, 2.5vw, 34px);
+  line-height: 1.22;
+  font-weight: 600;
+  font-stretch: 118%;
+  font-variation-settings: "wdth" 118;
+  text-transform: uppercase;
+  color: var(--nf-ink);
+}
+
+.campaignQuoteAttr {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--nf-gray-600);
+}
+
+.campaignVideoSpotlightBand {
+  padding: 20px 0 72px;
+  background: var(--nf-white);
+}
+
+.videoSpotlightTrigger {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0d131b;
+  display: block;
+  cursor: pointer;
+}
+
+.videoSpotlightTrigger img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s var(--nf-ease-out);
+}
+
+.videoSpotlightTrigger:hover img {
+  transform: scale(1.025);
+}
+
+.videoSpotlightScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 12, 20, 0.12) 0%, rgba(6, 12, 20, 0.58) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.videoPlayCircle {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--nf-blue);
+  color: var(--nf-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 14px 36px rgba(0, 98, 255, 0.45);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.videoSpotlightTrigger:hover .videoPlayCircle {
+  transform: scale(1.07);
+  background: var(--nf-blue-active);
+}
+
+.videoSpotlightCaption {
+  color: var(--nf-white);
+  font-size: 16px;
+  font-weight: 500;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.campaignPhotoSplitReverse {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 48px;
+  align-items: center;
+}
+
+/* Campaign Asymmetric 1+2 Tab Bento (ABB articlespromo inside tabbedcontainer) */
+.campaignBentoGrid {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+.campaignBentoLead {
+  display: flex;
+  flex-direction: column;
+  background: var(--nf-white);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--nf-gray-100);
+}
+
+.campaignBentoLeadMedia {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #141920;
+}
+
+.campaignBentoLeadMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s var(--nf-ease-out);
+}
+
+.campaignBentoLead:hover .campaignBentoLeadMedia img {
+  transform: scale(1.03);
+}
+
+.campaignBentoLeadBody {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.campaignBentoStack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.campaignBentoMini {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  background: var(--nf-white);
+  border: 1px solid var(--nf-gray-100);
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 14px;
+  flex: 1;
+}
+
+.campaignBentoMiniMedia {
+  aspect-ratio: 1 / 1;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #141920;
+}
+
+.campaignBentoMiniMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s var(--nf-ease-out);
+}
+
+.campaignBentoMini:hover .campaignBentoMiniMedia img {
+  transform: scale(1.04);
+}
+
+/* Full-Width Dark Promo Banner (Campaign Stay Ahead + Story Stories Hub) */
+.darkPromoBanner {
+  position: relative;
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: #0d131b;
+  color: var(--nf-white);
+}
+
+.darkPromoBannerImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.darkPromoBannerScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(6, 12, 20, 0.86) 0%, rgba(6, 12, 20, 0.56) 55%, rgba(6, 12, 20, 0.32) 100%);
+}
+
+.darkPromoBannerContent {
+  position: relative;
+  z-index: 2;
+  padding: 72px 0;
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+.campaignFollowBand {
+  padding: 76px 0;
+  background: #f5f5f5;
+}
+
+.socialPillRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* Product Overview 50/50 Split with 1:1 Studio Render */
+.productOverviewSplit {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 40px;
+  align-items: start;
+}
+
+.productStudioBox {
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f5f6f8;
+  border: 1px solid var(--nf-gray-100);
+}
+
+.productStudioBox img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.productSecondaryHighlight {
+  margin-top: 44px;
+  padding: 32px;
+  background: #f5f6f8;
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 32px;
+  align-items: center;
+}
+
+.productSecondaryMedia {
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #141920;
+}
+
+.productSecondaryMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Story 50/50 Inline Photo Splits */
+.storySectionSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: 44px;
+  align-items: center;
+}
+
+.storySectionSplitReverse {
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+}
+
+.storyInlinePhoto {
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #141920;
+}
+
+.storyInlinePhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Media Hub Bottom Promo Split Bands */
+.mediaPromoBand {
+  padding: 64px 0;
+  background: var(--nf-white);
+  border-top: 1px solid var(--nf-gray-100);
+}
+
+.mediaPromoBandAlt {
+  background: #f5f5f5;
+}
+
+.vppBadgeImg {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  display: block;
+  justify-self: end;
+}
+
+/* --------------------------------------------------------------------------
+   Template 2: Engineered to Outrun & Industry Detail (sub-section-template)
+   -------------------------------------------------------------------------- */
+.campaignFeatureBand {
+  padding: 80px 0;
+  background: var(--nf-white);
+}
+
+.campaignPhotoSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.campaignPhotoWrap {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 0;
+  background: #141920;
+}
+
+.campaignPhotoWrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.manifestoBand {
+  padding: 64px 0 88px;
+  background: var(--nf-white);
+}
+
+.horizontalTabsBar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  margin-top: 72px;
+  border-bottom: 1px solid var(--nf-gray-100);
+}
+
+.slidingTabsCompact {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin-top: 28px;
+  border-bottom: 1px solid var(--nf-gray-100);
+}
+
+.mediaTabsSpacing {
+  margin-top: 32px;
+}
+
+.slidingTabBtn {
+  position: relative;
+  padding: 8px 0 14px;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 400;
+  color: var(--nf-ink);
+  transition: color 0.18s ease;
+}
+
+.slidingTabBtn:hover {
+  color: var(--nf-blue);
+}
+
+.slidingTabBtnActive {
+  font-weight: 600;
+  color: var(--nf-ink);
+}
+
+/* Single shared GPU FLIP blue bar gliding across horizontal tabs */
+.slidingTabIndicator {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 1px;
+  height: 3px;
+  background: var(--nf-blue);
+  transform-origin: left center;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.slidingTabIndicatorAnimated {
+  transition:
+    transform 320ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 180ms ease;
+}
+
+.tabPanelEnterRight {
+  animation: nfTabFromRight 440ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.tabPanelEnterLeft {
+  animation: nfTabFromLeft 440ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.horizontalTabPanel {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.statsRow {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.statCard {
+  border-top: 2px solid var(--nf-blue);
+  padding-top: 20px;
+}
+
+.statValue {
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 600;
+  font-stretch: 122%;
+  font-variation-settings: "wdth" 122;
+  color: var(--nf-ink);
+}
+
+.statLabel {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--nf-gray-700);
+}
+
+/* Video Modal (Manifesto Film) */
+.videoModalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(6, 10, 18, 0.84);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.videoModalBox {
+  position: relative;
+  width: min(1040px, 100%);
+  background: #0b0f16;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.55);
+}
+
+.videoModalClose {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 4;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  color: var(--nf-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.videoModalClose:hover {
+  background: var(--nf-blue);
+}
+
+/* --------------------------------------------------------------------------
+   Template 3: Product-Line Detail (9-Tab Sticky Left Rail + Downloads Widget)
+   -------------------------------------------------------------------------- */
+.productBodySection {
+  padding: 64px 0 96px;
+  background: var(--nf-white);
+}
+
+.productLayoutGrid {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 64px;
+  align-items: start;
+}
+
+.productAnchorRail {
+  position: sticky;
+  top: 164px;
+}
+
+.productAnchorList {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.productAnchorBtn {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 12px 0 12px 20px;
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 400;
+  color: var(--nf-ink);
+  text-align: left;
+  transition: color 0.16s ease;
+}
+
+.productAnchorBtn:hover:not(.productAnchorBtnActive)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 4px;
+  background: rgba(0, 98, 255, 0.28);
+  border-radius: 2px;
+}
+
+.productAnchorBtn:hover {
+  color: var(--nf-blue);
+}
+
+.productAnchorBtnActive {
+  font-weight: 600;
+  color: var(--nf-ink);
+}
+
+/* Single shared GPU gliding 4px vertical blue bar (ABB InPageNavigation.js 1:1) */
+.productRailIndicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 1px;
+  border-radius: 2px;
+  background: var(--nf-blue);
+  transform-origin: top center;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.productRailIndicatorHoriz {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--nf-blue);
+  transform-origin: left center;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.productRailIndicatorAnimated {
+  transition:
+    transform 520ms cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 200ms ease;
+}
+
+.productSectionsStack {
+  display: flex;
+  flex-direction: column;
+  gap: 88px;
+  min-width: 0;
+}
+
+.productAnchorSection {
+  scroll-margin-top: 168px;
+}
+
+.productProse {
+  margin-top: 20px;
+  max-width: 78ch;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--nf-ink);
+}
+
+.benefitsGrid {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.benefitCard {
+  background: #f5f5f5;
+  padding: 28px;
+  border-radius: 8px;
+  border-top: 3px solid var(--nf-blue);
+}
+
+.benefitTitle {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  font-stretch: 115%;
+  font-variation-settings: "wdth" 115;
+  color: var(--nf-ink);
+}
+
+.benefitBody {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 23px;
+  color: var(--nf-gray-700);
+}
+
+/* Gallery */
+.galleryMain {
+  margin-top: 28px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #141920;
+}
+
+.galleryMain img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.galleryFadeImg {
+  animation: nfGalleryFade 340ms cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+.galleryThumbs {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.galleryThumbBtn {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 2px solid transparent;
+  transition: border-color 0.16s ease, opacity 0.16s ease;
+  opacity: 0.72;
+}
+
+.galleryThumbBtn:hover {
+  opacity: 1;
+}
+
+.galleryThumbBtnActive {
+  border-color: var(--nf-blue);
+  opacity: 1;
+}
+
+.galleryThumbBtn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Technical Data Table */
+.specTableWrap {
+  margin-top: 28px;
+  overflow-x: auto;
+  border-top: 2px solid var(--nf-ink);
+}
+
+.specTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.specTable th,
+.specTable td {
+  padding: 16px 18px;
+  text-align: left;
+  border-bottom: 1px solid var(--nf-gray-200);
+}
+
+.specTable th {
+  font-weight: 600;
+  color: var(--nf-ink);
+  background: #f8f9fb;
+}
+
+.specTable td {
+  color: var(--nf-gray-800);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2-Pane ABB Library Downloads Widget (1:1 match to GoFa screenshot) */
+.downloadsWidgetGrid {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.downloadsFilterPane {
+  background: #fafafa;
+  border-radius: 10px;
+  padding: 12px;
+  border: 1px solid var(--nf-gray-100);
+}
+
+.downloadsFilterBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--nf-ink);
+  text-align: left;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.downloadsFilterBtn:hover {
+  background: var(--nf-blue-tint);
+  color: var(--nf-blue);
+}
+
+.downloadsFilterBtnActive {
+  background: #e5e5e5;
+  font-weight: 600;
+  color: var(--nf-ink);
+}
+
+.downloadsLoginNote {
+  margin-top: 12px;
+  padding-inline: 4px;
+  font-size: 12px;
+  color: var(--nf-gray-700);
+}
+
+.downloadsLoginLink {
+  font-weight: 600;
+  color: var(--nf-ink);
+  text-decoration: underline;
+  margin-left: 4px;
+}
+
+.downloadsLoginLink:hover {
+  color: var(--nf-blue);
+}
+
+.downloadsListPane {
+  background: #fafafa;
+  border-radius: 10px;
+  border: 1px solid var(--nf-gray-100);
+  max-height: 460px;
+  overflow-y: auto;
+  padding: 8px 20px;
+}
+
+.downloadRow {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--nf-gray-100);
+}
+
+.downloadRow:last-child {
+  border-bottom: 0;
+}
+
+.downloadThumb {
+  width: 64px;
+  height: 82px;
+  border-radius: 6px;
+  background: var(--nf-white);
+  border: 1px solid var(--nf-gray-200);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nf-gray-600);
+}
+
+.downloadThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.downloadTitle {
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 600;
+  color: var(--nf-ink);
+}
+
+.downloadSummary {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--nf-gray-600);
+}
+
+.downloadMeta {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--nf-gray-600);
+}
+
+.downloadAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nf-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.downloadAction:hover {
+  color: var(--nf-blue);
+}
+
+/* Dark Rounded Next Steps Banner (#222 card from GoFa screenshot) */
+.nextStepsCard {
+  background: #222222;
+  color: var(--nf-white);
+  border-radius: 14px;
+  padding: 44px 40px;
+}
+
+.nextStepsHeading {
+  font-size: clamp(24px, 2.6vw, 32px);
+  line-height: 1.12;
+  font-weight: 600;
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  text-transform: uppercase;
+  color: var(--nf-white);
+}
+
+.nextStepsSub {
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 24px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.nextStepsActions {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* --------------------------------------------------------------------------
+   Template 4: Article Detail (articlehero + 4-col Share & 01/02/03 strip)
+   -------------------------------------------------------------------------- */
+.articleHeroSection {
+  padding: 56px 0 0;
+  background: var(--nf-white);
+}
+
+.articleHeroMetaBox {
+  max-width: 920px;
+}
+
+.articleEyebrowDash {
+  width: 16px;
+  height: 2px;
+  background: var(--nf-blue);
+  margin-bottom: 10px;
+  transform-origin: left center;
+  animation: nfCursorDrawSub 600ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.articleCategory {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--nf-ink);
+}
+
+.articleH1 {
+  margin-top: 18px;
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.1;
+  font-weight: 600;
+  font-stretch: 118%;
+  font-variation-settings: "wdth" 118;
+  color: var(--nf-ink);
+}
+
+.articleDeck {
+  margin-top: 20px;
+  font-size: 20px;
+  line-height: 30px;
+  color: var(--nf-gray-800);
+}
+
+.articleByline {
+  margin-top: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--nf-gray-700);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.articleHeroPhoto {
+  margin-top: 40px;
+  width: 100%;
+  aspect-ratio: 21 / 9;
+  max-height: 540px;
+  overflow: hidden;
+  background: var(--nf-gray-100);
+}
+
+.articleHeroPhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 4-column Share + 01 / 02 / 03 Takeaway Strip */
+.takeawaysStrip {
+  margin-top: 56px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.takeawayCol {
+  border-top: 1px solid var(--nf-gray-400);
+  padding-top: 20px;
+}
+
+.shareTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nf-ink);
+}
+
+.shareBtn {
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--nf-ink);
+  transition: color 0.16s ease;
+}
+
+.shareBtn:hover {
+  color: var(--nf-blue);
+}
+
+.takeawayNumber {
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 600;
+  font-stretch: 122%;
+  font-variation-settings: "wdth" 122;
+  color: var(--nf-ink);
+}
+
+.takeawayText {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--nf-gray-800);
+}
+
+.articleEditorialBody {
+  padding: 72px 0 88px;
+  max-width: 820px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.articleParagraph {
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--nf-ink);
+}
+
+.articleSecondaryBanner {
+  background: #f5f5f5;
+  padding: 72px 0;
+}
+
+/* --------------------------------------------------------------------------
+   Template 5: Press Release Detail (Panorama + Share Rail + Downloads + Contacts)
+   -------------------------------------------------------------------------- */
+.prPanorama {
+  width: 100%;
+  height: clamp(260px, 34vw, 440px);
+  overflow: hidden;
+  background: #0d131b;
+}
+
+.prPanorama img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.prBodySection {
+  padding: 56px 0 96px;
+  background: var(--nf-white);
+}
+
+.prGrid {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 820px);
+  gap: 64px;
+  align-items: start;
+}
+
+.prShareRail {
+  position: sticky;
+  top: 100px;
+  border-top: 1px solid var(--nf-gray-400);
+  padding-top: 18px;
+}
+
+.prHighlightsList {
+  margin: 28px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 17px;
+  line-height: 26px;
+  font-weight: 500;
+  color: var(--nf-ink);
+}
+
+.prDownloadsBox {
+  margin-top: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.prDownloadItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  background: #f5f5f5;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--nf-ink);
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.prDownloadItem:hover {
+  background: var(--nf-blue-tint);
+  color: var(--nf-blue);
+}
+
+.prContactsGrid {
+  margin-top: 56px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.prContactCol {
+  border-top: 1px solid var(--nf-gray-400);
+  padding-top: 20px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--nf-gray-800);
+}
+
+.prContactTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--nf-ink);
+  margin-bottom: 10px;
+}
+
+/* --------------------------------------------------------------------------
+   Template 6: Where to Buy Locator (find-my-template)
+   -------------------------------------------------------------------------- */
+.wtbTopSection {
+  padding: 56px 0 40px;
+  background: var(--nf-white);
+}
+
+.wtbSearchForm {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: minmax(260px, 380px) minmax(260px, 460px);
+  gap: 20px;
+  align-items: end;
+}
+
+.wtbField {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wtbLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--nf-ink);
+}
+
+.wtbSelect,
+.wtbInput {
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--nf-gray-400);
+  border-radius: 8px;
+  background: var(--nf-white);
+  font-family: var(--nf-font);
+  font-size: 15px;
+  color: var(--nf-ink);
+  outline: none;
+  transition: border-color 0.16s ease;
+}
+
+.wtbSelect:focus,
+.wtbInput:focus {
+  border-color: var(--nf-blue);
+}
+
+.wtbSearchInputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.wtbSearchIcon {
+  position: absolute;
+  left: 14px;
+  color: var(--nf-gray-500);
+  pointer-events: none;
+}
+
+.wtbSearchInput {
+  width: 100%;
+  padding-left: 42px;
+}
+
+.wtbLocationRow {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.wtbLocationBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nf-ink);
+  transition: color 0.16s ease;
+}
+
+.wtbLocationBtn:hover {
+  color: var(--nf-blue);
+}
+
+.wtbBodySection {
+  padding: 24px 0 96px;
+  background: var(--nf-white);
+}
+
+.wtbGrid {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.wtbFilterHeading {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--nf-ink);
+}
+
+.wtbFilterSub {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--nf-gray-700);
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--nf-gray-200);
+}
+
+.wtbAccordion {
+  border-bottom: 1px solid var(--nf-gray-200);
+}
+
+.wtbAccordionBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--nf-ink);
+}
+
+.wtbAccordionBtn:hover {
+  color: var(--nf-blue);
+}
+
+.wtbAccordionOptions {
+  padding-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wtbCheckLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--nf-gray-800);
+  cursor: pointer;
+}
+
+.wtbCheckLabel input {
+  accent-color: var(--nf-blue);
+  width: 16px;
+  height: 16px;
+}
+
+.wtbFilterActions {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.wtbResultCount {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--nf-ink);
+  margin-bottom: 20px;
+}
+
+.partnerRow {
+  padding: 28px 0;
+  border-top: 1px solid var(--nf-ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  gap: 24px;
+  align-items: start;
+}
+
+.partnerNameLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+  font-stretch: 115%;
+  font-variation-settings: "wdth" 115;
+  color: var(--nf-ink);
+  transition: color 0.16s ease;
+}
+
+.partnerNameLink:hover {
+  color: var(--nf-blue);
+}
+
+.partnerCols {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px;
+}
+
+.partnerSubTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nf-ink);
+  margin-bottom: 8px;
+}
+
+.partnerText {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--nf-gray-800);
+}
+
+.partnerBullets {
+  list-style: disc;
+  margin: 0 0 14px;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--nf-gray-800);
+}
+
+.valueProviderBadge {
+  width: 82px;
+  height: 82px;
+  border: 1.5px solid var(--nf-gray-400);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--nf-white);
+}
+
+.valueProviderBrand {
+  font-size: 14px;
+  font-weight: 700;
+  font-stretch: 120%;
+  font-variation-settings: "wdth" 120;
+  color: var(--nf-blue);
+  align-self: flex-end;
+  line-height: 1;
+}
+
+.valueProviderLabel {
+  font-size: 8.5px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--nf-ink);
+}
+
+.paginationBar {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--nf-gray-200);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.pageBtn {
+  position: relative;
+  min-width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--nf-ink);
+  transition: color 0.16s ease;
+}
+
+.pageBtn:hover:not(:disabled) {
+  color: var(--nf-blue);
+}
+
+.pageBtn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.pageBtnActive {
+  font-weight: 700;
+  color: var(--nf-blue);
+}
+
+.pageBtnActive::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 2px;
+  background: var(--nf-blue);
+}
+
+/* --------------------------------------------------------------------------
+   Template 7: Modern Blue AOT Contact & Inquiry Page (/new-fresh/contact)
+   -------------------------------------------------------------------------- */
+.contactPageSection {
+  padding: 64px 0 96px;
+  background: var(--nf-white);
+}
+
+.contactPageGrid {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+  gap: 64px;
+  align-items: start;
+}
+
+.inquiryFormCard {
+  background: #fafafa;
+  border: 1px solid var(--nf-gray-100);
+  border-radius: 10px;
+  padding: 36px;
+}
+
+.inquiryTopicPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+  margin-bottom: 28px;
+}
+
+.topicPillBtn {
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 28px;
+  border: 1px solid var(--nf-gray-300);
+  background: var(--nf-white);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--nf-ink);
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.topicPillBtn:hover {
+  border-color: var(--nf-blue);
+  color: var(--nf-blue);
+}
+
+.topicPillBtnActive {
+  background: var(--nf-blue);
+  border-color: var(--nf-blue);
+  color: var(--nf-white) !important;
+}
+
+.formRowTwo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.formFieldFull {
+  margin-bottom: 18px;
+}
+
+.formTextarea {
+  width: 100%;
+  min-height: 128px;
+  padding: 12px 16px;
+  border: 1px solid var(--nf-gray-400);
+  border-radius: 8px;
+  background: var(--nf-white);
+  font-family: var(--nf-font);
+  font-size: 15px;
+  color: var(--nf-ink);
+  resize: vertical;
+  outline: none;
+}
+
+.formTextarea:focus {
+  border-color: var(--nf-blue);
+}
+
+.formSuccessBox {
+  background: var(--nf-blue-tint);
+  border: 1px solid var(--nf-blue);
+  border-radius: 10px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.contactSidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.contactInfoBlock {
+  border-top: 2px solid var(--nf-ink);
+  padding-top: 20px;
+}
+
+.contactInfoTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--nf-ink);
+  margin-bottom: 12px;
+}
+
+.contactInfoLine {
+  font-size: 14px;
+  line-height: 24px;
+  color: var(--nf-gray-800);
+}
+
+.contactInfoLink {
+  color: var(--nf-blue);
+  font-weight: 500;
+}
+
+.contactInfoLink:hover {
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Sub-Page Adjustments
+   -------------------------------------------------------------------------- */
+@media (max-width: 1279px) {
+  .subNavInline {
+    display: none;
+  }
+  .industryIconGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1023px) {
+  .splitIntroGrid,
+  .campaignPhotoSplit,
+  .campaignPhotoSplitReverse,
+  .campaignQuoteGrid,
+  .campaignBentoGrid,
+  .productOverviewSplit,
+  .productSecondaryHighlight,
+  .storySectionSplit,
+  .storySectionSplitReverse,
+  .horizontalTabPanel,
+  .productLayoutGrid,
+  .downloadsWidgetGrid,
+  .prGrid,
+  .wtbGrid,
+  .contactPageGrid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .pillarsGrid {
+    grid-template-columns: 1fr;
+  }
+  .areaOfferingsGrid,
+  .areaOfferingsGridThree {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .productAnchorRail,
+  .prShareRail {
+    position: static;
+  }
+  .productAnchorList {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    border-bottom: 1px solid var(--nf-gray-200);
+    padding-bottom: 12px;
+  }
+  .productAnchorBtn {
+    width: auto;
+    padding: 6px 0;
+  }
+  .productAnchorBtn:hover:not(.productAnchorBtnActive)::before {
+    display: none;
+  }
+  .industryIconGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .areaOfferingsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .takeawaysStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wtbSearchForm {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .subHero,
+  .subHeroTall {
+    min-height: 460px;
+  }
+  .industryIconGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .areaOfferingsGrid,
+  .areaOfferingsGridThree {
+    grid-template-columns: 1fr;
+  }
+  .campaignBentoMini {
+    grid-template-columns: 1fr;
+  }
+  .benefitsGrid,
+  .statsRow,
+  .takeawaysStrip,
+  .prContactsGrid,
+  .partnerCols,
+  .formRowTwo {
+    grid-template-columns: 1fr;
+  }
+  .galleryThumbs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .partnerRow {
+    grid-template-columns: 1fr;
+  }
+  .inquiryFormCard {
+    padding: 22px;
+  }
+  .nextStepsCard {
+    padding: 28px 22px;
+  }
+  .downloadRow {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .downloadThumb {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Sub-Page Motion Keyframes & Reduced Motion Support
+   -------------------------------------------------------------------------- */
+@keyframes nfSubNavFade {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes nfTabFromRight {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nfTabFromLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-18px, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nfGalleryFade {
+  from {
+    opacity: 0.3;
+    transform: scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes nfCursorDrawSub {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Chinese Flat Ultra-Bold Display Overrides for Sub-Page Headings */
+:global([data-locale="zh"]) .subHeroTitle,
+:global([data-locale="zh"]) .articleH1,
+:global([data-locale="zh"]) .campaignQuoteText,
+:global([data-locale="zh"]) .nextStepsHeading {
+  font-weight: 900;
+  font-variation-settings: normal;
+  font-stretch: normal;
+  text-transform: none;
+  letter-spacing: 0.04em;
+  line-height: 1.16;
+  transform: scaleY(0.85);
+  transform-origin: left center;
+}
+
+:global([data-locale="zh"]) .statValue,
+:global([data-locale="zh"]) .industrySubHeading,
+:global([data-locale="zh"]) .benefitTitle,
+:global([data-locale="zh"]) .pillarCardTitle,
+:global([data-locale="zh"]) .areaOfferingTitle {
+  font-weight: 800;
+  font-variation-settings: normal;
+  font-stretch: normal;
+  transform: scaleY(0.88);
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subNavInline,
+  .tabPanelEnterRight,
+  .tabPanelEnterLeft,
+  .galleryFadeImg,
+  .articleEyebrowDash {
+    animation: none !important;
+  }
+  .subNavIndicatorAnimated,
+  .slidingTabIndicatorAnimated,
+  .productRailIndicatorAnimated,
+  .headerTierTwoCollapse {
+    transition: opacity 150ms ease !important;
+  }
+}
+
+
+/* ==========================================================================
+   Products Hub & 66-SKU Interactive Catalogue Showcase (/new/products)
+   ========================================================================== */
+.flagshipHubSection {
+  padding: 76px 0;
+  background: var(--nf-white);
+}
+
+.flagshipCardsGrid {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.flagshipCard {
+  display: flex;
+  flex-direction: column;
+  background: var(--nf-white);
+  border: 1px solid var(--nf-gray-200);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    box-shadow 240ms ease;
+}
+
+.flagshipCard:hover {
+  transform: translateY(-4px);
+  border-color: var(--nf-blue);
+  box-shadow: 0 18px 40px -24px rgba(0, 44, 128, 0.28);
+}
+
+.flagshipCardFeatured {
+  grid-column: span 1;
+}
+
+.flagshipCardMedia {
+  aspect-ratio: 4 / 3;
+  background: #f3f5f8;
+  overflow: hidden;
+  position: relative;
+}
+
+.flagshipCardMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flagshipCard:hover .flagshipCardMedia img {
+  transform: scale(1.04);
+}
+
+.flagshipCardBody {
+  padding: 22px 24px 26px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 10px;
+}
+
+.flagshipCardEyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nf-blue);
+}
+
+.flagshipCardTitle {
+  font-size: 21px;
+  line-height: 1.24;
+  font-weight: 700;
+  color: var(--nf-ink);
+}
+
+.flagshipCardDesc {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--nf-gray-700);
+  flex: 1;
+}
+
+.flagshipBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.flagshipBadge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--nf-ink);
+  background: #f2f4f7;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.flagshipCardCta {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nf-blue);
+}
+
+.modelMatrixBand {
+  padding: 68px 0;
+  background: #f5f6f8;
+  border-top: 1px solid var(--nf-gray-100);
+  border-bottom: 1px solid var(--nf-gray-100);
+}
+
+.catalogueSection {
+  padding: 76px 0 88px;
+  background: var(--nf-white);
+}
+
+.catalogueToolbar {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.catalogueTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.catalogueSearchWrap {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+}
+
+.cataloguePills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cataloguePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--nf-gray-200);
+  background: var(--nf-white);
+  color: var(--nf-gray-700);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.cataloguePill:hover {
+  border-color: var(--nf-ink);
+  color: var(--nf-ink);
+}
+
+.cataloguePillActive {
+  background: var(--nf-blue);
+  border-color: var(--nf-blue);
+  color: #ffffff;
+}
+
+.cataloguePillActive:hover {
+  background: var(--nf-blue-hover);
+  border-color: var(--nf-blue-hover);
+  color: #ffffff;
+}
+
+.catalogueCountText {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nf-gray-600);
+}
+
+.catalogueGrid {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.skuCard {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: var(--nf-white);
+  border: 1px solid var(--nf-gray-200);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 220ms ease;
+}
+
+.skuCard:hover {
+  transform: translateY(-3px);
+  border-color: var(--nf-blue);
+  box-shadow: 0 14px 30px -20px rgba(0, 50, 140, 0.25);
+}
+
+.skuCardStage {
+  width: 100%;
+  height: 196px;
+  background: #f8f9fb;
+  border-bottom: 1px solid var(--nf-gray-100);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow: hidden;
+}
+
+.skuCardStage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skuCard:hover .skuCardStage img {
+  transform: scale(1.05);
+}
+
+.skuCardBody {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 8px;
+}
+
+.skuModelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.skuModelCode {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--nf-blue);
+}
+
+.skuCatTag {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--nf-gray-600);
+  background: #f2f4f7;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.skuCardTitle {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--nf-ink);
+}
+
+.skuCardSummary {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--nf-gray-600);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.skuSpecsList {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.skuSpecRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  padding-top: 5px;
+  border-top: 1px solid var(--nf-gray-100);
+}
+
+.skuSpecRow span {
+  color: var(--nf-gray-600);
+  white-space: nowrap;
+}
+
+.skuSpecRow strong {
+  color: var(--nf-ink);
+  font-weight: 600;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skuModalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(10, 18, 30, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.skuModalBox {
+  background: var(--nf-white);
+  border-radius: 14px;
+  width: min(860px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 28px 32px;
+  position: relative;
+  box-shadow: 0 32px 72px rgba(0, 0, 0, 0.35);
+}
+
+.skuModalClose {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--nf-gray-200);
+  background: var(--nf-white);
+  color: var(--nf-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.skuModalClose:hover {
+  border-color: var(--nf-blue);
+  color: var(--nf-blue);
+}
+
+.skuModalHeader {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.skuModalPhoto {
+  aspect-ratio: 1 / 1;
+  background: #f6f8fa;
+  border: 1px solid var(--nf-gray-100);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.skuModalPhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+@media (max-width: 1023px) {
+  .flagshipCardsGrid,
+  .catalogueGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 679px) {
+  .flagshipCardsGrid,
+  .catalogueGrid {
+    grid-template-columns: 1fr;
+  }
+  .skuModalHeader {
+    grid-template-columns: 1fr;
+  }
+  .skuModalBox {
+    padding: 22px 18px;
+  }
+}

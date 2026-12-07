@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { verifyTurnstileToken } from "@/lib/cms/cloudflare-edge";
 import { contactSchema } from "@/lib/contact-schema";
 import { getInquiryStore, isStoreConfigured, type InquiryRecord } from "@/lib/inquiries/store";
 import { notifyNewInquiry } from "@/lib/inquiries/notify";
@@ -74,6 +75,21 @@ export async function POST(request: Request) {
   // A form completed faster than a human can type is automated.
   if (typeof data.elapsedMs === "number" && data.elapsedMs < MIN_FILL_MS) {
     return NextResponse.json({ ok: true, reference: "received" }, { status: 201 });
+  }
+
+  // Optional Cloudflare Turnstile verification (active & fail-closed whenever configured).
+  const turnstileToken = (body as { turnstileToken?: unknown } | null)
+    ?.turnstileToken;
+  const turnstile = await verifyTurnstileToken({
+    token: turnstileToken,
+    remoteIp: ip,
+    expectedAction: "contact",
+  });
+  if (!turnstile.ok) {
+    return NextResponse.json(
+      { ok: false, error: turnstile.error },
+      { status: 403 },
+    );
   }
 
   const now = new Date();

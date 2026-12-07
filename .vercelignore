@@ -5,6 +5,9 @@
 /.next
 /node_modules
 /.catalogue-p0/
+/.cms-p0/
+/.cms-r2-local/
+.impeccable/
 
 # Local env files (values are set in the Vercel dashboard)
 .env

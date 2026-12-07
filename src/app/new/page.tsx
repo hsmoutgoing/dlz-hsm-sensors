@@ -1,0 +1,42 @@
+import {
+  getPublishedHomeData,
+  resolveNewFreshLocale,
+} from "@/lib/cms/loader";
+import { ContactCards } from "./components/contact-cards";
+import { ContentHighlights } from "./components/content-highlights";
+import { EnterpriseCustomersStrip } from "./components/customers-strip";
+import { NewFreshHero } from "./components/hero";
+import { IndustriesCarousel } from "./components/industries-carousel";
+import { NewsGrid } from "./components/news-grid";
+import { StoriesGrid } from "./components/stories-grid";
+import { TechShowcase } from "./components/tech-showcase";
+
+export const dynamic = "force-dynamic";
+
+export default async function NewFreshPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ lang?: string }>;
+}) {
+  const sp = await searchParams;
+  const locale = await resolveNewFreshLocale(sp.lang);
+  const data = await getPublishedHomeData(locale);
+  const hidden = new Set(data.hiddenBlocks ?? []);
+
+  return (
+    <>
+      {!hidden.has("hero") && <NewFreshHero data={data.hero} />}
+      {!hidden.has("industries") && (
+        <IndustriesCarousel data={data.industries} />
+      )}
+      {!hidden.has("highlights") && (
+        <ContentHighlights data={data.highlights} />
+      )}
+      {!hidden.has("stories") && <StoriesGrid data={data.stories} />}
+      {!hidden.has("news") && <NewsGrid data={data.news} />}
+      {!hidden.has("technology") && <TechShowcase data={data.technology} />}
+      <EnterpriseCustomersStrip locale={locale} />
+      {!hidden.has("contact") && <ContactCards data={data.contact} />}
+    </>
+  );
+}
