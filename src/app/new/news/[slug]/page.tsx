@@ -1,9 +1,11 @@
+import { getPublication } from "@/lib/cms/publication";
+import { phoneHref } from "@/lib/cms/site-settings";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
   getPublishedPressRelease,
   resolveNewFreshLocale,
 } from "@/lib/cms/loader";
-import { HSM_NEW_CONTACT } from "@/lib/new-fresh/subpages-data";
 import { getNewFreshUiDict } from "@/lib/new-fresh/ui-i18n";
 import styles from "../../new-fresh.module.css";
 import subStyles from "../../subpages.module.css";
@@ -22,9 +24,11 @@ export default async function PressReleaseDetailPage({
 }) {
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const locale = await resolveNewFreshLocale(sp.lang);
+  const { contact } = await getPublication(locale);
   const ui = getNewFreshUiDict(locale);
   const isZh = locale === "zh";
   const pr = await getPublishedPressRelease(slug, locale);
+  if (!pr) notFound();
 
   return (
     <NewFreshShell
@@ -110,61 +114,61 @@ export default async function PressReleaseDetailPage({
               </div>
 
               {/* Rounded Gray DOWNLOADS List */}
-              <div className={subStyles.prDownloadsBox}>
+              {pr.downloads.length > 0 && <div className={subStyles.prDownloadsBox}>
                 <h2 className={styles.sectionH2} style={{ fontSize: 20, marginBottom: 6 }}>
                   {ui.downloadsH2}
                 </h2>
                 {pr.downloads.map((doc) => (
-                  <Link
-                    key={doc.label}
-                    href="/new/contact"
+                  <a download
+                    key={doc.href}
+                    href={doc.href}
                     className={subStyles.prDownloadItem}
                   >
                     <span>
                       {doc.label} <span style={{ color: "var(--nf-gray-600)" }}>({doc.size})</span>
                     </span>
                     <DownloadIcon size={18} />
-                  </Link>
+                  </a>
                 ))}
-              </div>
+              </div>}
 
               {/* 2-Column Top-Bordered Sales & Xiamen HQ Contacts */}
               <div className={subStyles.prContactsGrid}>
                 <div className={subStyles.prContactCol}>
                   <h3 className={subStyles.prContactTitle}>{ui.mediaRelationsTitle}</h3>
                   <p>
-                    {ui.phoneLabel}:{" "}
+                    {isZh ? contact.primaryNameZh : contact.primaryName}:{" "}
                     <a
-                      href={HSM_NEW_CONTACT.primaryContact.phoneHref}
+                      href={phoneHref(contact.primaryPhone)}
                       className={subStyles.contactInfoLink}
                     >
-                      {HSM_NEW_CONTACT.primaryContact.phone}
+                      {contact.primaryPhone}
                     </a>
                   </p>
                   <p>
-                    {ui.secondaryPhoneLabel}:{" "}
+                    {isZh ? contact.secondaryNameZh : contact.secondaryName}:{" "}
                     <a
-                      href={HSM_NEW_CONTACT.secondaryContact.phoneHref}
+                      href={phoneHref(contact.secondaryPhone)}
                       className={subStyles.contactInfoLink}
                     >
-                      {HSM_NEW_CONTACT.secondaryContact.phone}
+                      {contact.secondaryPhone}
                     </a>
                   </p>
                   <p>
                     {ui.emailLabel}:{" "}
                     <a
-                      href={`mailto:${HSM_NEW_CONTACT.email}`}
+                      href={`mailto:${contact.email}`}
                       className={subStyles.contactInfoLink}
                     >
-                      {HSM_NEW_CONTACT.email}
+                      {contact.email}
                     </a>
                   </p>
                 </div>
 
                 <div className={subStyles.prContactCol}>
                   <h3 className={subStyles.prContactTitle}>{ui.corporateOfficeTitle}</h3>
-                  <p>{isZh ? HSM_NEW_CONTACT.legalNameZh : HSM_NEW_CONTACT.legalName}</p>
-                  <p>{isZh ? HSM_NEW_CONTACT.addressZh : HSM_NEW_CONTACT.addressEn}</p>
+                  <p>{isZh ? contact.legalNameZh : contact.legalName}</p>
+                  <p>{isZh ? contact.addressZh : contact.addressEn}</p>
                 </div>
               </div>
             </div>

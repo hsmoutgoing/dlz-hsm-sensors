@@ -15,12 +15,12 @@ import {
 
 export type { CatalogueActor } from '@/lib/catalogue/types';
 
-const localCookie = 'hsm_catalogue_local';
-// __Secure distinguishes HTTPS-only cookies without requiring a site-wide path.
-const managedCookie = '__Secure-hsm_catalogue_managed';
+// New names prevent older /admin/catalogue cookies from shadowing the shared session.
+const localCookie = 'hsm_backoffice_local';
+const managedCookie = '__Secure-hsm_backoffice_managed';
 const challengeCookie = '__Secure-hsm_catalogue_mfa';
 const cookieOptions = {
-  path: '/admin/catalogue',
+  path: '/admin',
   httpOnly: true,
   sameSite: 'strict',
   secure: process.env.NODE_ENV === 'production',

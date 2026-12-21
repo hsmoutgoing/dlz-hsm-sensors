@@ -171,7 +171,7 @@ export default async function CmsDraftPreviewPage({
             <IndustrySolutionsTabs data={preview.industry} />
           </>
         ) : preview.partner ? (
-          <ChannelPartnerLocator partners={[preview.partner]} />
+          <ChannelPartnerLocator logo={preview.chrome.theme.logoSrc} partners={[preview.partner]} />
         ) : preview.article ? (
           <article style={{ background: "#ffffff", paddingBottom: 80 }}>
             <section className={subStyles.articleHeroSection}>

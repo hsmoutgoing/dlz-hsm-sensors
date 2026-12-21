@@ -22,9 +22,6 @@ const WINDOW_MS = 60 * 60 * 1000;
  */
 const MAX_PER_WINDOW = 12;
 
-/** Admin password attempts are held to a much tighter budget. */
-const ADMIN_MAX_PER_WINDOW = 8;
-
 const globalForLimit = globalThis as unknown as { __rateBuckets?: Map<string, Bucket> };
 
 function buckets(): Map<string, Bucket> {
@@ -68,8 +65,4 @@ export function checkRateLimit(key: string, max = MAX_PER_WINDOW): RateLimitResu
   }
 
   return { allowed: true, remaining: max - existing.count, retryAfter: 0 };
-}
-
-export function checkAdminRateLimit(key: string): RateLimitResult {
-  return checkRateLimit(key, ADMIN_MAX_PER_WINDOW);
 }

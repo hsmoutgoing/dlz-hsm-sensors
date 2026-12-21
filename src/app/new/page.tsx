@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import {
   getPublishedHomeData,
   resolveNewFreshLocale,
@@ -21,6 +22,7 @@ export default async function NewFreshPage({
   const sp = await searchParams;
   const locale = await resolveNewFreshLocale(sp.lang);
   const data = await getPublishedHomeData(locale);
+  if (!data) notFound();
   const hidden = new Set(data.hiddenBlocks ?? []);
 
   return (

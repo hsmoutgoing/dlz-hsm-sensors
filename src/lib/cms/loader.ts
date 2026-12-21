@@ -1,5 +1,6 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
+import { getPublication } from "./publication";
+import { publicDownloads } from "./documents";
 import { cookies } from "next/headers";
 import type { CSSProperties } from "react";
 import { newFreshPageData } from "@/lib/new-fresh/data";
@@ -10,16 +11,6 @@ import type {
   StoryItem,
 } from "@/lib/new-fresh/schema";
 import {
-  getBusinessArea as getStaticBusinessArea,
-  getIndustryDetail as getStaticIndustryDetail,
-  getPressRelease as getStaticPressRelease,
-  getProductLine as getStaticProductLine,
-  getStoryArticle as getStaticStoryArticle,
-  channelPartners as staticChannelPartners,
-  industryDirectory as staticIndustryDirectory,
-  outrunCampaignData as staticOutrunCampaignData,
-  pressReleases as staticPressReleases,
-  storiesMap as staticStoriesMap,
   type BusinessAreaData,
   type ChannelPartner,
   type IndustryDetailData,
@@ -42,39 +33,8 @@ import {
   type HydratedProductLineData,
 } from "./types";
 
-interface PublishedRow {
-  doc_key: string;
-  doc_type: string;
-  slug: string;
-  title: string;
-  featured_rank: number | null;
-  updated_at: string | Date;
-  payload: Record<string, unknown> | string;
-}
-
 function parsePayload<T>(raw: Record<string, unknown> | string): T {
   return (typeof raw === "string" ? JSON.parse(raw) : raw) as T;
-}
-
-/**
- * Safely invokes Next.js `unstable_cache` with tag-based revalidation when inside
- * Next.js server runtime, falling back seamlessly in standalone Node tests.
- */
-async function cachedQuery<T>(
-  keyParts: string[],
-  tags: string[],
-  fn: () => Promise<T>,
-  revalidateSeconds = 120,
-): Promise<T> {
-  try {
-    const cached = unstable_cache(fn, ["hsm-v6", ...keyParts], {
-      tags,
-      revalidate: revalidateSeconds,
-    });
-    return await cached();
-  } catch {
-    return fn();
-  }
 }
 
 export async function resolveNewFreshLocale(
@@ -103,165 +63,26 @@ export function themeToCssVars(theme: CmsThemePayload): CSSProperties {
   } as CSSProperties;
 }
 
-async function fetchPublishedWithLocale<T>(
-  docKey: string,
-  locale: CmsSiteLocale = "en",
-): Promise<T | null> {
-  try {
-    const db = await getCmsDatabase();
-    if (!db) return null;
-    if (isValidOverlayLocale(locale)) {
-      const rows = await db.query<{
-        payload: Record<string, unknown> | string;
-        translated_fields: Record<string, unknown> | string | null;
-      }>(
-        `SELECT r.payload, lo.translated_fields
-         FROM cms_p0.documents d
-         JOIN cms_p0.revisions r ON r.doc_key = d.doc_key AND r.id = d.published_id
-         LEFT JOIN cms_p0.locale_overlays lo
-           ON lo.doc_key = d.doc_key AND lo.locale = $2 AND lo.status = 'published'
-         WHERE d.doc_key = $1 AND d.listed = true AND d.archived = false`,
-        [docKey, locale],
-      );
-      if (!rows[0]) return null;
-      const base = parsePayload<T>(rows[0].payload);
-      const overlay = rows[0].translated_fields
-        ? parsePayload<Record<string, unknown>>(rows[0].translated_fields)
-        : null;
-      return applyLocaleOverlay(base, overlay);
-    }
-
-    const rows = await db.query<{ payload: Record<string, unknown> | string }>(
-      `SELECT r.payload
-       FROM cms_p0.documents d
-       JOIN cms_p0.revisions r ON r.doc_key = d.doc_key AND r.id = d.published_id
-       WHERE d.doc_key = $1 AND d.listed = true AND d.archived = false`,
-      [docKey],
-    );
-    if (!rows[0]) return null;
-    return parsePayload<T>(rows[0].payload);
-  } catch {
-    return null;
-  }
+export async function getPublishedChrome(locale: CmsSiteLocale = "en") {
+  const site = await getPublication(locale);
+  const theme = { ...DEFAULT_CMS_THEME, ...site.get<CmsThemePayload>("chrome:theme"), brandName: site.brand };
+  const header = site.get<HeaderData>("chrome:header");
+  const footer = site.get<FooterData>("chrome:footer");
+  return {
+    theme,
+    header: {
+      ...(header ?? { ...newFreshPageData.header, megaMenuCategories: [], megaMenuFooterLinks: [], regions: [],
+        search: { ...newFreshPageData.header.search, popularLinks: [], popularSearches: [] } }),
+      brandName: theme.brandName,
+      logoSrc: theme.logoSrc,
+    } as HeaderData,
+    footer: footer ?? { columns: [], sloganLines: ["", ""], copyright: "", legalLinks: [], socials: [] } as FooterData,
+    routes: site.routes,
+  };
 }
 
-/**
- * Single-RTT batched loader for all 3 global Chrome fragments (`theme`, `header`, `footer`).
- */
-export async function getPublishedChrome(
-  locale: CmsSiteLocale = "en",
-): Promise<{
-  theme: CmsThemePayload;
-  header: HeaderData;
-  footer: FooterData;
-}> {
-  return cachedQuery(
-    ["cms", "chrome", locale],
-    ["cms:all", "cms:chrome"],
-    async () => {
-      try {
-        const db = await getCmsDatabase();
-        if (db) {
-          const rows = await db.query<{
-            doc_key: string;
-            payload: Record<string, unknown> | string;
-            translated_fields: Record<string, unknown> | string | null;
-          }>(
-            isValidOverlayLocale(locale)
-              ? `SELECT d.doc_key, r.payload, lo.translated_fields
-                 FROM cms_p0.documents d
-                 JOIN cms_p0.revisions r ON r.doc_key = d.doc_key AND r.id = d.published_id
-                 LEFT JOIN cms_p0.locale_overlays lo
-                   ON lo.doc_key = d.doc_key AND lo.locale = $1 AND lo.status = 'published'
-                 WHERE d.doc_key IN ('chrome:theme', 'chrome:header', 'chrome:footer')
-                   AND d.listed = true AND d.archived = false`
-              : `SELECT d.doc_key, r.payload, NULL::jsonb AS translated_fields
-                 FROM cms_p0.documents d
-                 JOIN cms_p0.revisions r ON r.doc_key = d.doc_key AND r.id = d.published_id
-                 WHERE d.doc_key IN ('chrome:theme', 'chrome:header', 'chrome:footer')
-                   AND d.listed = true AND d.archived = false`,
-            isValidOverlayLocale(locale) ? [locale] : [],
-          );
-          const map = new Map<string, unknown>();
-          for (const row of rows) {
-            const base = parsePayload<Record<string, unknown>>(row.payload);
-            const overlay = row.translated_fields
-              ? parsePayload<Record<string, unknown>>(row.translated_fields)
-              : null;
-            map.set(row.doc_key, applyLocaleOverlay(base, overlay));
-          }
-          const themeRow = map.get("chrome:theme") as CmsThemePayload | undefined;
-          const headerRow = map.get("chrome:header") as HeaderData | undefined;
-          const footerRow = map.get("chrome:footer") as FooterData | undefined;
-
-          const theme: CmsThemePayload = themeRow
-            ? { ...DEFAULT_CMS_THEME, ...themeRow }
-            : DEFAULT_CMS_THEME;
-          const baseHeader = headerRow ?? newFreshPageData.header;
-          return {
-            theme,
-            header: {
-              ...baseHeader,
-              brandName: theme.brandName || baseHeader.brandName,
-              logoSrc: theme.logoSrc || baseHeader.logoSrc,
-            },
-            footer: footerRow ?? newFreshPageData.footer,
-          };
-        }
-      } catch {
-        // Fallback below
-      }
-      return {
-        theme: DEFAULT_CMS_THEME,
-        header: newFreshPageData.header,
-        footer: newFreshPageData.footer,
-      };
-    },
-  );
-}
-
-export async function getPublishedArticles(
-  locale: CmsSiteLocale = "en",
-): Promise<CmsArticlePayload[]> {
-  return cachedQuery(
-    ["cms", "articles", locale],
-    ["cms:all", "cms:articles"],
-    async () => {
-      try {
-        const db = await getCmsDatabase();
-        if (!db) return [];
-        const rows = await db.query<
-          PublishedRow & { translated_fields: Record<string, unknown> | string | null }
-        >(
-          isValidOverlayLocale(locale)
-            ? `SELECT d.doc_key, d.doc_type, d.slug, d.title, d.featured_rank, d.updated_at,
-                      r.payload, lo.translated_fields
-               FROM cms_p0.documents d
-               JOIN cms_p0.revisions r ON r.doc_key = d.doc_key AND r.id = d.published_id
-               LEFT JOIN cms_p0.locale_overlays lo
-                 ON lo.doc_key = d.doc_key AND lo.locale = $1 AND lo.status = 'published'
-               WHERE d.doc_type = 'article' AND d.listed = true AND d.archived = false
-               ORDER BY COALESCE(d.featured_rank, 999) ASC, d.updated_at DESC`
-            : `SELECT d.doc_key, d.doc_type, d.slug, d.title, d.featured_rank, d.updated_at,
-                      r.payload, NULL::jsonb AS translated_fields
-               FROM cms_p0.documents d
-               JOIN cms_p0.revisions r ON r.doc_key = d.doc_key AND r.id = d.published_id
-               WHERE d.doc_type = 'article' AND d.listed = true AND d.archived = false
-               ORDER BY COALESCE(d.featured_rank, 999) ASC, d.updated_at DESC`,
-          isValidOverlayLocale(locale) ? [locale] : [],
-        );
-        return rows.map((row) => {
-          const base = parsePayload<CmsArticlePayload>(row.payload);
-          const overlay = row.translated_fields
-            ? parsePayload<Record<string, unknown>>(row.translated_fields)
-            : null;
-          return applyLocaleOverlay(base, overlay);
-        });
-      } catch {
-        return [];
-      }
-    },
-  );
+export async function getPublishedArticles(locale: CmsSiteLocale = "en") {
+  return (await getPublication(locale)).list<CmsArticlePayload>("article:");
 }
 
 function toStoryCard(article: CmsArticlePayload): StoryItem {
@@ -293,242 +114,92 @@ function applyAutoFeeds(
   home: CmsHomePagePayload,
   articles: CmsArticlePayload[],
 ): CmsHomePagePayload {
-  let next = home;
-
-  if (home.stories.feedMode === "auto") {
-    const stories = articles.filter((a) => a.channel === "story");
-    if (stories.length >= 3) {
-      next = {
-        ...next,
-        stories: {
-          ...next.stories,
-          featured: toStoryCard(stories[0]!),
-          secondary: [toStoryCard(stories[1]!), toStoryCard(stories[2]!)],
-        },
-      };
-    }
+  const stories = articles.filter(article => article.channel === "story");
+  const press = articles.filter(article => article.channel.startsWith("press_"));
+  const links = new Set(stories.map(article => "/new/stories/" + article.slug));
+  const cards = home.stories.feedMode === "auto" ? stories.map(toStoryCard) :
+    [home.stories.featured, ...home.stories.secondary].filter(item => !item.href.startsWith("/new/stories/") || links.has(item.href));
+  const items = home.news.feedMode === "auto" ? press.slice(0, 6).map(toNewsCard) : home.news.items;
+  const hidden = new Set(home.hiddenBlocks);
+  if (!cards.length) hidden.add("stories");
+  if (!items.length) hidden.add("news");
+  for (const block of ["industries", "technology", "highlights", "contact"] as const) {
+    if (!home[block].items.length) hidden.add(block);
   }
+  return {
+    ...home,
+    stories: { ...home.stories, featured: cards[0] ?? home.stories.featured, secondary: cards.slice(1, 3) },
+    news: { ...home.news, items },
+    hiddenBlocks: [...hidden],
+  };
+}
 
-  if (home.news.feedMode === "auto") {
-    const press = articles.filter((a) => a.channel.startsWith("press_"));
-    if (press.length > 0) {
-      next = {
-        ...next,
-        news: {
-          ...next.news,
-          items: press.slice(0, 6).map(toNewsCard),
-        },
-      };
-    }
+export async function getPublishedHomeData(locale: CmsSiteLocale = "en") {
+  const site = await getPublication(locale);
+  const home = site.get<CmsHomePagePayload>("page:home");
+  if (!home) return null;
+  const visible = applyAutoFeeds(home, site.list<CmsArticlePayload>("article:"));
+  if (!site.visible(visible.stories.cta.href)) {
+    visible.stories = { ...visible.stories, cta: { ...visible.stories.cta, href: "/new/media" } };
   }
-
-  return next;
+  if (!site.visible(visible.hero.cta.href)) visible.hero = { ...visible.hero, cta: { ...visible.hero.cta, href: "" } };
+  const isZh = locale === "zh";
+  visible.contact = { ...visible.contact, items: visible.contact.items.map(item => {
+    if (item.id !== "partner-network" || !item.title.startsWith("Download Ex ia certificates and ")) return item;
+    return {
+      ...item,
+      title: isZh ? "需要防爆证书或产品规格书？" : "Need Ex ia certificates or datasheets?",
+      cta: { label: isZh ? "申请产品资料" : "Request documentation", href: "/new/contact?intent=datasheet" },
+    };
+  }) };
+  return visible;
 }
 
-export async function getPublishedHomeData(
-  locale: CmsSiteLocale = "en",
-): Promise<CmsHomePagePayload> {
-  return cachedQuery(
-    ["cms", "page:home", locale],
-    ["cms:all", "cms:page:home", "cms:articles"],
-    async () => {
-      const [homeRow, articles] = await Promise.all([
-        fetchPublishedWithLocale<CmsHomePagePayload>("page:home", locale),
-        getPublishedArticles(locale),
-      ]);
-
-      const base: CmsHomePagePayload = homeRow ?? {
-        hero: newFreshPageData.hero,
-        industries: newFreshPageData.industries,
-        highlights: newFreshPageData.highlights,
-        stories: { ...newFreshPageData.stories, feedMode: "curated" },
-        news: { ...newFreshPageData.news, feedMode: "curated" },
-        technology: newFreshPageData.technology,
-        contact: newFreshPageData.contact,
-        hiddenBlocks: [],
-      };
-
-      return applyAutoFeeds(base, articles);
-    },
-  );
+export async function getPublishedCampaignData(locale: CmsSiteLocale = "en") {
+  return (await getPublication(locale)).get<CmsCampaignPayload>("page:campaign:engineered-to-outrun");
 }
 
-export async function getPublishedCampaignData(
-  locale: CmsSiteLocale = "en",
-): Promise<CmsCampaignPayload> {
-  return cachedQuery(
-    ["cms", "page:campaign:engineered-to-outrun", locale],
-    ["cms:all", "cms:page:campaign"],
-    async () => {
-      const row = await fetchPublishedWithLocale<CmsCampaignPayload>(
-        "page:campaign:engineered-to-outrun",
-        locale,
-      );
-      if (row) return row;
-      return {
-        ...staticOutrunCampaignData,
-        tabs: staticOutrunCampaignData.tabs.map((t) => ({ ...t })),
-      };
-    },
-  );
+export async function getPublishedIndustryDirectory(locale: CmsSiteLocale = "en") {
+  return (await getPublication(locale)).list<CmsIndustryPayload>("industry:").map(({ slug, name }) => ({ slug, name }));
 }
 
-export async function getPublishedIndustryDirectory(
-  locale: CmsSiteLocale = "en",
-): Promise<{ slug: string; name: string }[]> {
-  return cachedQuery(
-    ["cms", "industry-directory", locale],
-    ["cms:all", "cms:industries"],
-    async () => {
-      try {
-        const db = await getCmsDatabase();
-        if (!db) return [...staticIndustryDirectory];
-        const rows = await db.query<{
-          slug: string;
-          payload: Record<string, unknown> | string;
-          translated_fields: Record<string, unknown> | string | null;
-        }>(
-          isValidOverlayLocale(locale)
-            ? `SELECT d.slug, r.payload, lo.translated_fields
-               FROM cms_p0.documents d
-               JOIN cms_p0.revisions r ON r.doc_key = d.doc_key AND r.id = d.published_id
-               LEFT JOIN cms_p0.locale_overlays lo
-                 ON lo.doc_key = d.doc_key AND lo.locale = $1 AND lo.status = 'published'
-               WHERE d.doc_type = 'industry' AND d.listed = true AND d.archived = false
-               ORDER BY COALESCE(d.featured_rank, 999) ASC, d.slug ASC`
-            : `SELECT d.slug, r.payload, NULL::jsonb AS translated_fields
-               FROM cms_p0.documents d
-               JOIN cms_p0.revisions r ON r.doc_key = d.doc_key AND r.id = d.published_id
-               WHERE d.doc_type = 'industry' AND d.listed = true AND d.archived = false
-               ORDER BY COALESCE(d.featured_rank, 999) ASC, d.slug ASC`,
-          isValidOverlayLocale(locale) ? [locale] : [],
-        );
-        if (rows.length === 0) return [...staticIndustryDirectory];
-        return rows.map((row) => {
-          const base = parsePayload<CmsIndustryPayload>(row.payload);
-          const overlay = row.translated_fields
-            ? parsePayload<Record<string, unknown>>(row.translated_fields)
-            : null;
-          const merged = applyLocaleOverlay(base, overlay);
-          return { slug: row.slug, name: merged.name };
-        });
-      } catch {
-        return [...staticIndustryDirectory];
-      }
-    },
-  );
+export async function getPublishedIndustry(slug: string, locale: CmsSiteLocale = "en") {
+  const site = await getPublication(locale);
+  const industry = site.get<IndustryDetailData>("industry:" + slug);
+  if (industry?.featuredStories && !site.visible(industry.featuredStories.featured.href)) {
+    return { ...industry, featuredStories: undefined };
+  }
+  return industry;
 }
 
-export async function getPublishedIndustry(
-  slug: string,
-  locale: CmsSiteLocale = "en",
-): Promise<IndustryDetailData> {
-  return cachedQuery(
-    ["cms", "industry", slug, locale],
-    ["cms:all", "cms:industries", `cms:doc:industry:${slug}`],
-    async () => {
-      const row = await fetchPublishedWithLocale<CmsIndustryPayload>(
-        `industry:${slug}`,
-        locale,
-      );
-      if (row) return row;
-      return getStaticIndustryDetail(slug);
-    },
-  );
+export async function getPublishedBusinessArea(slug: string, locale: CmsSiteLocale = "en") {
+  return (await getPublication(locale)).get<BusinessAreaData>("area:" + slug);
 }
 
-export async function getPublishedBusinessArea(
-  slug: string,
-  locale: CmsSiteLocale = "en",
-): Promise<BusinessAreaData> {
-  return cachedQuery(
-    ["cms", "area", slug, locale],
-    ["cms:all", "cms:areas", `cms:doc:area:${slug}`],
-    async () => {
-      const row = await fetchPublishedWithLocale<BusinessAreaData>(
-        `area:${slug}`,
-        locale,
-      );
-      if (row) return row;
-      return getStaticBusinessArea(slug);
-    },
-  );
+export async function getInquirySubject(kind: "series" | "industry", slug: string, locale: CmsSiteLocale) {
+  const site = await getPublication(locale);
+  return site.routes["/new/" + (kind === "series" ? "products" : "industries") + "/" + slug] ?? null;
 }
 
-export async function getPublishedProductLine(
-  slug: string,
-  locale: CmsSiteLocale = "en",
-): Promise<HydratedProductLineData> {
-  return cachedQuery(
-    ["cms", "product_line", slug, locale],
-    ["cms:all", "cms:products", `cms:doc:product_line:${slug}`],
-    async () => {
-      const row = await fetchPublishedWithLocale<CmsProductLinePayload>(
-        `product_line:${slug}`,
-        locale,
-      );
-      const base: CmsProductLinePayload = row ?? {
-        ...getStaticProductLine(slug),
-        linkedCatalogueSkus: [],
-        syncCatalogueSpecs: false,
-      };
-      return hydrateProductLineWithCatalogue(base, locale);
-    },
-  );
+export async function getPublishedProductLines(locale: CmsSiteLocale = "en") {
+  return (await getPublication(locale)).list<CmsProductLinePayload>("product_line:");
 }
 
-export async function getPublishedPartners(
-  locale: CmsSiteLocale = "en",
-): Promise<ChannelPartner[]> {
-  return cachedQuery(
-    ["cms", "partners", locale],
-    ["cms:all", "cms:partners"],
-    async () => {
-      try {
-        const db = await getCmsDatabase();
-        if (!db) return [...staticChannelPartners];
-        const rows = await db.query<{
-          doc_key: string;
-          payload: Record<string, unknown> | string;
-        }>(
-          `SELECT d.doc_key, r.payload
-           FROM cms_p0.documents d
-           JOIN cms_p0.revisions r ON r.doc_key = d.doc_key AND r.id = d.published_id
-           WHERE d.doc_type = 'partner' AND d.listed = true AND d.archived = false
-           ORDER BY COALESCE(d.featured_rank, 999) ASC, d.updated_at DESC`,
-        );
-        if (rows.length === 0) return [...staticChannelPartners];
+export async function getPublishedProductLine(slug: string, locale: CmsSiteLocale = "en") {
+  const line = (await getPublication(locale)).get<CmsProductLinePayload>("product_line:" + slug);
+  if (!line) return null;
+  const downloads = await publicDownloads(line.downloads);
+  return hydrateProductLineWithCatalogue({ ...line, downloads }, locale);
+}
 
-        let overlayMap = new Map<string, Record<string, unknown>>();
-        if (isValidOverlayLocale(locale)) {
-          const ovRows = await db.query<{
-            doc_key: string;
-            translated_fields: Record<string, unknown> | string;
-          }>(
-            `SELECT lo.doc_key, lo.translated_fields
-             FROM cms_p0.locale_overlays lo
-             JOIN cms_p0.documents d ON d.doc_key = lo.doc_key
-             WHERE d.doc_type = 'partner' AND lo.locale = $1 AND lo.status = 'published'`,
-            [locale],
-          );
-          overlayMap = new Map(
-            ovRows.map((o) => [
-              o.doc_key,
-              parsePayload<Record<string, unknown>>(o.translated_fields),
-            ]),
-          );
-        }
-
-        return rows.map((r) => {
-          const base = parsePayload<ChannelPartner>(r.payload);
-          const ov = overlayMap.get(r.doc_key);
-          return ov ? applyLocaleOverlay(base, ov) : base;
-        });
-      } catch {
-        return [...staticChannelPartners];
-      }
-    },
-  );
+export async function getPublishedPartners(locale: CmsSiteLocale = "en") {
+  const site = await getPublication(locale);
+  const { contact } = site;
+  const address = locale === "zh" ? contact.addressZh : contact.addressEn;
+  return site.list<ChannelPartner>("partner:").map(partner => {
+    if (partner.id !== "cp-1") return partner;
+    return { ...partner, addressLines: [address, contact.primaryPhone, contact.secondaryPhone, contact.email] };
+  });
 }
 
 function articleToPressRelease(a: CmsArticlePayload): PressReleaseArticle {
@@ -545,10 +216,7 @@ function articleToPressRelease(a: CmsArticlePayload): PressReleaseArticle {
     graphicLines: a.graphicLines,
     highlights: a.highlights.length > 0 ? a.highlights : [a.excerpt],
     paragraphs: a.paragraphs,
-    downloads:
-      a.downloads.length > 0
-        ? a.downloads
-        : [{ label: "Technical Brief Package (PDF)", size: "420 KB" }],
+    downloads: [],
   };
 }
 
@@ -631,49 +299,21 @@ export async function getPublishedPressReleases(
 ): Promise<PressReleaseArticle[]> {
   const articles = await getPublishedArticles(locale);
   const press = articles.filter((a) => a.channel.startsWith("press_"));
-  if (press.length === 0) return [...staticPressReleases];
   return press.map(articleToPressRelease);
 }
 
 export async function getPublishedPressRelease(
   slug: string,
   locale: CmsSiteLocale = "en",
-): Promise<PressReleaseArticle> {
-  const single = await fetchPublishedWithLocale<CmsArticlePayload>(
-    `article:press:${slug}`,
-    locale,
-  );
-  if (single) return articleToPressRelease(single);
-  return getStaticPressRelease(slug);
+) {
+  const article = (await getPublication(locale)).get<CmsArticlePayload>("article:press:" + slug);
+  if (!article || !article.channel.startsWith("press_")) return null;
+  return { ...articleToPressRelease(article), downloads: await publicDownloads(article.downloads) };
 }
 
-export async function getPublishedStory(
-  slug: string,
-  locale: CmsSiteLocale = "en",
-): Promise<StoryArticleData> {
-  const single = await fetchPublishedWithLocale<CmsArticlePayload>(
-    `article:story:${slug}`,
-    locale,
-  );
-  if (single) {
-    const staticFallback = staticStoriesMap[slug];
-    const mapped = articleToStoryDetail(single, locale);
-    if (!staticFallback) return mapped;
-    return {
-      ...mapped,
-      sections: mapped.sections.map((sec, idx) => ({
-        ...sec,
-        imageSrc: sec.imageSrc ?? staticFallback.sections[idx]?.imageSrc,
-        imageAlt: sec.imageAlt ?? staticFallback.sections[idx]?.imageAlt,
-      })),
-      secondaryBanner: {
-        ...mapped.secondaryBanner,
-        imageSrc: mapped.secondaryBanner.imageSrc ?? staticFallback.secondaryBanner.imageSrc,
-      },
-      hubBannerImage: mapped.hubBannerImage ?? staticFallback.hubBannerImage,
-    };
-  }
-  return getStaticStoryArticle(slug);
+export async function getPublishedStory(slug: string, locale: CmsSiteLocale = "en") {
+  const story = (await getPublication(locale)).get<CmsArticlePayload>("article:story:" + slug);
+  return story?.channel === "story" ? articleToStoryDetail(story, locale) : null;
 }
 
 /**
@@ -687,7 +327,7 @@ export async function getCmsPreviewState(input: {
 }) {
   const locale = input.locale ?? "en";
   const chrome = await getPublishedChrome(locale);
-  const home = await getPublishedHomeData(locale);
+  const home = await getPublishedHomeData(locale) ?? { ...newFreshPageData, hiddenBlocks: ["hero", "industries", "highlights", "stories", "news", "technology", "contact"] };
   const articles = await getPublishedArticles(locale);
 
   const db = await getCmsDatabase();
@@ -797,7 +437,8 @@ export async function getCmsPreviewState(input: {
       previewArea = revPayload as unknown as BusinessAreaData;
     } else if (input.docKey.startsWith("product_line:")) {
       previewProductLine = await hydrateProductLineWithCatalogue(
-        revPayload as unknown as CmsProductLinePayload,
+        { ...(revPayload as unknown as CmsProductLinePayload), downloads: ((revPayload as unknown as CmsProductLinePayload).downloads ?? [])
+          .filter(item => item.assetId).map(item => ({ ...item, href: "/admin/cms/api/assets/" + item.assetId })) },
         locale,
       );
     } else if (input.docKey.startsWith("article:")) {

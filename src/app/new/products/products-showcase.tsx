@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CmsLinkedCatalogueModel, CmsSiteLocale } from "@/lib/cms/types";
 import styles from "../new-fresh.module.css";
 import subStyles from "../subpages.module.css";
@@ -77,17 +77,21 @@ export function ProductsCatalogueShowcase({
     });
   }, [activeCategory, models, query]);
 
-  useEffect(() => {
-    if (!selectedSku) return;
-    const prev = document.body.style.overflow;
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!selectedSku || !dialog) return;
+    // The browser top layer escapes the route animation's transformed containing block.
+    const trigger = triggerRef.current;
+    const previous = document.body.style.overflow;
+    dialog.showModal();
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedSku(null);
-    };
-    window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
+      dialog.close();
+      document.body.style.overflow = previous;
+      trigger?.focus({ preventScroll: true });
     };
   }, [selectedSku]);
 
@@ -102,7 +106,7 @@ export function ProductsCatalogueShowcase({
     >
       <div className={styles.container}>
         <p className={styles.storyMeta}>
-          {isZh ? "66-SKU 实时同步产品库" : "LIVE 66-SKU INDUSTRIAL SENSOR CATALOGUE"}
+          {isZh ? `${models.length}-SKU 实时同步产品库` : `LIVE ${models.length}-SKU INDUSTRIAL SENSOR CATALOGUE`}
         </p>
         <h2
           id="nf-products-catalogue-h2"
@@ -114,7 +118,7 @@ export function ProductsCatalogueShowcase({
         <p className={styles.sectionLead}>
           {isZh
             ? "覆盖流量、液位、压力、温度、气体安全、水质分析、位移、超声波、工业物联网与运动控制十大门类，点击任意产品卡片即可查看核心技术参数或预约原厂选型报价。"
-            : "Browse all 66 factory-direct instruments across flow, level, pressure, temperature, gas safety, water analysis, displacement, ultrasonic, IIoT, and motion sensing. Click any model card to inspect technical specifications."}
+            : `Browse all ${models.length} factory-direct instruments across flow, level, pressure, temperature, gas safety, water analysis, displacement, ultrasonic, IIoT, and motion sensing. Click any model card to inspect technical specifications.`}
         </p>
 
         <div className={subStyles.catalogueToolbar}>
@@ -185,7 +189,7 @@ export function ProductsCatalogueShowcase({
                 setQuery("");
               }}
             >
-              <span>{isZh ? "显示全部 66 款产品" : "Show all 66 models"}</span>
+              <span>{isZh ? `显示全部 ${models.length} 款产品` : `Show all ${models.length} models`}</span>
             </button>
           </div>
         ) : (
@@ -195,7 +199,11 @@ export function ProductsCatalogueShowcase({
                 key={sku.sku}
                 type="button"
                 className={subStyles.skuCard}
-                onClick={() => setSelectedSku(sku)}
+                aria-haspopup="dialog"
+                onClick={(event) => {
+                  triggerRef.current = event.currentTarget;
+                  setSelectedSku(sku);
+                }}
               >
                 <div className={subStyles.skuCardStage}>
                   <img
@@ -233,11 +241,11 @@ export function ProductsCatalogueShowcase({
 
       {/* Quick Technical Spec Modal (keeps visitors seamlessly inside /new) */}
       {selectedSku && (
-        <div
+        <dialog
+          ref={dialogRef}
           className={subStyles.skuModalBackdrop}
-          role="dialog"
-          aria-modal="true"
-          aria-label={selectedSku.name}
+          aria-label={`${selectedSku.model} ${selectedSku.name}`}
+          onCancel={() => setSelectedSku(null)}
           onClick={(e) => {
             if (e.target === e.currentTarget) setSelectedSku(null);
           }}
@@ -272,7 +280,7 @@ export function ProductsCatalogueShowcase({
                   {selectedSku.summary}
                 </p>
                 <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
-                  <Link href="/new/contact" className={styles.pillPrimary}>
+                  <Link href={`/new/contact?model=${encodeURIComponent(selectedSku.model)}&intent=quote`} className={styles.pillPrimary}>
                     <span>{isZh ? "预约选型与询价" : "Request Quote / Sample"}</span>
                     <ArrowRightIcon size={16} />
                   </Link>
@@ -319,7 +327,7 @@ export function ProductsCatalogueShowcase({
               </div>
             )}
           </div>
-        </div>
+        </dialog>
       )}
     </section>
   );

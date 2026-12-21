@@ -1,10 +1,10 @@
+import 'server-only';
+
 /**
  * Inquiry persistence.
  *
- * The route handler depends on this interface, not on Supabase — so the
- * site keeps working (degraded, with an explicit warning) when credentials
- * are missing, and a different store can be swapped in later without
- * touching the API surface.
+ * In-memory storage is explicitly limited to local development and tests.
+ * A production deployment must have durable storage before accepting a request.
  *
  * Supabase is called through its PostgREST endpoint with `fetch` rather
  * than the client library: one table, three operations, no dependency.
@@ -33,16 +33,26 @@ export type InquiryStatus = "new" | "replied" | "quoted" | "closed" | "spam";
 
 export interface InquiryStore {
   readonly name: string;
-  create(record: InquiryRecord): Promise<void>;
+  /** False for an already persisted retry of the same submission. */
+  create(record: InquiryRecord): Promise<boolean>;
   list(limit: number): Promise<readonly InquiryRecord[]>;
   setStatus(id: string, status: InquiryStatus): Promise<void>;
 }
 
 const TABLE = "inquiries";
+const submissionFields = ["name", "company", "email", "country", "phone", "intent", "model", "category", "quantity", "message"] as const;
+
+// Timestamps, network metadata and the admin's status may change between attempts.
+function confirmRetry(existing: InquiryRecord, requested: InquiryRecord): false {
+  if (existing.id !== requested.id || submissionFields.some(key => existing[key] !== requested[key])) {
+    throw new Error("Cannot confirm matching submission");
+  }
+  return false;
+}
 
 function supabaseConfig(): { url: string; key: string } | null {
-  const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = process.env.SUPABASE_URL?.trim().replace(/\/$/, "");
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !key) return null;
   return { url, key };
 }
@@ -71,7 +81,7 @@ class SupabaseStore implements InquiryStore {
     };
   }
 
-  async create(record: InquiryRecord): Promise<void> {
+  async create(record: InquiryRecord): Promise<boolean> {
     const body = {
       id: record.id,
       created_at: record.createdAt,
@@ -90,17 +100,28 @@ class SupabaseStore implements InquiryStore {
       status: record.status,
     };
 
-    const res = await fetch(`${this.url}/rest/v1/${TABLE}`, {
+    // The existing UUID primary key makes concurrent retries atomic across workers.
+    const res = await fetch(`${this.url}/rest/v1/${TABLE}?select=id`, {
       method: "POST",
-      headers: this.headers(),
+      headers: { ...this.headers(), Prefer: "resolution=ignore-duplicates,return=representation" },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(10_000),
     });
-
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      throw new Error(`Supabase insert failed (${res.status}): ${detail.slice(0, 300)}`);
+    if (!res.ok) throw new Error(`Supabase insert failed (${res.status})`);
+    const inserted = await res.json();
+    if (Array.isArray(inserted) && inserted.length === 0) {
+      // An ignored insert alone cannot confirm what was stored under this ID.
+      const params = new URLSearchParams({ id: `eq.${record.id}`, select: ["id", ...submissionFields].join(",") });
+      const lookup = await fetch(`${this.url}/rest/v1/${TABLE}?${params}`, {
+        headers: this.headers(), cache: "no-store", signal: AbortSignal.timeout(10_000),
+      });
+      if (!lookup.ok) throw new Error("Retry lookup failed");
+      const rows = await lookup.json();
+      if (!Array.isArray(rows) || rows.length !== 1) throw new Error("Cannot confirm retry");
+      return confirmRetry(fromRow(rows[0]), record);
     }
+    if (!Array.isArray(inserted) || inserted.length !== 1 || inserted[0]?.id !== record.id) throw new Error("Unexpected insert response");
+    return true;
   }
 
   async list(limit: number): Promise<readonly InquiryRecord[]> {
@@ -164,15 +185,18 @@ function fromRow(row: Record<string, unknown>): InquiryRecord {
  * Development fallback: an in-memory ring buffer. Deliberately not a file —
  * a serverless deployment has no persistent disk, and writing submissions
  * to one would be a data-handling decision nobody asked for. This exists so
- * `npm run dev` and preview builds work without Supabase credentials.
+ * local demos work without Supabase credentials.
  */
 class MemoryStore implements InquiryStore {
   readonly name = "memory";
   private readonly records: InquiryRecord[] = [];
 
-  async create(record: InquiryRecord): Promise<void> {
+  async create(record: InquiryRecord): Promise<boolean> {
+    const existing = this.records.find(row => row.id === record.id);
+    if (existing) return confirmRetry(existing, record);
     this.records.unshift(record);
     if (this.records.length > 200) this.records.length = 200;
+    return true;
   }
 
   async list(limit: number): Promise<readonly InquiryRecord[]> {
@@ -185,22 +209,15 @@ class MemoryStore implements InquiryStore {
   }
 }
 
-// Kept on globalThis so Next's dev-mode module reloading does not wipe it.
-const globalForStore = globalThis as unknown as { __inquiryStore?: InquiryStore };
+const unavailable = async (): Promise<never> => { throw new Error("Inquiry storage not configured"); };
+const unavailableStore: InquiryStore = { name: "unavailable", create: unavailable, list: unavailable, setStatus: unavailable };
+const local = globalThis as typeof globalThis & { __localInquiryStore?: MemoryStore };
 
 export function getInquiryStore(): InquiryStore {
-  if (globalForStore.__inquiryStore) return globalForStore.__inquiryStore;
-
   const config = supabaseConfig();
-  const store = config
-    ? new SupabaseStore(config.url, config.key)
-    : new MemoryStore();
-
-  globalForStore.__inquiryStore = store;
-  return store;
-}
-
-/** True when submissions will actually be persisted beyond the process. */
-export function isStoreConfigured(): boolean {
-  return supabaseConfig() !== null;
+  if (config) return new SupabaseStore(config.url, config.key);
+  if (process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test") {
+    return local.__localInquiryStore ??= new MemoryStore();
+  }
+  return unavailableStore;
 }

@@ -85,7 +85,7 @@ export function NewFreshFooter({
           </div>
 
           <div className={styles.footerSocials}>
-            {data.socials.map((item) => (
+            {data.socials.filter(item => /^https?:\/\//.test(item.href)).map((item) => (
               <a
                 key={item.id}
                 href={item.href}

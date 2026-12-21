@@ -18,28 +18,15 @@ import { SlidingTabs } from "../components/sliding-tabs";
 
 export function OutrunExperience({
   data,
+  storyHref,
   locale = "en",
 }: {
   data?: CmsCampaignPayload;
+  storyHref?: string;
   locale?: CmsSiteLocale;
 }) {
   const ui = getNewFreshUiDict(locale);
-  const campaign: CmsCampaignPayload = data
-    ? {
-        ...defaultOutrunData,
-        ...data,
-        quoteSection: data.quoteSection ?? defaultOutrunData.quoteSection,
-        heroVideoSpotlight:
-          data.heroVideoSpotlight ?? defaultOutrunData.heroVideoSpotlight,
-        skiesSplit: data.skiesSplit ?? defaultOutrunData.skiesSplit,
-        bottomBanner: data.bottomBanner ?? defaultOutrunData.bottomBanner,
-        followSection: data.followSection ?? defaultOutrunData.followSection,
-        tabs: data.tabs.map((tab, i) => ({
-          ...tab,
-          stories: tab.stories ?? defaultOutrunData.tabs[i]?.stories,
-        })),
-      }
-    : defaultOutrunData;
+  const campaign: CmsCampaignPayload = data ?? defaultOutrunData;
 
   const heroVideoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -158,13 +145,13 @@ export function OutrunExperience({
                 <p className={subStyles.campaignQuoteAttr}>
                   {campaign.quoteSection.attribution}
                 </p>
-                <Link
+                {campaign.quoteSection.ctaHref && <Link
                   href={campaign.quoteSection.ctaHref}
                   className={styles.pillOutlineLight}
                 >
                   <span>{campaign.quoteSection.ctaLabel}</span>
                   <ArrowRightIcon size={18} />
-                </Link>
+                </Link>}
               </div>
             </div>
           </div>
@@ -215,13 +202,13 @@ export function OutrunExperience({
                   </h2>
                 </Reveal>
                 <p>{campaign.skiesSplit.body}</p>
-                <Link
+                {campaign.skiesSplit.ctaHref && <Link
                   href={campaign.skiesSplit.ctaHref}
                   className={styles.pillOutlineLight}
                 >
                   <span>{campaign.skiesSplit.ctaLabel}</span>
                   <ArrowRightIcon size={18} />
-                </Link>
+                </Link>}
               </div>
               <div className={subStyles.campaignPhotoWrap}>
                 <img
@@ -261,13 +248,13 @@ export function OutrunExperience({
                 </h2>
               </Reveal>
               <p>{campaign.featureBanner.body}</p>
-              <Link
+              {campaign.featureBanner.ctaHref && <Link
                 href={campaign.featureBanner.ctaHref}
                 className={styles.pillPrimary}
               >
                 <span>{campaign.featureBanner.ctaLabel}</span>
                 <ArrowRightIcon size={18} />
-              </Link>
+              </Link>}
             </div>
           </div>
         </div>
@@ -293,6 +280,7 @@ export function OutrunExperience({
             </div>
           </div>
 
+          {activeTab && <>
           <SlidingTabs
             tabs={tabs}
             activeId={activeTab.id}
@@ -382,6 +370,7 @@ export function OutrunExperience({
               </div>
             </div>
           )}
+          </>}
         </div>
       </section>
 
@@ -405,13 +394,13 @@ export function OutrunExperience({
               <p style={{ color: "rgba(255,255,255,0.9)", fontSize: 16, lineHeight: "26px" }}>
                 {campaign.bottomBanner.body}
               </p>
-              <Link
+              {campaign.bottomBanner.ctaHref && <Link
                 href={campaign.bottomBanner.ctaHref}
                 className={styles.pillPrimary}
               >
                 <span>{campaign.bottomBanner.ctaLabel}</span>
                 <ArrowRightIcon size={18} />
-              </Link>
+              </Link>}
             </div>
           </div>
         </section>
@@ -431,9 +420,9 @@ export function OutrunExperience({
                   <Link href="/new/media" className={styles.pillOutlineLight}>
                     <span>{ui.campaignFollowNewsroom}</span>
                   </Link>
-                  <Link href="/new/stories/workforce-for-energy-resilience" className={styles.pillOutlineLight}>
+                  {storyHref && <Link href={storyHref} className={styles.pillOutlineLight}>
                     <span>{ui.campaignFollowStories}</span>
-                  </Link>
+                  </Link>}
                   <Link href="/new/contact" className={styles.pillOutlineLight}>
                     <span>{ui.campaignFollowContact}</span>
                   </Link>

@@ -63,12 +63,12 @@ export function NewFreshHero({ data }: { data: HeroPromoBlock }) {
             {data.headline}
           </h1>
           <p className={styles.heroSubtitle}>{data.subtitle}</p>
-          <div className={styles.heroActions}>
+          {data.cta.href && <div className={styles.heroActions}>
             <Link href={data.cta.href} className={styles.pillPrimary}>
               <span>{data.cta.label}</span>
               <ArrowRightIcon size={18} />
             </Link>
-          </div>
+          </div>}
         </div>
       </div>
 

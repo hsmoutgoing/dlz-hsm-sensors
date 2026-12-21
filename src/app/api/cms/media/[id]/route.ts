@@ -1,3 +1,4 @@
+import { hasPublishedReference, servePdf } from "@/lib/cms/documents";
 import { NextResponse } from "next/server";
 import { getR2Object } from "@/lib/cms/cloudflare-r2";
 import {
@@ -25,6 +26,11 @@ export async function GET(
   const asset = await getCmsAsset(id);
   if (!asset || asset.visibility !== "public") {
     return new NextResponse("Not Found", { status: 404 });
+  }
+
+  if (asset.kind === "document") {
+    if (!(await hasPublishedReference(id))) return new NextResponse(null, { status: 404 });
+    return servePdf(asset, request);
   }
 
   const url = new URL(request.url);

@@ -193,6 +193,7 @@ export function buildInitialSeedDocuments(): SeedDoc[] {
   Object.values(productLinesMap).forEach((product, idx) => {
     const payload: CmsProductLinePayload = {
       ...product,
+      downloads: [],
       linkedCatalogueSkus: DEFAULT_PRODUCT_LINE_SKUS[product.slug] ?? [],
       syncCatalogueSpecs: true,
     };
@@ -263,7 +264,7 @@ export function buildInitialSeedDocuments(): SeedDoc[] {
       graphicLines: pr.graphicLines ? [pr.graphicLines[0], pr.graphicLines[1]] : undefined,
       highlights: [...pr.highlights],
       paragraphs: [...pr.paragraphs],
-      downloads: pr.downloads.map((d) => ({ label: d.label, size: d.size })),
+      downloads: [],
       featuredOnHome: pr.tab === "group" && idx < 6,
       featuredRank: pr.tab === "group" && idx < 6 ? idx + 1 : null,
     };
@@ -432,7 +433,10 @@ export async function getCmsDatabase(): Promise<CmsDatabase | null> {
   const databases = (cache.hsmCmsDatabases ??= new Map());
   let pending = databases.get(key);
   if (!pending) {
-    pending = openCmsDatabase(config).catch((error: unknown) => {
+    pending = openCmsDatabase(config).then(database => {
+      if (!database) databases.delete(key);
+      return database;
+    }).catch((error: unknown) => {
       databases.delete(key);
       throw error;
     });

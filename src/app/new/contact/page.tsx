@@ -1,6 +1,10 @@
+import { getPublication } from "@/lib/cms/publication";
+import { phoneHref } from "@/lib/cms/site-settings";
 import Link from "next/link";
+import { selectionSchema } from "@/lib/contact-schema";
+import { inquiryModels, resolveSubject } from "@/lib/inquiries/subject";
 import { resolveNewFreshLocale } from "@/lib/cms/loader";
-import { HSM_NEW_CONTACT } from "@/lib/new-fresh/subpages-data";
+import { certification } from "@/lib/new-fresh/subpages-data";
 import { getNewFreshUiDict } from "@/lib/new-fresh/ui-i18n";
 import styles from "../new-fresh.module.css";
 import subStyles from "../subpages.module.css";
@@ -13,12 +17,23 @@ export const dynamic = "force-dynamic";
 export default async function NewFreshContactPage({
   searchParams,
 }: {
-  searchParams: Promise<{ lang?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const locale = await resolveNewFreshLocale(sp.lang);
+  const locale = await resolveNewFreshLocale(typeof sp.lang === "string" ? sp.lang : undefined);
+  const { contact, brand } = await getPublication(locale);
   const ui = getNewFreshUiDict(locale);
   const isZh = locale === "zh";
+  const language = isZh ? "zh" : "en";
+  const kind = sp.model ? "model" : sp.series ? "series" : sp.industry ? "industry" : null;
+  const parsed = kind && selectionSchema.safeParse({ kind, key: sp[kind] });
+  const selection = parsed?.success ? parsed.data : null;
+  const [models, subject] = await Promise.all([
+    inquiryModels(language).catch(() => []),
+    selection && selection.kind !== "model" ? resolveSubject(selection, language).catch(() => null) : null,
+  ]);
+  const options = subject ? [subject, ...models] : models;
+  const selected = selection && options.find(item => item.kind === selection.kind && item.key.toLowerCase() === selection.key.toLowerCase());
 
   return (
     <NewFreshShell
@@ -40,12 +55,20 @@ export default async function NewFreshContactPage({
               color: "var(--nf-ink)",
             }}
           >
-            {ui.contactHeroTitle}
+            {isZh ? ui.contactHeroTitle : "CONTACT " + brand.toUpperCase()}
           </h1>
           <p className={styles.sectionLead}>{ui.contactHeroSub}</p>
 
           <div className={subStyles.contactPageGrid}>
-            <ModernContactForm locale={locale} />
+            <ModernContactForm
+              key={`${kind}:${selected?.key}:${sp.intent}`}
+              locale={locale}
+              options={options}
+              initialSelection={selected ? `${selected.kind}:${selected.key}` : ""}
+              unavailable={!!kind && !selected}
+              intent={typeof sp.intent === "string" ? sp.intent : undefined}
+              emailAddress={contact.email}
+            />
 
             <aside className={subStyles.contactSidebar}>
               <div className={subStyles.contactInfoBlock}>
@@ -53,35 +76,35 @@ export default async function NewFreshContactPage({
                   {ui.mediaRelationsTitle}
                 </h2>
                 <p className={subStyles.contactInfoLine}>
-                  {ui.phoneLabel}:{" "}
+                  {isZh ? contact.primaryNameZh : contact.primaryName}:{" "}
                   <a
-                    href={HSM_NEW_CONTACT.primaryContact.phoneHref}
+                    href={phoneHref(contact.primaryPhone)}
                     className={subStyles.contactInfoLink}
                   >
-                    {HSM_NEW_CONTACT.primaryContact.phone}
+                    {contact.primaryPhone}
                   </a>
                 </p>
                 <p className={subStyles.contactInfoLine}>
-                  {ui.secondaryPhoneLabel}:{" "}
+                  {isZh ? contact.secondaryNameZh : contact.secondaryName}:{" "}
                   <a
-                    href={HSM_NEW_CONTACT.secondaryContact.phoneHref}
+                    href={phoneHref(contact.secondaryPhone)}
                     className={subStyles.contactInfoLink}
                   >
-                    {HSM_NEW_CONTACT.secondaryContact.phone}
+                    {contact.secondaryPhone}
                   </a>
                 </p>
                 <p className={subStyles.contactInfoLine}>
                   {ui.emailLabel}:{" "}
                   <a
-                    href={`mailto:${HSM_NEW_CONTACT.email}`}
+                    href={`mailto:${contact.email}`}
                     className={subStyles.contactInfoLink}
                   >
-                    {HSM_NEW_CONTACT.email}
+                    {contact.email}
                   </a>
                 </p>
                 <p className={subStyles.contactInfoLine}>
                   {isZh ? "服务时间：" : "Hours: "}
-                  {isZh ? HSM_NEW_CONTACT.hoursZh : HSM_NEW_CONTACT.hoursEn}
+                  {isZh ? contact.hoursZh : contact.hoursEn}
                 </p>
               </div>
 
@@ -90,15 +113,15 @@ export default async function NewFreshContactPage({
                   {ui.corporateOfficeTitle}
                 </h2>
                 <p className={subStyles.contactInfoLine}>
-                  {isZh ? HSM_NEW_CONTACT.legalNameZh : HSM_NEW_CONTACT.legalName}
+                  {isZh ? contact.legalNameZh : contact.legalName}
                 </p>
                 <p className={subStyles.contactInfoLine}>
-                  {isZh ? HSM_NEW_CONTACT.addressZh : HSM_NEW_CONTACT.addressEn}
+                  {isZh ? contact.addressZh : contact.addressEn}
                 </p>
                 <p className={subStyles.contactInfoLine}>
                   {isZh
-                    ? `CQC 防爆证号：${HSM_NEW_CONTACT.certCode}（${HSM_NEW_CONTACT.exMarking}）`
-                    : `CQC Cert: ${HSM_NEW_CONTACT.certCode} (${HSM_NEW_CONTACT.exMarking})`}
+                    ? `CQC 防爆证号：${certification.certCode}（${certification.exMarking}）`
+                    : `CQC Cert: ${certification.certCode} (${certification.exMarking})`}
                 </p>
               </div>
 

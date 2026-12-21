@@ -28,34 +28,23 @@ export interface NavGroup {
   readonly children?: readonly NavChild[];
 }
 
-/**
- * Resolves the canonical origin, in priority order:
- *
- *   1. NEXT_PUBLIC_SITE_URL — set this once the custom domain is attached.
- *   2. The public HSM domain for production and the original project alias.
- *   3. VERCEL_PROJECT_PRODUCTION_URL — another project's stable production hostname,
- *      present automatically on every deployment.
- *   4. VERCEL_URL — the per-deployment hostname, so preview builds emit
- *      canonicals pointing at themselves rather than at localhost.
- *   5. localhost, for `npm run dev`.
- *
- * Without steps 2–3 a deploy with no env vars emits
- * `<link rel="canonical" href="http://localhost:3000/...">`, which tells
- * Google the real page lives on the visitor's own machine.
- */
-function resolveSiteUrl(): string {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
-  // The original Vercel alias is still live. It is not the public catalogue's canonical host.
-  if (explicit && explicit !== "https://hsm-sensors.vercel.app") return explicit;
-  if (explicit || process.env.VERCEL_ENV === "production" || process.env.VERCEL_PROJECT_PRODUCTION_URL === "hsm-sensors.vercel.app") {
-    return "https://hsm.caraicrm.com";
+export const publicSiteOrigin = "https://www.hsmsensor.com";
+const publicSiteHosts = new Set(["www.hsmsensor.com", "hsmsensor.com", "hsm.caraicrm.com", "hsm-sensors.vercel.app"]);
+
+export function resolveSiteUrl(): string {
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (explicit) {
+    try {
+      const url = new URL(explicit);
+      if ((url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password) {
+        return publicSiteHosts.has(url.hostname) ? publicSiteOrigin : url.origin;
+      }
+    } catch {}
   }
 
-  const vercelProduction = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (vercelProduction) return `https://${vercelProduction}`;
-
   const vercelDeployment = process.env.VERCEL_URL;
-  if (vercelDeployment) return `https://${vercelDeployment}`;
+  if (process.env.VERCEL_ENV === "preview" && vercelDeployment) return `https://${vercelDeployment}`;
+  if (process.env.NODE_ENV === "production") return publicSiteOrigin;
 
   return "http://localhost:3000";
 }

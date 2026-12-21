@@ -60,6 +60,7 @@ export const CMS_OVERLAY_LOCALES: readonly {
 ];
 
 export interface CmsThemePayload {
+  contactSettings?: import("./site-settings").ContactSettings;
   brandName: string;
   logoSrc: string;
   accent: string;
@@ -210,7 +211,7 @@ export interface CmsArticlePayload {
   graphicLines?: [string, string];
   highlights: string[];
   paragraphs: string[];
-  downloads: { label: string; size: string; href?: string }[];
+  downloads: { label: string; size: string; href?: string; assetId?: string }[];
   featuredOnHome?: boolean;
   featuredRank?: number | null;
 }
@@ -334,13 +335,13 @@ export interface CmsAsset {
 
 export interface CloudflareStackStatus {
   databaseMode: "cloud-postgres" | "local-pglite" | "disabled";
+  databaseReady: boolean;
   r2Configured: boolean;
-  r2Bucket: string | null;
-  r2PublicUrl: string | null;
+  documentBucketConfigured: boolean;
+  localMedia: boolean;
   imageTransformEnabled: boolean;
   cachePurgeConfigured: boolean;
   turnstileConfigured: boolean;
-  storageModeLabel: string;
 }
 
 export type CmsCommand =
@@ -378,7 +379,7 @@ export type CmsCommand =
     };
 
 export const DEFAULT_CMS_THEME: CmsThemePayload = {
-  brandName: "HSM Sensors",
+  brandName: "HSM Sensor",
   logoSrc: "/brand/logo.png",
   accent: "#0062ff",
   accentHover: "#004ecc",

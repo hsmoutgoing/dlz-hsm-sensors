@@ -285,7 +285,7 @@ export function AreasIndustriesStudio({ actor }: { actor: CmsActor }) {
                       ? "审核中"
                       : item.workflow === "draft"
                         ? "草稿"
-                        : "已上线"}
+                        : item.listed ? "已上线" : "已下架"}
                   </span>
                 </div>
               </button>
@@ -310,6 +310,11 @@ export function AreasIndustriesStudio({ actor }: { actor: CmsActor }) {
           <>
             <WorkflowBar
               doc={activeEditor.doc}
+              onListingChange={async listed => {
+                await activeEditor.runCommand({ action: listed ? "list" : "unlist", expectedHead: activeEditor.doc!.head },
+                  listed ? "已重新上架" : "已下架");
+                await loadList(mode);
+              }}
               actor={actor}
               diff={activeEditor.diff}
               dirty={activeEditor.dirty}
@@ -340,9 +345,9 @@ export function AreasIndustriesStudio({ actor }: { actor: CmsActor }) {
                 );
                 await loadList(mode);
               }}
-              onSubmitReview={async () => {
+              onSubmitReview={async (freshDoc) => {
                 await activeEditor.runCommand(
-                  { action: "submit", expectedHead: activeEditor.doc!.head },
+                  { action: "submit", expectedHead: freshDoc?.head ?? activeEditor.doc!.head },
                   "已提交审核",
                 );
                 await loadList(mode);

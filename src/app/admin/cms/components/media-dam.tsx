@@ -11,7 +11,7 @@ import type {
 import styles from "../cms.module.css";
 import { CopyIcon, UploadIcon } from "./cms-icons";
 
-export function MediaDam({ cloudflare }: { cloudflare: CloudflareStackStatus }) {
+export function MediaDam({ cloudflare, canPublish }: { cloudflare: CloudflareStackStatus; canPublish: boolean }) {
   const [assets, setAssets] = useState<CmsAsset[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterKind, setFilterKind] = useState<"all" | CmsAssetKind>("all");
@@ -121,6 +121,8 @@ export function MediaDam({ cloudflare }: { cloudflare: CloudflareStackStatus }) 
       message.success(`已上传：${file.name}`);
       await loadAssets();
       setSelectedId(fin.asset.id);
+    } catch {
+      message.error("上传失败，请检查网络和存储设置后重试");
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -136,7 +138,7 @@ export function MediaDam({ cloudflare }: { cloudflare: CloudflareStackStatus }) 
     setDraftFocalY(Math.round(fy * 1000) / 1000);
   }
 
-  async function saveFocalAndAlt() {
+  async function saveFocalAndAlt(visibility?: CmsAsset["visibility"]) {
     if (!selected) return;
     setSavingFocal(true);
     try {
@@ -147,6 +149,7 @@ export function MediaDam({ cloudflare }: { cloudflare: CloudflareStackStatus }) 
           focalX: draftFocalX,
           focalY: draftFocalY,
           altDefault: draftAlt,
+          visibility,
         }),
       });
       const json = (await res.json()) as {
@@ -161,7 +164,9 @@ export function MediaDam({ cloudflare }: { cloudflare: CloudflareStackStatus }) 
       setAssets((prev) =>
         prev.map((item) => (item.id === json.asset!.id ? json.asset! : item)),
       );
-      message.success("已更新焦点与描述");
+      message.success(visibility ? "资料公开状态已更新" : "已更新焦点与描述");
+    } catch {
+      message.error("保存失败，请刷新后重试");
     } finally {
       setSavingFocal(false);
     }
@@ -216,11 +221,12 @@ export function MediaDam({ cloudflare }: { cloudflare: CloudflareStackStatus }) 
             <UploadIcon size={18} />
             <div>
               <div style={{ fontSize: 14, fontWeight: 600 }}>
-                {uploading ? "正在上传至云端..." : "点击或拖拽文件上传"}
+                {uploading ? "正在上传…" : "点击或拖拽文件上传"}
               </div>
               <div style={{ fontSize: 12, color: "#8590a2", marginTop: 2 }}>
                 图片、高清视频（120MB 内）或 PDF ·{" "}
-                {cloudflare.r2Configured ? "Cloudflare R2 加速" : "本地存储"}
+                {cloudflare.r2Configured ? "R2 已配置" : cloudflare.localMedia ? "本地存储" : "媒体存储未配置"}
+                {!cloudflare.localMedia && !cloudflare.documentBucketConfigured && " · 私有 PDF 存储未配置"}
               </div>
             </div>
           </div>
@@ -331,6 +337,7 @@ export function MediaDam({ cloudflare }: { cloudflare: CloudflareStackStatus }) 
               <Button
                 size="small"
                 icon={<CopyIcon size={13} />}
+                disabled={selected.visibility === "private"}
                 onClick={() => copyUrl(selected.urls.original, "原文件")}
               >
                 复制链接
@@ -435,7 +442,14 @@ export function MediaDam({ cloudflare }: { cloudflare: CloudflareStackStatus }) 
                   color: "#5b6472",
                 }}
               >
-                PDF 文档已就绪，点击右上角「复制链接」即可用于产品资料下载。
+                <p>{selected.visibility === "private" ? "私有 · 仅后台可预览" : "公开 · 关联的产品系列或新闻发布后可下载"}</p>
+                <Button href={"/admin/cms/api/assets/" + selected.id} target="_blank">预览 PDF</Button>
+                {canPublish && (
+                  <Button loading={savingFocal} style={{ marginLeft: 8 }}
+                    onClick={() => saveFocalAndAlt(selected.visibility === "private" ? "public" : "private")}>
+                    {selected.visibility === "private" ? "设为公开" : "撤回公开"}
+                  </Button>
+                )}
               </div>
             )}
           </>

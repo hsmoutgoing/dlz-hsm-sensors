@@ -5,19 +5,20 @@ import { useActionState } from 'react';
 import styles from '../../desk.module.css';
 import { signInCatalogueAction, signOutCatalogueAction, verifyCatalogueAction } from './actions';
 
-export function CatalogueSignIn({ mode }: { mode: 'local' | 'managed' | 'challenge' }) {
+export function CatalogueSignIn({ mode, target }: { target: string; mode: 'local' | 'managed' | 'challenge' }) {
   const local = mode === 'local';
   const challenge = mode === 'challenge';
   const [state, action, pending] = useActionState(challenge ? verifyCatalogueAction : signInCatalogueAction, { error: '' });
 
   return (
     <section lang="zh-CN" className={styles.login} aria-labelledby="catalogue-sign-in">
-      <h1 id="catalogue-sign-in">{challenge ? '验证发布账号' : '产品目录登录'}</h1>
+      <h1 id="catalogue-sign-in">{challenge ? '验证管理员身份' : '管理后台登录'}</h1>
       <p id="catalogue-sign-in-help">{challenge
         ? '请输入身份验证器应用中显示的六位验证码。'
-        : local ? '请使用本地评审账号登录。询盘工作台的密码不能用于产品目录。'
-          : '请使用受邀开通产品目录权限的邮箱和密码登录。'}</p>
+        : local ? '请使用本地评审账号登录。'
+          : '请使用已开通管理权限的邮箱和密码登录。'}</p>
       <form action={action} className={styles.form} aria-describedby="catalogue-sign-in-help">
+        <input type="hidden" name="next" value={target} />
         {challenge ? (
           <>
             <label htmlFor="catalogue-code">验证码</label>

@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
   getPublishedBusinessArea,
@@ -30,6 +31,7 @@ export default async function BusinessAreaPage({
     getPublishedBusinessArea(slug, locale),
     getPublishedHomeData(locale),
   ]);
+  if (!area) notFound();
 
   const areaNewsBlock = area.areaNews
     ? {
@@ -84,7 +86,7 @@ export default async function BusinessAreaPage({
           <p className={subStyles.subHeroSubtitle}>{area.heroSubtitle}</p>
           <div className={subStyles.heroPillStrip}>
             <Link
-              href={area.offerings[0]?.href ?? "/new/products/gofa"}
+              href={area.offerings[0]?.href ?? "/new/products"}
               className={styles.pillPrimary}
             >
               <span>{ui.exploreOfferingsCta}</span>
@@ -226,7 +228,7 @@ export default async function BusinessAreaPage({
       {areaNewsBlock && <NewsGrid data={areaNewsBlock} />}
 
       {/* Global Get In Touch 3-Col Strip */}
-      <ContactCards data={homeData.contact} />
+      {homeData && !homeData.hiddenBlocks?.includes("contact") && <ContactCards data={homeData.contact} />}
     </NewFreshShell>
   );
 }

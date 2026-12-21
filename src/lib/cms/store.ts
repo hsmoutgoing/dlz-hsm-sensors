@@ -1061,8 +1061,8 @@ export async function createCmsAssetRecord(input: {
         (input.altDefault || input.filename).slice(0, 220),
         input.storageProvider,
         input.objectKey,
-        input.publicUrl,
-        input.visibility || "public",
+        input.kind === "document" ? null : input.publicUrl,
+        input.kind === "document" ? "private" : input.visibility || "public",
         JSON.stringify(input.actor),
       ],
     );
@@ -1107,14 +1107,17 @@ export async function updateCmsAsset(input: {
     input.altDefault !== undefined
       ? input.altDefault.trim().slice(0, 220)
       : existing.altDefault;
+  if (input.visibility !== undefined && input.actor.role !== "publisher") {
+    throw new CmsStoreError("仅管理员可更改公开状态", 403);
+  }
   const nextVis = input.visibility ?? existing.visibility;
 
   await db.transaction(async (query) => {
     await query(
       `UPDATE cms_p0.assets
-       SET focal_x = $2, focal_y = $3, alt_default = $4, visibility = $5, updated_at = now()
+       SET focal_x = $2, focal_y = $3, alt_default = $4, visibility = COALESCE($5, visibility), updated_at = now()
        WHERE id = $1`,
-      [input.id, nextFx, nextFy, nextAlt, nextVis],
+      [input.id, nextFx, nextFy, nextAlt, input.visibility ?? null],
     );
     await query(
       `INSERT INTO cms_p0.events (asset_id, action, actor, meta)

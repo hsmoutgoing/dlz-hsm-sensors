@@ -2,6 +2,8 @@ import type { CmsOverlayLocale, CmsSiteLocale } from "./types";
 
 const NON_TRANSLATABLE_KEYS = new Set([
   "id",
+  "assetId",
+  "contactSettings",
   "slug",
   "type",
   "href",
@@ -151,6 +153,7 @@ export function applyLocaleOverlay<T>(
   }
   const cloned = structuredClone(blueprint);
   for (const [path, val] of Object.entries(overrides)) {
+    if (path === "contactSettings" || path.startsWith("contactSettings.") || path.endsWith(".assetId")) continue;
     if (typeof val === "string" && val.trim().length > 0) {
       setByPath(cloned, path, val);
     }

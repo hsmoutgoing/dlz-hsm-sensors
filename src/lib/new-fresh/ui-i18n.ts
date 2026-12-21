@@ -156,12 +156,12 @@ const EN_DICT: NewFreshUiDict = {
   solutions: "Solutions",
   services: "Services",
   resources: "Resources",
-  brandShort: "HSM Sensors",
+  brandShort: "HSM Sensor",
   explore: "Explore HSM",
   close: "Close",
   selectRegionTitle: "SELECT LANGUAGE OR REGION",
-  selectRegionSub: "HSM Sensors supports industrial plants across China and global export markets",
-  globalWebsite: "HSM Sensors Global",
+  selectRegionSub: "HSM Sensor supports industrial plants across China and global export markets",
+  globalWebsite: "HSM Sensor Global",
   globalLabel: "Language",
   switchToLangLabel: "中文",
   switchTargetLocale: "zh",
@@ -176,9 +176,9 @@ const EN_DICT: NewFreshUiDict = {
   industryHeroCta: "Read engineering stories",
   industryIntroH2: "FROM EXPLOSION-PROOF REFINERIES TO POWER AUXILIARIES",
   industryIntroBody:
-    "Combining Ex ia intrinsically safe wireless vibration-temperature sensors, HSM IEM-Cloud AI diagnostics, and 66 process measurement instruments, we help industrial plants eliminate unplanned stops and transition cleanly from reactive repairs to predictive maintenance.",
+    "Combining Ex ia intrinsically safe wireless vibration-temperature sensors, HSM IEM-Cloud AI diagnostics, and process measurement instruments, we help industrial plants eliminate unplanned stops and transition cleanly from reactive repairs to predictive maintenance.",
   industryGridH2: "OUR INDUSTRY EXPERTISE",
-  industryGridSub: "See HSM Sensors in your industry",
+  industryGridSub: "See HSM Sensor in your industry",
   industryGridLead:
     "Over 180,000 sensors deployed across 80,000+ rotating machines and process lines in 18 industrial sectors.",
   industryDetailEyebrow: "INDUSTRY SOLUTIONS",
@@ -208,7 +208,7 @@ const EN_DICT: NewFreshUiDict = {
   relatedOfferingH2: "RELATED SYSTEMS",
   videosH2: "SYSTEM VIDEO",
   downloadsH2: "DATASHEETS & CERTIFICATES",
-  connectedModelsTitle: "Connected HSM Sensor Models (Live 66-SKU PIM Catalogue)",
+  connectedModelsTitle: "Connected HSM Sensor Models (Live Catalogue)",
   syncedCatalogueBadge: "Synced from HSM PIM",
   downloadFilterAll: "Show all",
   downloadFilterPopular: "Popular documents",
@@ -235,7 +235,7 @@ const EN_DICT: NewFreshUiDict = {
   annualReportCta: "Certifications & quality",
   subscribePressCta: "Request product catalogue",
   latestReleaseCta: "CQC Dual Ex ia Certification",
-  pressReleasesH2: "LATEST HSM SENSORS ANNOUNCEMENTS",
+  pressReleasesH2: "LATEST HSM SENSOR ANNOUNCEMENTS",
   pressTabs: {
     group: "Company",
     trade: "Products & Pilots",
@@ -252,7 +252,7 @@ const EN_DICT: NewFreshUiDict = {
   emailLabel: "Email",
   storiesHubH2: "DISCOVER MORE PREDICTIVE MAINTENANCE STORIES",
   storiesHubBody:
-    "See how leading chemical, coal, power, pharmaceutical, and metallurgy plants cut unplanned downtime with HSM Sensors and HSM IEM-Cloud.",
+    "See how leading chemical, coal, power, pharmaceutical, and metallurgy plants cut unplanned downtime with HSM Sensor and HSM IEM-Cloud.",
   storiesHubCta: "Explore News & Stories",
   wtbTitle: "SERVICE NETWORK & WHERE TO BUY",
   wtbLead:
@@ -277,7 +277,7 @@ const EN_DICT: NewFreshUiDict = {
   wtbProducts: "Supported Systems",
   wtbChannelType: "Service Scope",
   contactHeroEyebrow: "DIRECT ENGINEERING SUPPORT",
-  contactHeroTitle: "CONTACT HSM SENSORS",
+  contactHeroTitle: "CONTACT HSM SENSOR",
   contactHeroSub:
     "Direct factory engineering in Xiamen — request pilot surveys, CQC explosion-proof certificates, custom ranges, and datasheets.",
   contactFormTitle: "SUBMIT YOUR TECHNICAL INQUIRY",
@@ -285,7 +285,7 @@ const EN_DICT: NewFreshUiDict = {
     "Tell us about your rotating equipment, process media, explosion-proof zone, or monitoring points. Our engineers respond within 1 business day.",
   contactSubmit: "Submit inquiry",
   contactSubmitting: "Submitting...",
-  contactSuccessTitle: "Inquiry received by HSM Sensors",
+  contactSuccessTitle: "Your inquiry has been submitted",
   contactSuccessBody:
     "Our Xiamen application engineering team has logged your request and will contact you shortly.",
   contactAnotherCta: "Submit another inquiry",
@@ -334,7 +334,7 @@ const ZH_DICT: NewFreshUiDict = {
   industryHeroCta: "阅读工业智维案例",
   industryIntroH2: "从本安防爆化工装置到电厂辅机与洗选煤线",
   industryIntroBody:
-    "海思迈传感融合 Ex ia 气尘双本安防爆无线温振传感器、HSM IEM-Cloud 工业 AI 诊断平台与 66 款成熟工业过程仪表，帮助企业以极低改造成本实现旋转设备与工艺管线在线监测，彻底告别抢修式非计划停机。",
+    "海思迈传感融合 Ex ia 气尘双本安防爆无线温振传感器、HSM IEM-Cloud 工业 AI 诊断平台与 工业过程仪表，帮助企业以极低改造成本实现旋转设备与工艺管线在线监测，彻底告别抢修式非计划停机。",
   industryGridH2: "深耕工业现场",
   industryGridSub: "探索海思迈在您所在行业的落地实践",
   industryGridLead:
@@ -366,7 +366,7 @@ const ZH_DICT: NewFreshUiDict = {
   relatedOfferingH2: "关联配套系统",
   videosH2: "系统演示视频",
   downloadsH2: "规格书、方案与防爆认证资料",
-  connectedModelsTitle: "已联动海思迈现役传感器型号（66-SKU 产品库实时同步）",
+  connectedModelsTitle: "已联动海思迈现役传感器型号（产品库实时同步）",
   syncedCatalogueBadge: "实时同步自产品中心",
   downloadFilterAll: "全部资料",
   downloadFilterPopular: "常用推荐",
@@ -443,7 +443,7 @@ const ZH_DICT: NewFreshUiDict = {
     "请告知您的监测设备类型（机泵/风机/选煤筛等）、防爆区域等级或过程参数要求，海思迈工程师将在 1 个工作日内响应。",
   contactSubmit: "提交咨询需求",
   contactSubmitting: "正在提交...",
-  contactSuccessTitle: "海思迈传感已收到您的咨询",
+  contactSuccessTitle: "您的咨询已成功提交",
   contactSuccessBody:
     "我们的厦门应用工程师团队已登记您的需求，将尽快通过电话或邮件与您联系。",
   contactAnotherCta: "继续提交新需求",

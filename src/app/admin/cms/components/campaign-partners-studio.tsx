@@ -196,9 +196,9 @@ export function CampaignPartnersStudio({ actor }: { actor: CmsActor }) {
                     "已恢复线上版本",
                   );
                 }}
-                onSubmitReview={async () => {
+                onSubmitReview={async (freshDoc) => {
                   await campaignEditor.runCommand(
-                    { action: "submit", expectedHead: campaignEditor.doc!.head },
+                    { action: "submit", expectedHead: freshDoc?.head ?? campaignEditor.doc!.head },
                     "已提交审核",
                   );
                 }}
@@ -456,7 +456,7 @@ export function CampaignPartnersStudio({ actor }: { actor: CmsActor }) {
                             : styles.statusDotBlue
                         }`}
                       />
-                      <span>{p.workflow === "approved" ? "已上线" : "草稿"}</span>
+                      <span>{p.workflow === "approved" ? (p.listed ? "已上线" : "已下架") : "草稿"}</span>
                     </div>
                   </button>
                 ))}
@@ -473,6 +473,11 @@ export function CampaignPartnersStudio({ actor }: { actor: CmsActor }) {
               <>
                 <WorkflowBar
                   doc={partnerEditor.doc}
+                  onListingChange={async listed => {
+                    await partnerEditor.runCommand({ action: listed ? "list" : "unlist", expectedHead: partnerEditor.doc!.head },
+                      listed ? "已重新上架" : "已下架");
+                    await loadPartners();
+                  }}
                   actor={actor}
                   diff={partnerEditor.diff}
                   dirty={partnerEditor.dirty}
@@ -504,9 +509,9 @@ export function CampaignPartnersStudio({ actor }: { actor: CmsActor }) {
                     );
                     await loadPartners();
                   }}
-                  onSubmitReview={async () => {
+                  onSubmitReview={async (freshDoc) => {
                     await partnerEditor.runCommand(
-                      { action: "submit", expectedHead: partnerEditor.doc!.head },
+                      { action: "submit", expectedHead: freshDoc?.head ?? partnerEditor.doc!.head },
                       "已提交审核",
                     );
                     await loadPartners();

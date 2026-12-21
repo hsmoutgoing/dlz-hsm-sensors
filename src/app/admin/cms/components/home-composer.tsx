@@ -185,8 +185,8 @@ export function HomeComposer({
               "已恢复线上版本",
             );
           }}
-          onSubmitReview={async () => {
-            await runCommand({ action: "submit", expectedHead: doc.head }, "已提交审核");
+          onSubmitReview={async (freshDoc) => {
+            await runCommand({ action: "submit", expectedHead: freshDoc?.head ?? doc.head }, "已提交审核");
           }}
           onPublish={async (directFromDraft, freshDoc?: CmsDocumentDetail) => {
             const target = freshDoc ?? doc;

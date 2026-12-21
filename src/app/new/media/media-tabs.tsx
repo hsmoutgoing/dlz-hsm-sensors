@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { CmsSiteLocale } from "@/lib/cms/types";
 import {
-  pressReleases as defaultPressReleases,
   type PressReleaseArticle,
   type PressTabId,
 } from "@/lib/new-fresh/subpages-data";
@@ -17,7 +16,7 @@ export function MediaPressTabs({
   items,
   locale = "en",
 }: {
-  items?: readonly PressReleaseArticle[];
+  items: readonly PressReleaseArticle[];
   locale?: CmsSiteLocale;
 }) {
   const ui = getNewFreshUiDict(locale);
@@ -31,8 +30,7 @@ export function MediaPressTabs({
   );
   const [activeTab, setActiveTab] = useState<PressTabId>("group");
   const [direction, setDirection] = useState<1 | -1>(1);
-  const source = items && items.length > 0 ? items : defaultPressReleases;
-  const visibleItems = source.filter((item) => item.tab === activeTab);
+  const visibleItems = items.filter((item) => item.tab === activeTab);
 
   return (
     <section

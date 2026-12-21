@@ -5,6 +5,7 @@ import { ArrowRightIcon } from "./icons";
 import { Reveal } from "./reveal";
 
 export function NewsGrid({ data }: { data: NewsGridBlock }) {
+  if (!data.items.length) return null;
   return (
     <section className={styles.newsSection} aria-labelledby="nf-news-h2">
       <div className={styles.container}>

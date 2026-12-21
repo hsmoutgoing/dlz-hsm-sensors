@@ -4,10 +4,8 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { CmsSiteLocale } from "@/lib/cms/types";
 import {
-  channelPartners as defaultChannelPartners,
   partnerCountries,
   partnerFilterGroups,
-  whereToBuyBadgeUrl,
   type ChannelPartner,
 } from "@/lib/new-fresh/subpages-data";
 import { getNewFreshUiDict } from "@/lib/new-fresh/ui-i18n";
@@ -40,7 +38,6 @@ const ZH_OPTION_LABELS: Record<string, string> = {
   "HSM-WZ Ultra (4G CAT1)": "HSM-WZ 超高频系列（4G CAT1）",
   "HSMWZ-LR01 (LoRa 2km)": "HSMWZ-LR01（LoRa 2km）",
   "HSM-WZ Split (High-Vib)": "HSM-WZ 分体高振系列",
-  "HSM Process Suite (66 SKUs)": "海思迈工业过程仪表（66 款）",
   "Headquarters R&D & Factory": "厦门总部研发与制造基地",
   "Pilot Site Survey & Commissioning": "现场试点勘测与调试交付",
   "Explosion-Proof System Integration": "防爆系统集成与合规交付",
@@ -48,20 +45,21 @@ const ZH_OPTION_LABELS: Record<string, string> = {
 };
 
 function labelOpt(val: string, isZh: boolean): string {
+  if (val === "HSM Process Suite (66 SKUs)") return isZh ? "海思迈工业过程仪表" : "HSM Process Suite";
   return isZh ? (ZH_OPTION_LABELS[val] ?? val) : val;
 }
 
 export function ChannelPartnerLocator({
-  partners,
+  logo,
+  partners: sourcePartners,
   locale = "en",
 }: {
-  partners?: readonly ChannelPartner[];
+  logo: string;
+  partners: readonly ChannelPartner[];
   locale?: CmsSiteLocale;
 }) {
   const ui = getNewFreshUiDict(locale);
   const isZh = locale === "zh";
-  const sourcePartners =
-    partners && partners.length > 0 ? partners : defaultChannelPartners;
   const [country, setCountry] = useState<string>("All regions");
   const [searchInput, setSearchInput] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
@@ -176,8 +174,8 @@ export function ChannelPartnerLocator({
     setAppliedQuery(queryVal);
     setLocationHint(
       isZh
-        ? "已定位海思迈总部研发与制造基地：福建厦门集美区珩田路586号502单元"
-        : "Detected nearest hub: HSM Sensors Headquarters, Xiamen, China",
+        ? "已筛选厦门服务网点"
+        : "Showing service locations in Xiamen, China",
     );
     setPage(1);
   }
@@ -520,8 +518,8 @@ export function ChannelPartnerLocator({
 
                     {partner.valueProvider && (
                       <img
-                        src={whereToBuyBadgeUrl}
-                        alt={isZh ? "海思迈原厂授权服务网点" : "HSM Sensors Authorized Hub"}
+                        src={logo}
+                        alt={isZh ? "海思迈原厂授权服务网点" : "Authorized service location"}
                         className={subStyles.vppBadgeImg}
                         referrerPolicy="no-referrer"
                         loading="lazy"

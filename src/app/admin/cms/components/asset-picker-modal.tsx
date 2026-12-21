@@ -42,7 +42,7 @@ export function AssetPickerModal({
       onCancel={onCancel}
       footer={null}
       width={720}
-      title={kind === "video" ? "选择视频素材" : "选择图片素材"}
+      title={kind === "document" ? "选择 PDF 资料" : kind === "video" ? "选择视频素材" : "选择图片素材"}
     >
       <Space orientation="vertical" style={{ width: "100%" }} size={16}>
         {kind === "image" && (
@@ -88,7 +88,7 @@ export function AssetPickerModal({
                     {asset.kind === "image" ? (
                       <img src={asset.urls.thumb} alt={asset.altDefault} />
                     ) : (
-                      <span>{asset.kind === "video" ? "VIDEO" : "PDF"}</span>
+                      <span>{asset.kind === "video" ? "VIDEO" : asset.visibility === "private" ? "PDF · 私有" : "PDF · 公开"}</span>
                     )}
                   </div>
                   <div className={styles.assetMeta}>

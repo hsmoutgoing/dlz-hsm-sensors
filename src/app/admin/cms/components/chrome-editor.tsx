@@ -1,6 +1,7 @@
 "use client";
 
 import { Input, Segmented, Tooltip } from "antd";
+import { brandLabel, contactLabels, defaultContact, type ContactSettings } from "@/lib/cms/site-settings";
 import { useState } from "react";
 import {
   DEFAULT_CMS_THEME,
@@ -94,7 +95,7 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
           value={activeDoc}
           onChange={(v) => setActiveDoc(v as ChromeTab)}
           options={[
-            { label: "品牌配色", value: "chrome:theme" },
+            { label: "品牌与联系", value: "chrome:theme" },
             { label: "顶部导航", value: "chrome:header" },
             { label: "网站页脚", value: "chrome:footer" },
           ]}
@@ -137,9 +138,9 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                   "已恢复线上版本",
                 );
               }}
-              onSubmitReview={async () => {
+              onSubmitReview={async (freshDoc) => {
                 await current.runCommand(
-                  { action: "submit", expectedHead: current.doc!.head },
+                  { action: "submit", expectedHead: freshDoc?.head ?? current.doc!.head },
                   "已提交审核",
                 );
               }}
@@ -185,7 +186,7 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                     marginBottom: 18,
                   }}
                 >
-                  <span>{themeHook.value.brandName}</span>
+                  <span>{brandLabel(themeHook.value.brandName)}</span>
                   <span style={{ fontSize: 12, opacity: 0.9 }}>全站主色预览</span>
                 </div>
 
@@ -216,7 +217,7 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                   <div className={styles.fieldLabelRow}>品牌名称</div>
                   <Input
                     disabled={locked}
-                    value={themeHook.value.brandName}
+                    value={brandLabel(themeHook.value.brandName)}
                     onChange={(e) =>
                       themeHook.updateLocal((p) => ({ ...p, brandName: e.target.value }))
                     }
@@ -235,6 +236,20 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                   onPickFromLibrary={() => setLogoPickerOpen(true)}
                 />
 
+                <div className={styles.twoCol}>
+                  {(Object.keys(contactLabels) as (keyof ContactSettings)[]).map(key => (
+                    <label className={styles.fieldGroup} key={key}>
+                      <span className={styles.fieldLabelRow}>{contactLabels[key]}</span>
+                      <Input disabled={locked} value={(themeHook.value?.contactSettings ?? defaultContact)[key]}
+                        onChange={event => {
+                          const value = event.target.value;
+                          themeHook.updateLocal(theme => ({
+                            ...theme, contactSettings: { ...defaultContact, ...theme.contactSettings, [key]: value },
+                          }));
+                        }} />
+                    </label>
+                  ))}
+                </div>
                 <button
                   type="button"
                   className={styles.disclosureBtn}
@@ -465,6 +480,21 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                   />
                 </div>
 
+                <div className={styles.fieldGroup}>
+                  <div className={styles.fieldLabelRow}>社交链接（留空隐藏）</div>
+                  {footerHook.value.socials.map(item => (
+                    <label key={item.id} className={styles.fieldGroup}>
+                      {item.label}
+                      <Input disabled={locked} placeholder="https://" value={item.href.startsWith("#") || item.href === "/new/contact" ? "" : item.href}
+                        onChange={event => {
+                          const href = event.target.value.trim();
+                          footerHook.updateLocal(footer => ({
+                            ...footer, socials: footer.socials.map(link => link.id === item.id ? { ...link, href } : link),
+                          }));
+                        }} />
+                    </label>
+                  ))}
+                </div>
                 <div className={styles.fieldGroup}>
                   <div className={styles.fieldLabelRow}>页脚栏目名称</div>
                   <div className={styles.itemStrip}>

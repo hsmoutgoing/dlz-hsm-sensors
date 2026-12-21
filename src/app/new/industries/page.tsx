@@ -1,3 +1,4 @@
+import { getPublication } from "@/lib/cms/publication";
 import Link from "next/link";
 import {
   getPublishedHomeData,
@@ -61,6 +62,8 @@ export default async function IndustriesHubPage({
     getPublishedHomeData(locale),
   ]);
 
+  const { visible, routes } = await getPublication(locale);
+  const storyHref = Object.keys(routes).find(path => path.startsWith("/new/stories/"));
   const localizedNews =
     locale === "zh"
       ? {
@@ -106,13 +109,13 @@ export default async function IndustriesHubPage({
           <h1 className={subStyles.subHeroTitle}>{ui.industryHeroTitle}</h1>
           <p className={subStyles.subHeroSubtitle}>{ui.industryHeroSub}</p>
           <div className={subStyles.heroPillStrip}>
-            <Link
-              href="/new/stories/workforce-for-energy-resilience"
+            {storyHref && <Link
+              href={storyHref}
               className={styles.pillPrimary}
             >
               <span>{ui.industryHeroCta}</span>
               <ArrowRightIcon size={18} />
-            </Link>
+            </Link>}
           </div>
         </div>
       </section>
@@ -126,13 +129,13 @@ export default async function IndustriesHubPage({
             </Reveal>
             <div className={subStyles.splitIntroBody}>
               <p>{ui.industryIntroBody}</p>
-              <Link
-                href="/new/stories/workforce-for-energy-resilience"
+              {storyHref && <Link
+                href={storyHref}
                 className={styles.pillOutlineLight}
               >
                 <span>{ui.industryHeroCta}</span>
                 <ArrowRightIcon size={18} />
-              </Link>
+              </Link>}
             </div>
           </div>
         </div>
@@ -165,8 +168,8 @@ export default async function IndustriesHubPage({
       </section>
 
       <EnterpriseCustomersStrip locale={locale} />
-      <NewsGrid data={localizedNews} />
-      <ContactCards data={homeData.contact} />
+      <NewsGrid data={{ ...localizedNews, items: localizedNews.items.filter(item => visible(item.href)) }} />
+      {homeData && !homeData.hiddenBlocks?.includes("contact") && <ContactCards data={homeData.contact} />}
     </NewFreshShell>
   );
 }

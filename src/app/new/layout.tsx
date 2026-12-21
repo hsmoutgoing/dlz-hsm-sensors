@@ -16,15 +16,14 @@ const monaSans = localFont({
   variable: "--font-nf-mona",
 });
 
-export const metadata: Metadata = {
-  title: "HSM Sensors | Precision Industrial Sensing & AI Predictive Maintenance",
-  description:
-    "HSM Sensors Technology (Xiamen) Co., Ltd. — Ex ia wireless vibration-temperature sensors, HSM IEM-Cloud AI predictive maintenance, and 66 process measurement instruments.",
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { theme } = await getPublishedChrome(await resolveNewFreshLocale());
+  return {
+    title: { absolute: theme.brandName + " | Precision Industrial Sensing & AI Predictive Maintenance" },
+    description: theme.brandName + " — Industrial sensing, Ex ia wireless vibration monitoring and predictive maintenance.",
+    robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
+  };
+}
 
 export const dynamic = "force-dynamic";
 
@@ -34,11 +33,12 @@ export default async function NewFreshLayout({
   children: ReactNode;
 }) {
   const locale = await resolveNewFreshLocale();
-  const { theme, header, footer } = await getPublishedChrome(locale);
+  const { theme, header, footer, routes } = await getPublishedChrome(locale);
 
   return (
     <div className={monaSans.variable}>
       <PersistentNewFreshChrome
+        routes={routes}
         headerData={header}
         footerData={footer}
         themeVars={themeToCssVars(theme)}
