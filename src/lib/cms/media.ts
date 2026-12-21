@@ -82,7 +82,7 @@ export function buildAssetDeliveryUrls(asset: {
   const baseApi = `/api/cms/media/${asset.id}`;
 
   if (asset.kind !== "image") {
-    const direct = asset.publicUrl || baseApi;
+    const direct = asset.kind === "document" ? baseApi : asset.publicUrl || baseApi;
     return {
       original: direct,
       "16x9-L": direct,

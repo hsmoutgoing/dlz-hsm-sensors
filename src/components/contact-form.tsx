@@ -1,5 +1,6 @@
 "use client";
-import { useTranslations } from "@/lib/i18n/client";
+import { confirmedReceipt, inquiryAttempt, type InquiryAttempt } from "@/lib/inquiries/submission";
+import { useLocale, useTranslations } from "@/lib/i18n/client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Script from "next/script";
@@ -62,6 +63,9 @@ export function ContactForm({ initialIntent, initialModel, initialCategory, show
   const [errors, setErrors] = useState<FieldErrors>({});
   const [state, setState] = useState<State>("idle");
   const [formError, setFormError] = useState("");
+  const isZh = useLocale() === "zh";
+  const attempt = useRef<InquiryAttempt | null>(null);
+  const [temporary, setTemporary] = useState(false);
   const [reference, setReference] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
   const mountedAt = useRef<number>(0);
@@ -113,11 +117,15 @@ export function ContactForm({ initialIntent, initialModel, initialCategory, show
     setErrors({});
 
     try {
+      attempt.current = inquiryAttempt(attempt.current, values);
+      const requestId = attempt.current.id;
       const response = await fetch("/api/inquiries", {
+        signal: AbortSignal.timeout(30_000),
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...values,
+          requestId,
           elapsedMs: Date.now() - (mountedAt.current || Date.now()),
           turnstileToken: turnstileToken || undefined,
         }),
@@ -125,7 +133,8 @@ export function ContactForm({ initialIntent, initialModel, initialCategory, show
 
       const payload: unknown = await response.json().catch(() => null);
 
-      if (!response.ok) {
+      const receipt = confirmedReceipt(response, payload, requestId);
+      if (!receipt) {
         const data = payload as { error?: string; fieldErrors?: FieldErrors } | null;
         if (data?.fieldErrors) {
           setErrors(data.fieldErrors);
@@ -141,10 +150,14 @@ export function ContactForm({ initialIntent, initialModel, initialCategory, show
         return;
       }
 
-      const data = payload as { reference?: string } | null;
-      setReference(data?.reference ?? "");
+      setReference(receipt.reference);
+      setTemporary(receipt.temporary);
       setState("success");
     } catch {
+      if (widgetIdRef.current && window.turnstile) {
+        window.turnstile.reset(widgetIdRef.current);
+        setTurnstileToken("");
+      }
       setFormError(
         "We could not reach the server. Check your connection and try again, or email us directly.",
       );
@@ -168,10 +181,14 @@ export function ContactForm({ initialIntent, initialModel, initialCategory, show
           </svg>
         </div>
         <h2 className="mt-5 text-2xl font-semibold tracking-tight text-ink-900">
-          {tx("Enquiry received")} </h2>
+          {temporary ? (isZh ? "本地测试记录已暂存" : "Saved in local test memory") : tx("Enquiry received")} </h2>
+        {temporary ? (
+          <p>{isZh ? "仅供本地验收，重启后清除。" : "Test only. Cleared on restart."}</p>
+        ) : (
         <p className="mt-3 max-w-lg text-[14.5px] leading-relaxed text-ink-600">
           {tx("Thank you — your request is with our engineering team. We will reply to")} {tx(" ")} 
           <span className="font-medium text-ink-900">{values.email}</span> {tx("with a model recommendation and a price.")} </p>
+        )}
         {reference && (
           <p className="mt-5 rounded border border-ink-200 bg-ink-50 px-4 py-3 font-mono text-[12px] text-ink-600">
             {tx("Reference:")} <span className="text-ink-900">{reference.slice(0, 8)}</span>
@@ -186,6 +203,7 @@ export function ContactForm({ initialIntent, initialModel, initialCategory, show
           <button
             type="button"
             onClick={() => {
+              attempt.current = null;
               setValues(initialValues);
               setReference("");
               setTurnstileToken("");

@@ -69,9 +69,8 @@ export function ProductLineView({
   const [isPlaying, setIsPlaying] = useState(true);
   const [activeAnchor, setActiveAnchor] = useState<string>("overview");
   const [galleryIndex, setGalleryIndex] = useState(0);
-  const [downloadFilter, setDownloadFilter] = useState<FilterKey>("popular");
+  const [downloadFilter, setDownloadFilter] = useState<FilterKey>("all");
   const [expandedDocs, setExpandedDocs] = useState<Record<string, boolean>>({});
-  const [downloadedId, setDownloadedId] = useState<string | null>(null);
 
   // ABB InPageNavigation.js: ONE single shared vertical indicator moved via GPU transform
   // + scrollspy lock (1600ms) while smooth-scrolling so the bar never jitters across intermediate sections
@@ -238,7 +237,7 @@ export function ProductLineView({
           <h1 className={subStyles.subHeroTitle}>{product.heroTitle}</h1>
           <p className={subStyles.subHeroSubtitle}>{product.heroTagline}</p>
           <div className={subStyles.heroPillStrip}>
-            <Link href="/new/contact" className={styles.pillPrimary}>
+            <Link href={`/new/contact?series=${encodeURIComponent(product.slug)}&intent=quote`} className={styles.pillPrimary}>
               <span>{ui.getInTouchCta}</span>
               <ArrowRightIcon size={18} />
             </Link>
@@ -646,7 +645,7 @@ export function ProductLineView({
               <div id="downloads" className={subStyles.productAnchorSection}>
                 <h2 className={styles.sectionH2}>{ui.downloadsH2}</h2>
 
-                <div className={subStyles.downloadsWidgetGrid}>
+                {product.downloads.length > 0 && <div className={subStyles.downloadsWidgetGrid}>
                   <div>
                     <div
                       className={subStyles.downloadsFilterPane}
@@ -671,15 +670,6 @@ export function ProductLineView({
                         );
                       })}
                     </div>
-                    <p className={subStyles.downloadsLoginNote}>
-                      {ui.downloadsNotLoggedIn}{" "}
-                      <Link
-                        href="/new/contact"
-                        className={subStyles.downloadsLoginLink}
-                      >
-                        {ui.downloadsLogin}
-                      </Link>
-                    </p>
                   </div>
 
                   <div
@@ -689,7 +679,6 @@ export function ProductLineView({
                   >
                     {filteredDownloads.map((doc) => {
                       const isExpanded = Boolean(expandedDocs[doc.id]);
-                      const isJustClicked = downloadedId === doc.id;
                       return (
                         <div key={doc.id} className={subStyles.downloadRow}>
                           <div className={subStyles.downloadThumb}>
@@ -738,22 +727,19 @@ export function ProductLineView({
                             </p>
                           </div>
 
-                          <button
-                            type="button"
-                            className={subStyles.downloadAction}
-                            onClick={() => {
-                              setDownloadedId(doc.id);
-                              setTimeout(() => setDownloadedId(null), 1800);
-                            }}
-                          >
+                          <a href={doc.href} download className={subStyles.downloadAction}>
                             <DownloadIcon size={16} />
-                            <span>{isJustClicked ? ui.queuedLabel : doc.format}</span>
-                          </button>
+                            <span>{locale === "zh" ? "下载 PDF" : "Download PDF"}</span>
+                          </a>
                         </div>
                       );
                     })}
                   </div>
-                </div>
+                </div>}
+                <Link className={styles.pillOutlineLight} style={{ marginTop: 20 }}
+                  href={"/new/contact?series=" + encodeURIComponent(product.slug) + "&intent=datasheet"}>
+                  {locale === "zh" ? "申请产品资料" : "Request documentation"}
+                </Link>
               </div>
 
               {/* 9. Next Steps (Dark Rounded #222 Card) */}
@@ -767,7 +753,7 @@ export function ProductLineView({
                   </p>
                   <div className={subStyles.nextStepsActions}>
                     <Link
-                      href="/new/contact"
+                      href={`/new/contact?series=${encodeURIComponent(product.slug)}&intent=quote`}
                       className={styles.pillPrimary}
                     >
                       <span>{ui.configureProductCta}</span>

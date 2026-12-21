@@ -1,9 +1,9 @@
 -- Inquiry table for HSM Sensor.
 --
--- Run this in the Supabase SQL editor. Row Level Security is enabled with no
--- policies: the site reaches this table with the service-role key from a
--- server route handler only, so a leaked anon key cannot read enquiries.
--- The service role bypasses RLS, which is the intended path.
+-- Run as the database owner in the Supabase SQL editor. Only service_role
+-- gets data access through PostgREST; keep RLS enabled with no public policies.
+
+BEGIN;
 
 create table if not exists public.inquiries (
   id           uuid primary key,
@@ -34,9 +34,11 @@ create index if not exists inquiries_status_idx
 
 alter table public.inquiries enable row level security;
 
--- No policies on purpose. Only the service-role key (server side) may read
--- or write. If you ever add a public dashboard, add a narrow policy here
--- rather than disabling RLS.
+revoke all on table public.inquiries from public, anon, authenticated, service_role;
+grant select, insert on table public.inquiries to service_role;
+grant update (status) on table public.inquiries to service_role;
 
 comment on table public.inquiries is
   'Inbound RFQ and contact submissions from the public site.';
+
+COMMIT;

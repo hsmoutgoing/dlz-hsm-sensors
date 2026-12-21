@@ -1,3 +1,4 @@
+import { validPdf } from "@/lib/cms/documents";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCmsActor } from "@/lib/cms/auth";
@@ -69,6 +70,9 @@ export async function POST(request: Request) {
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
+    if (spec.kind === "document" && !validPdf(buffer)) {
+      return NextResponse.json({ ok: false, error: "请上传完整的 PDF 文件" }, { status: 400 });
+    }
     const id = randomUUID();
     const objectKey = `cms/originals/${spec.kind}/${id}.${spec.ext}`;
     const dims =
@@ -93,7 +97,7 @@ export async function POST(request: Request) {
       storageProvider: stored.provider,
       objectKey,
       publicUrl: stored.publicUrl,
-      visibility: "public",
+      visibility: spec.kind === "document" ? "private" : "public",
       actor,
     });
 

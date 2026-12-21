@@ -1,6 +1,6 @@
 "use client";
 
-import { App, Button, Dropdown, Popover, Segmented, message } from "antd";
+import { App, Button, Dropdown, Popover, message } from "antd";
 import type { MenuProps } from "antd";
 import Link from "next/link";
 import { useState } from "react";
@@ -9,9 +9,9 @@ import type {
   CloudflareStackStatus,
   CmsActor,
   CmsDocumentDetail,
-  CmsRole,
 } from "@/lib/cms/types";
 import styles from "../cms.module.css";
+import { signOutCatalogueAction } from "../../catalogue/account/actions";
 import { AiStudioDrawer } from "./ai-studio-drawer";
 import { AreasIndustriesStudio } from "./areas-industries-studio";
 import { CampaignPartnersStudio } from "./campaign-partners-studio";
@@ -38,7 +38,6 @@ import { ProductLinesStudio } from "./product-lines-studio";
 
 interface CmsWorkbenchProps {
   initialActor: CmsActor;
-  sandboxMode: boolean;
   initialCloudflare: CloudflareStackStatus;
   initialHomeDoc?: CmsDocumentDetail | null;
   initialHomeDiff?: CmsFieldDiff[];
@@ -64,8 +63,8 @@ const NAV_META: Record<
     group: "content",
   },
   chrome: {
-    label: "外观与导航",
-    subtitle: "修改一次，全站顶栏、配色与页脚同步更新",
+    label: "网站设置",
+    subtitle: "管理品牌、联系方式、导航和页脚",
     group: "content",
   },
   newsroom: {
@@ -80,7 +79,7 @@ const NAV_META: Record<
   },
   products: {
     label: "产品系列",
-    subtitle: "编排旗舰系列，直接关联 66 款传感器型号",
+    subtitle: "编排旗舰系列，关联在售型号与下载资料",
     group: "content",
   },
   campaign: {
@@ -123,47 +122,19 @@ function renderNavIcon(id: NavSectionId) {
 
 export function CmsWorkbench({
   initialActor,
-  sandboxMode,
   initialCloudflare,
   initialHomeDoc,
   initialHomeDiff,
 }: CmsWorkbenchProps) {
-  const [actor, setActor] = useState<CmsActor>(initialActor);
-  const [switchingRole, setSwitchingRole] = useState(false);
+  const actor = initialActor;
   const [activeTab, setActiveTab] = useState<NavSectionId>("home");
   const [aiOpen, setAiOpen] = useState(false);
   const [runningCron, setRunningCron] = useState(false);
 
-  async function switchSandboxRole(role: CmsRole) {
-    setSwitchingRole(true);
-    try {
-      const res = await fetch("/admin/cms/api/status", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ role }),
-      });
-      if (!res.ok) {
-        message.error("切换角色失败");
-        return;
-      }
-      setActor({
-        id: role === "editor" ? "local-cms-editor" : "local-cms-publisher",
-        label: role === "editor" ? "编辑员" : "发布员",
-        role,
-        source: "human",
-      });
-      message.success(
-        role === "editor" ? "已切换为编辑员（需提交审核）" : "已切换为发布员（可直接发布）",
-      );
-    } finally {
-      setSwitchingRole(false);
-    }
-  }
-
   async function triggerScheduledPublish() {
     setRunningCron(true);
     try {
-      const res = await fetch("/api/cms/cron/publish", { method: "POST" });
+      const res = await fetch("/admin/cms/api/publish-due", { method: "POST" });
       const json = (await res.json()) as {
         ok?: boolean;
         publishedCount?: number;
@@ -183,24 +154,24 @@ export function CmsWorkbench({
     }
   }
 
-  const allCloudLive =
-    initialCloudflare.databaseMode === "cloud-postgres" &&
-    initialCloudflare.r2Configured &&
-    initialCloudflare.turnstileConfigured;
+  const { databaseMode, databaseReady, r2Configured, documentBucketConfigured, localMedia } = initialCloudflare;
+  const databaseLabel = databaseMode === "disabled" ? "未配置"
+    : !databaseReady ? "未就绪"
+    : databaseMode === "cloud-postgres" ? "云数据库可读" : "本地数据库可读";
 
   const systemHealthContent = (
     <div className={styles.healthList}>
       <div className={styles.healthRow}>
-        <span>云端数据库</span>
+        <span>CMS 数据库</span>
         <span className={styles.healthValue}>
           <span
             className={`${styles.statusDot} ${
-              initialCloudflare.databaseMode === "cloud-postgres"
+              databaseReady
                 ? styles.statusDotOk
-                : styles.statusDotBlue
+                : ""
             }`}
           />
-          {initialCloudflare.databaseMode === "cloud-postgres" ? "Supabase 在线" : "本地镜像"}
+          {databaseLabel}
         </span>
       </div>
       <div className={styles.healthRow}>
@@ -208,10 +179,17 @@ export function CmsWorkbench({
         <span className={styles.healthValue}>
           <span
             className={`${styles.statusDot} ${
-              initialCloudflare.r2Configured ? styles.statusDotOk : styles.statusDotBlue
+              r2Configured || localMedia ? styles.statusDotBlue : ""
             }`}
           />
-          {initialCloudflare.r2Configured ? "Cloudflare R2" : "本地镜像"}
+          {r2Configured ? "R2 已配置" : localMedia ? "本地镜像" : "未配置"}
+        </span>
+      </div>
+      <div className={styles.healthRow}>
+        <span>私有 PDF 存储</span>
+        <span className={styles.healthValue}>
+          <span className={`${styles.statusDot} ${documentBucketConfigured || localMedia ? styles.statusDotBlue : ""}`} />
+          {documentBucketConfigured ? "独立桶已配置" : localMedia ? "本地镜像" : "未配置"}
         </span>
       </div>
       <div className={styles.healthRow}>
@@ -222,7 +200,7 @@ export function CmsWorkbench({
               initialCloudflare.cachePurgeConfigured ? styles.statusDotOk : ""
             }`}
           />
-          {initialCloudflare.cachePurgeConfigured ? "已连接" : "未配置"}
+          {initialCloudflare.cachePurgeConfigured ? "已配置" : "未配置"}
         </span>
       </div>
       <div className={styles.healthRow}>
@@ -233,28 +211,9 @@ export function CmsWorkbench({
               initialCloudflare.turnstileConfigured ? styles.statusDotOk : ""
             }`}
           />
-          {initialCloudflare.turnstileConfigured ? "Turnstile 已开启" : "未开启"}
+          {initialCloudflare.turnstileConfigured ? "Turnstile 已配置" : "未配置"}
         </span>
       </div>
-
-      {sandboxMode && (
-        <div style={{ paddingTop: 10, borderTop: "1px solid #eef0f4" }}>
-          <div style={{ fontSize: 12, color: "#8590a2", marginBottom: 6 }}>
-            当前操作权限
-          </div>
-          <Segmented
-            block
-            size="small"
-            disabled={switchingRole}
-            value={actor.role}
-            onChange={(v) => void switchSandboxRole(v as CmsRole)}
-            options={[
-              { label: "编辑员", value: "editor" },
-              { label: "发布员", value: "publisher" },
-            ]}
-          />
-        </div>
-      )}
 
       {actor.role === "publisher" && (
         <Button
@@ -348,9 +307,7 @@ export function CmsWorkbench({
 
           <div className={styles.railFooter}>
             <div className={styles.railQuickLinks}>
-              <Link href="/admin/inquiries" className={styles.railQuickLink}>
-                询盘
-              </Link>
+              {actor.role === "publisher" && <Link href="/admin/inquiries" className={styles.railQuickLink}>询盘</Link>}
               <Link href="/admin/catalogue" className={styles.railQuickLink}>
                 传感器库
               </Link>
@@ -366,13 +323,13 @@ export function CmsWorkbench({
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                   <span
                     className={`${styles.statusDot} ${
-                      allCloudLive ? styles.statusDotOk : styles.statusDotBlue
+                      databaseReady ? styles.statusDotOk : styles.statusDotBlue
                     }`}
                   />
-                  <span>{allCloudLive ? "云端正常" : "系统状态"}</span>
+                  <span>系统状态</span>
                 </span>
                 <span style={{ fontSize: 11.5, color: "#8590a2" }}>
-                  {actor.role === "publisher" ? "发布员" : "编辑员"}
+                  {actor.role === "publisher" ? "管理员" : "内容编辑"}
                 </span>
               </button>
             </Popover>
@@ -409,6 +366,9 @@ export function CmsWorkbench({
                   <ChevronDownIcon size={13} />
                 </a>
               </Dropdown>
+              <form action={signOutCatalogueAction}>
+                <button className={styles.topActionBtn} type="submit">退出登录</button>
+              </form>
             </div>
           </header>
 
@@ -425,7 +385,7 @@ export function CmsWorkbench({
             {activeTab === "sectors" && <AreasIndustriesStudio actor={actor} />}
             {activeTab === "products" && <ProductLinesStudio actor={actor} />}
             {activeTab === "campaign" && <CampaignPartnersStudio actor={actor} />}
-            {activeTab === "media" && <MediaDam cloudflare={initialCloudflare} />}
+            {activeTab === "media" && <MediaDam canPublish={actor.role === "publisher"} cloudflare={initialCloudflare} />}
             {activeTab === "locales" && <LocalesStudio actor={actor} />}
           </main>
         </div>

@@ -66,7 +66,7 @@ export function IndustrySolutionsTabs({
             <div className={subStyles.splitIntroBody}>
               <h3 className={styles.cardH3}>{active.title}</h3>
               <p>{active.body}</p>
-              <Link href={active.ctaHref} className={styles.pillPrimary}>
+              <Link href={active.ctaHref === "/new/contact" ? `/new/contact?industry=${encodeURIComponent(data.slug)}` : active.ctaHref} className={styles.pillPrimary}>
                 <span>{active.ctaLabel}</span>
                 <ArrowRightIcon size={18} />
               </Link>

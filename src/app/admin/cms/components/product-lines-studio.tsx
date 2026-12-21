@@ -13,6 +13,7 @@ import styles from "../cms.module.css";
 import { AssetPickerModal } from "./asset-picker-modal";
 import { ExternalIcon } from "./cms-icons";
 import { MediaSlotPicker } from "./media-slot-picker";
+import { DownloadEditor } from "./download-editor";
 import { useCmsDocument } from "./use-cms-document";
 import { WorkflowBar } from "./workflow-bar";
 
@@ -124,7 +125,7 @@ export function ProductLinesStudio({ actor }: { actor: CmsActor }) {
                       ? "审核中"
                       : item.workflow === "draft"
                         ? "草稿"
-                        : "已上线"}
+                        : item.listed ? "已上线" : "已下架"}
                   </span>
                 </div>
               </button>
@@ -149,6 +150,11 @@ export function ProductLinesStudio({ actor }: { actor: CmsActor }) {
           <>
             <WorkflowBar
               doc={editor.doc}
+              onListingChange={async listed => {
+                await editor.runCommand({ action: listed ? "list" : "unlist", expectedHead: editor.doc!.head },
+                  listed ? "已重新上架" : "已下架");
+                await loadAll();
+              }}
               actor={actor}
               diff={editor.diff}
               dirty={editor.dirty}
@@ -179,9 +185,9 @@ export function ProductLinesStudio({ actor }: { actor: CmsActor }) {
                 );
                 await loadAll();
               }}
-              onSubmitReview={async () => {
+              onSubmitReview={async (freshDoc) => {
                 await editor.runCommand(
-                  { action: "submit", expectedHead: editor.doc!.head },
+                  { action: "submit", expectedHead: freshDoc?.head ?? editor.doc!.head },
                   "已提交审核",
                 );
                 await loadAll();
@@ -318,6 +324,9 @@ export function ProductLinesStudio({ actor }: { actor: CmsActor }) {
                     </div>
                   )}
                 </div>
+
+                <DownloadEditor product disabled={locked} items={editor.value.downloads}
+                    onChange={downloads => editor.updateLocal(payload => ({ ...payload, downloads }))} />
 
                 <hr className={styles.sectionDivider} />
 

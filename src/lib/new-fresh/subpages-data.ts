@@ -7,28 +7,7 @@ const R2_VIDEOS = "https://hsm-media.caraicrm.com/videos";
 /* ==========================================================================
    Official HSM Sensors Contact & Corporate Identity (/new unified source)
    ========================================================================== */
-export const HSM_NEW_CONTACT = {
-  brandName: "HSM Sensors",
-  brandNameZh: "海思迈传感",
-  legalName: "HSM Sensors Technology (Xiamen) Co., Ltd.",
-  legalNameZh: "海思迈（厦门）传感技术有限公司",
-  primaryContact: {
-    nameEn: "Manager Wang",
-    nameZh: "王经理",
-    phone: "+86 183 5022 6317",
-    phoneHref: "tel:+8618350226317",
-  },
-  secondaryContact: {
-    nameEn: "Manager Wu",
-    nameZh: "吴经理",
-    phone: "+86 136 5500 0701",
-    phoneHref: "tel:+8613655000701",
-  },
-  email: "157583564@qq.com",
-  addressEn: "Unit 502, No. 586 Hengtian Road, Jimei District, Xiamen, Fujian 361000, China",
-  addressZh: "福建省厦门市集美区珩田路586号502单元",
-  hoursEn: "Mon–Fri, 08:30–18:00 (GMT+8)",
-  hoursZh: "周一至周五 08:30–18:00（北京时间）",
+export const certification = {
   certCode: "CQCIT26.0267X",
   exMarking: "Ex ia IIC T4 Ga · Ex ia IIIC T200 130°C Da",
 } as const;
@@ -1619,6 +1598,8 @@ export function getBusinessArea(slug: string): BusinessAreaData {
       so all CMS doc keys, PIM links & tests stay 100% seamless!
    ========================================================================== */
 export interface ProductDownloadDoc {
+  readonly assetId?: string;
+  readonly href?: string;
   readonly id: string;
   readonly category: "Brochure" | "Certificate" | "Data sheet" | "Manual" | "Drawing";
   readonly popular?: boolean;
@@ -2310,7 +2291,7 @@ export interface PressReleaseArticle {
   readonly graphicLines?: readonly [string, string];
   readonly highlights: readonly string[];
   readonly paragraphs: readonly string[];
-  readonly downloads: readonly { readonly label: string; readonly size: string }[];
+  readonly downloads: readonly { readonly label: string; readonly size: string; readonly href?: string }[];
 }
 
 export const pressReleases: readonly PressReleaseArticle[] = [

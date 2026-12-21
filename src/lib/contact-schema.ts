@@ -21,7 +21,17 @@ export const intentLabels: Record<Intent, string> = {
   other: "Something else",
 };
 
+export const selectionSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('model'), key: z.string().trim().min(1).max(60) }),
+  z.object({ kind: z.literal('series'), key: z.string().regex(/^[a-z0-9-]{1,120}$/) }),
+  z.object({ kind: z.literal('industry'), key: z.string().regex(/^[a-z0-9-]{1,120}$/) }),
+]);
+export type InquirySelection = z.infer<typeof selectionSchema>;
+
 export const contactSchema = z.object({
+  requestId: z.string().uuid().optional(),
+  selection: selectionSchema.optional(),
+  locale: z.enum(['zh', 'en']).optional(),
   name: z
     .string()
     .trim()
@@ -93,11 +103,11 @@ export const contactSchema = z.object({
    */
   website: z.string().max(200).optional().or(z.literal("")),
 
-  /** Milliseconds since the form mounted — a filled form under 1 s is a bot. */
+  /** Milliseconds since the form mounted, checked by the submission route. */
   elapsedMs: z.number().int().nonnegative().optional(),
 });
 
 export type ContactInput = z.infer<typeof contactSchema>;
 
 /** Fields the browser form owns; everything else is derived server-side. */
-export type ContactFormValues = Omit<ContactInput, "elapsedMs">;
+export type ContactFormValues = Omit<ContactInput, "elapsedMs" | "locale" | "selection" | "requestId">;

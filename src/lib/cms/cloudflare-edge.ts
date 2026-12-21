@@ -1,5 +1,6 @@
 import "server-only";
-import { getCloudflareR2Config } from "./cloudflare-r2";
+import { site } from "@/lib/site";
+import { getCloudflareDocumentConfig, getCloudflareR2Config, isLocalCmsMediaAllowed } from "./cloudflare-r2";
 import type { CloudflareStackStatus } from "./types";
 
 export function isCloudflareImageTransformEnabled(): boolean {
@@ -18,7 +19,7 @@ export function isCloudflarePurgeConfigured(): boolean {
   return Boolean(
     process.env.CLOUDFLARE_ZONE_ID?.trim() &&
       process.env.CLOUDFLARE_API_TOKEN?.trim() &&
-      process.env.NEXT_PUBLIC_SITE_URL?.trim(),
+      site.url.startsWith("https://"),
   );
 }
 
@@ -35,28 +36,22 @@ export function getTurnstileSiteKey(): string | null {
 
 export function getCloudflareStackStatus(
   databaseMode: CloudflareStackStatus["databaseMode"],
+  databaseReady: boolean,
 ): CloudflareStackStatus {
   const r2 = getCloudflareR2Config();
   const imageTransformEnabled = isCloudflareImageTransformEnabled();
   const cachePurgeConfigured = isCloudflarePurgeConfigured();
   const turnstileConfigured = isTurnstileConfigured();
 
-  let storageModeLabel = "本地 R2 镜像 + Sharp 焦点裁切";
-  if (r2 && imageTransformEnabled) {
-    storageModeLabel = `Cloudflare R2 (${r2.bucket}) + Edge Image Transforms`;
-  } else if (r2) {
-    storageModeLabel = `Cloudflare R2 (${r2.bucket}) + Sharp WebP 缓存`;
-  }
-
   return {
     databaseMode,
+    databaseReady,
     r2Configured: Boolean(r2),
-    r2Bucket: r2?.bucket ?? null,
-    r2PublicUrl: r2?.publicUrl ?? null,
+    documentBucketConfigured: Boolean(getCloudflareDocumentConfig()),
+    localMedia: !r2 && isLocalCmsMediaAllowed(),
     imageTransformEnabled,
     cachePurgeConfigured,
     turnstileConfigured,
-    storageModeLabel,
   };
 }
 
@@ -73,15 +68,14 @@ export async function purgeCloudflareZonePaths(paths: string[]): Promise<{
 }> {
   const zoneId = process.env.CLOUDFLARE_ZONE_ID?.trim();
   const token = process.env.CLOUDFLARE_API_TOKEN?.trim();
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim()?.replace(/\/+$/, "");
-
-  if (!zoneId || !token || !siteUrl || paths.length === 0) {
+  if (!zoneId || !token || !isCloudflarePurgeConfigured() || paths.length === 0) {
     return { attempted: false, ok: true, purgedCount: 0 };
   }
 
   const uniqueUrls = Array.from(
-    new Set(paths.map((p) => `${siteUrl}${p.startsWith("/") ? p : `/${p}`}`)),
+    new Set(paths.map((path) => new URL(path, site.url)).filter((url) => url.origin === site.url).map((url) => url.href)),
   );
+  if (!uniqueUrls.length) return { attempted: false, ok: true, purgedCount: 0 };
 
   // Cloudflare purge_cache accepts up to 30 URLs per API call.
   const chunks: string[][] = [];
@@ -136,8 +130,9 @@ export async function verifyTurnstileToken(input: {
 }): Promise<{ ok: true; skipped?: boolean } | { ok: false; error: string }> {
   const secret = process.env.TURNSTILE_SECRET?.trim();
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
+  if (!secret && !siteKey) return { ok: true, skipped: true };
   if (!secret || !siteKey) {
-    return { ok: true, skipped: true };
+    return { ok: false, error: "Security verification unavailable. Please contact us directly." };
   }
 
   const expectedHostnames = new Set(

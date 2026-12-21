@@ -1,3 +1,4 @@
+import { contactSchema } from "./site-settings";
 import { z } from "zod";
 import type { CmsDocType } from "./types";
 
@@ -34,6 +35,7 @@ export const ctaLinkSchema = z.object({
 });
 
 export const cmsThemeSchema = z.object({
+  contactSettings: contactSchema.optional(),
   brandName: z.string().trim().min(1).max(80),
   logoSrc: safeUrlSchema,
   accent: hexColorSchema,
@@ -134,7 +136,7 @@ export const cmsFooterSchema = z.object({
       z.object({
         id: z.enum(["facebook", "instagram", "linkedin", "x", "youtube"]),
         label: z.string().trim().min(1).max(60),
-        href: safeUrlSchema,
+        href: z.union([z.literal(""), safeUrlSchema.refine(url => !url.startsWith("//"))]),
       }),
     )
     .max(8),
@@ -564,6 +566,7 @@ export const cmsProductLineSchema = z.object({
   downloads: z
     .array(
       z.object({
+        assetId: z.string().uuid().optional(),
         id: z.string().trim().min(1).max(60),
         category: z.enum([
           "Brochure",
@@ -636,6 +639,7 @@ export const cmsArticleSchema = z.object({
   downloads: z
     .array(
       z.object({
+        assetId: z.string().uuid().optional(),
         label: z.string().trim().min(1).max(140),
         size: z.string().trim().min(1).max(40),
         href: safeUrlSchema.optional(),

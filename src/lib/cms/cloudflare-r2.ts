@@ -24,8 +24,23 @@ export function getCloudflareR2Config(): CloudflareR2Config | null {
   return { accountId, bucket, accessKeyId, secretAccessKey, publicUrl };
 }
 
-export function isCloudflareR2Configured(): boolean {
-  return getCloudflareR2Config() !== null;
+export function isLocalCmsMediaAllowed(): boolean {
+  return process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test";
+}
+
+export function getCloudflareDocumentConfig(): CloudflareR2Config | null {
+  const config = getCloudflareR2Config();
+  const bucket = process.env.CLOUDFLARE_R2_DOCUMENT_BUCKET?.trim();
+  if (!config || !bucket || bucket === config.bucket) return null;
+  return { ...config, bucket, publicUrl: null };
+}
+
+function storageFor(key: string) {
+  const document = key.startsWith("cms/originals/document/") || key.startsWith("cms/uploads/document/");
+  const media = getCloudflareR2Config();
+  const config = document ? getCloudflareDocumentConfig() : media;
+  if (config || (!media && isLocalCmsMediaAllowed())) return config;
+  throw new Error(document ? "请配置独立的私有 R2 文档存储桶" : "请配置 R2 媒体存储桶");
 }
 
 function localMirrorRoot(): string {
@@ -206,7 +221,7 @@ export function createR2PresignedPutUrl(options: {
 }): PresignedUploadTarget {
   const safeKey = sanitizeKey(options.key);
   const expiresIn = Math.min(Math.max(options.expiresInSeconds ?? 900, 60), 3600);
-  const config = getCloudflareR2Config();
+  const config = storageFor(safeKey);
 
   if (!config) {
     const expires = Date.now() + expiresIn * 1000;
@@ -292,7 +307,7 @@ export async function putR2Object(
   cacheControl = "public, max-age=31536000, immutable",
 ): Promise<{ provider: "cloudflare-r2" | "local-r2"; publicUrl: string | null }> {
   const safeKey = sanitizeKey(key);
-  const config = getCloudflareR2Config();
+  const config = storageFor(safeKey);
   if (!config) {
     const target = localPathForKey(safeKey);
     await mkdir(dirname(target), { recursive: true, mode: 0o700 });
@@ -308,7 +323,7 @@ export async function putR2Object(
   const res = await signedR2Fetch(config, "PUT", safeKey, {
     body,
     contentType,
-    cacheControl,
+    cacheControl: safeKey.startsWith("cms/originals/document/") ? "private, no-store" : cacheControl,
   });
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
@@ -333,7 +348,7 @@ export async function getR2Object(
   rangeHeader?: string | null,
 ): Promise<R2ObjectResult | null> {
   const safeKey = sanitizeKey(key);
-  const config = getCloudflareR2Config();
+  const config = storageFor(safeKey);
   if (!config) {
     const target = localPathForKey(safeKey);
     try {
@@ -407,7 +422,7 @@ export async function getR2Object(
 
 export async function deleteR2Object(key: string): Promise<void> {
   const safeKey = sanitizeKey(key);
-  const config = getCloudflareR2Config();
+  const config = storageFor(safeKey);
   if (!config) {
     const target = localPathForKey(safeKey);
     await unlink(target).catch(() => undefined);

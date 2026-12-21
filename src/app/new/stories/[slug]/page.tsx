@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
   getPublishedHomeData,
@@ -29,6 +30,7 @@ export default async function StoryArticlePage({
     getPublishedStory(slug, locale),
     getPublishedHomeData(locale),
   ]);
+  if (!story) notFound();
 
   return (
     <NewFreshShell
@@ -202,7 +204,7 @@ export default async function StoryArticlePage({
       </article>
 
       {/* Related Stories */}
-      <StoriesGrid data={homeData.stories} />
+      {homeData && !homeData.hiddenBlocks?.includes("stories") && <StoriesGrid data={homeData.stories} />}
 
       {/* Full-Width Dark Stories Hub Bottom Banner (1:1 ABB Article Footer Promo) */}
       {story.hubBannerImage && (

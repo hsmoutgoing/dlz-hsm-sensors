@@ -2,7 +2,6 @@ import "server-only";
 import { getPublicProducts, productPath } from "@/lib/catalogue/published";
 import zhMessages from "@/lib/i18n/messages/zh.json";
 import { createTranslator, type Locale } from "@/lib/i18n/shared";
-import { products as staticProducts } from "@/lib/products";
 import type {
   CmsLinkedCatalogueModel,
   CmsProductLinePayload,
@@ -42,19 +41,12 @@ function toLinkedModel(
   };
 }
 
-/**
- * Reads all 66 live published HSM sensor products from the existing PIM
- * Catalogue (`catalogue_p0` + bundled baseline fallback).
- */
+
 export async function listAvailableCatalogueSkus(
   locale: Locale = "en",
 ): Promise<CmsLinkedCatalogueModel[]> {
-  try {
-    const live = await getPublicProducts(locale);
-    return live.map((p) => toLinkedModel(p, locale));
-  } catch {
-    return staticProducts.map((p) => toLinkedModel(p, locale));
-  }
+  const live = await getPublicProducts(locale);
+  return live.map((product) => toLinkedModel(product, locale));
 }
 
 /**

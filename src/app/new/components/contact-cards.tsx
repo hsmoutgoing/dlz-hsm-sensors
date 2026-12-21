@@ -4,7 +4,14 @@ import styles from "../new-fresh.module.css";
 import { ArrowRightIcon } from "./icons";
 import { Reveal } from "./reveal";
 
-export function ContactCards({ data }: { data: ContactCardsBlock }) {
+function contactHref(href: string, industry?: string) {
+  if (!industry || href.split("?")[0] !== "/new/contact") return href;
+  const params = new URLSearchParams(href.split("?")[1]);
+  params.set("industry", industry);
+  return "/new/contact?" + params.toString();
+}
+
+export function ContactCards({ data, industry }: { data: ContactCardsBlock; industry?: string }) {
   return (
     <section className={styles.contactSection} aria-labelledby="nf-contact-h2">
       <div className={styles.container}>
@@ -28,7 +35,7 @@ export function ContactCards({ data }: { data: ContactCardsBlock }) {
               </div>
               <h3 className={styles.contactTitle}>{item.title}</h3>
               <div className={styles.contactCtaWrap}>
-                <Link href={item.cta.href} className={styles.pillOutlineLight}>
+                <Link href={contactHref(item.cta.href, industry)} className={styles.pillOutlineLight}>
                   <span>{item.cta.label}</span>
                   <ArrowRightIcon size={18} />
                 </Link>

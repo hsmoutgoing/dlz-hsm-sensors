@@ -269,6 +269,8 @@ export function CatalogueWorkbench({ actor, initialState, initialInventory, cate
     <header className={styles.heading}>
       <div><h1>产品库</h1><p>编辑产品资料、审核版本和管理公开展示。</p></div>
       <div className={styles.identity}><span>当前账号权限：{canReview ? '管理员' : '内容编辑'}</span>
+        <Button href="/admin/cms" disabled={busy} onClick={event => { if (!allowDiscard()) event.preventDefault(); }}>官网内容</Button>
+        {canReview && <Button href="/admin/inquiries" disabled={busy} onClick={event => { if (!allowDiscard()) event.preventDefault(); }}>客户询盘</Button>}
         <form action={signOutCatalogueAction}><Button htmlType="submit" disabled={busy} onClick={event => {
           if (!allowDiscard()) event.preventDefault();
         }}>退出登录</Button></form>

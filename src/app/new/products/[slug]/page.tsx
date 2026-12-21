@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import {
   getPublishedProductLine,
   resolveNewFreshLocale,
@@ -17,6 +18,7 @@ export default async function ProductLineDetailPage({
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const locale = await resolveNewFreshLocale(sp.lang);
   const product = await getPublishedProductLine(slug, locale);
+  if (!product) notFound();
 
   return (
     <NewFreshShell

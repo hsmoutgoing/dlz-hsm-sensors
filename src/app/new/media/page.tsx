@@ -1,3 +1,4 @@
+import { getPublication } from "@/lib/cms/publication";
 import Link from "next/link";
 import {
   getPublishedHomeData,
@@ -6,7 +7,7 @@ import {
 } from "@/lib/cms/loader";
 import {
   globalSubNavLinks,
-  HSM_NEW_CONTACT,
+  certification,
   mediaHubData,
 } from "@/lib/new-fresh/subpages-data";
 import { getNewFreshUiDict } from "@/lib/new-fresh/ui-i18n";
@@ -27,6 +28,7 @@ export default async function MediaHubPage({
 }) {
   const sp = await searchParams;
   const locale = await resolveNewFreshLocale(sp.lang);
+  const { contact, visible } = await getPublication(locale);
   const ui = getNewFreshUiDict(locale);
   const isZh = locale === "zh";
   const [pressItems, homeData] = await Promise.all([
@@ -38,16 +40,18 @@ export default async function MediaHubPage({
     ? {
         eyebrow: "商务与工程咨询专线",
         heading: "厦门原厂工程与媒体直连",
-        body: `直接联系${HSM_NEW_CONTACT.legalNameZh}，预约现场试点勘测、索取防爆合格证（${HSM_NEW_CONTACT.certCode}）扫描件、定制量程或对接媒体采访。王经理：${HSM_NEW_CONTACT.primaryContact.phone} · 吴经理：${HSM_NEW_CONTACT.secondaryContact.phone}。`,
+        body: `直接联系${contact.legalNameZh}，预约现场试点勘测、索取防爆合格证（${certification.certCode}）扫描件、定制量程或对接媒体采访。${contact.primaryNameZh}：${contact.primaryPhone} · ${contact.secondaryNameZh}：${contact.secondaryPhone}。`,
         ctaLabel: "联系厦门工程团队",
       }
-    : mediaHubData.mediaContacts;
+    : { ...mediaHubData.mediaContacts,
+        body: `Contact ${contact.legalName} for pilot surveys, certificates and media inquiries. ${contact.primaryName}: ${contact.primaryPhone} · ${contact.secondaryName}: ${contact.secondaryPhone}.`,
+      };
 
   const complianceBlock = isZh
     ? {
         eyebrow: "权威资质与质量体系",
         heading: "气尘双本安防爆、CE 与 ISO 9001 认证",
-        body: `海思迈传感严格执行国家与国际标准，拥有 CQC 气尘双本安防爆合格证（${HSM_NEW_CONTACT.certCode}，${HSM_NEW_CONTACT.exMarking}）、欧盟 CE 认证、ISO 9001 质量管理体系认证、厦门市计量检定测试院检定证书及多项发明专利与软件著作权。`,
+        body: `海思迈传感严格执行国家与国际标准，拥有 CQC 气尘双本安防爆合格证（${certification.certCode}，${certification.exMarking}）、欧盟 CE 认证、ISO 9001 质量管理体系认证、厦门市计量检定测试院检定证书及多项发明专利与软件著作权。`,
         ctaLabel: "查看 CQC 本安防爆认证动态",
       }
     : mediaHubData.annualReport;
@@ -93,10 +97,10 @@ export default async function MediaHubPage({
               <span>{ui.subscribePressCta}</span>
               <ArrowRightIcon size={18} />
             </Link>
-            <Link href="/new/news/news-1" className={styles.pillPrimary}>
+            {pressItems.length > 0 && <Link href={"/new/news/" + pressItems[0].slug} className={styles.pillPrimary}>
               <span>{ui.latestReleaseCta}</span>
               <ArrowRightIcon size={18} />
-            </Link>
+            </Link>}
           </div>
         </div>
       </section>
@@ -105,7 +109,7 @@ export default async function MediaHubPage({
       <MediaPressTabs items={pressItems} locale={locale} />
 
       {/* Latest Stories (Canonical 1+2 Grid) */}
-      <StoriesGrid data={homeData.stories} />
+      {homeData && !homeData.hiddenBlocks?.includes("stories") && <StoriesGrid data={homeData.stories} />}
 
       {/* Section 4: Engineering & Media Contacts 50/50 Split */}
       <section id="media-contacts" className={subStyles.mediaPromoBand}>
@@ -150,13 +154,13 @@ export default async function MediaHubPage({
                 <h2 className={styles.sectionH2}>{complianceBlock.heading}</h2>
               </Reveal>
               <p>{complianceBlock.body}</p>
-              <Link
+              {visible(mediaHubData.annualReport.ctaHref) && <Link
                 href={mediaHubData.annualReport.ctaHref}
                 className={styles.pillOutlineLight}
               >
                 <span>{complianceBlock.ctaLabel}</span>
                 <ArrowRightIcon size={18} />
-              </Link>
+              </Link>}
             </div>
             <div className={subStyles.campaignPhotoWrap}>
               <img

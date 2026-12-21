@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { verifyTurnstileToken } from "@/lib/cms/cloudflare-edge";
 import { contactSchema } from "@/lib/contact-schema";
-import { getInquiryStore, isStoreConfigured, type InquiryRecord } from "@/lib/inquiries/store";
+import { getInquiryStore, type InquiryRecord } from "@/lib/inquiries/store";
+import { resolveSubject } from "@/lib/inquiries/subject";
 import { notifyNewInquiry } from "@/lib/inquiries/notify";
 import { checkRateLimit } from "@/lib/inquiries/rate-limit";
 
@@ -72,9 +73,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, reference: "received" }, { status: 201 });
   }
 
-  // A form completed faster than a human can type is automated.
   if (typeof data.elapsedMs === "number" && data.elapsedMs < MIN_FILL_MS) {
-    return NextResponse.json({ ok: true, reference: "received" }, { status: 201 });
+    return NextResponse.json({ ok: false, error: "Please wait a moment and retry." }, { status: 429, headers: { "Retry-After": "3" } });
+  }
+
+  const store = getInquiryStore();
+  if (store.name === "unavailable") {
+    return NextResponse.json({ ok: false, error: "Inquiry storage is unavailable. Please contact us directly." }, { status: 503 });
   }
 
   // Optional Cloudflare Turnstile verification (active & fail-closed whenever configured).
@@ -92,58 +97,56 @@ export async function POST(request: Request) {
     );
   }
 
-  const now = new Date();
+  const subject = data.selection
+    ? await resolveSubject(data.selection, data.locale ?? "en").catch(() => null)
+    : null;
+  if (data.selection && !subject) {
+    return NextResponse.json({ ok: false, fieldErrors: { selection: "Please reselect or remove the item." } }, { status: 422 });
+  }
+  // Preserve the legacy table and notification templates. The source and full
+  // display name accompany the message even for series that have no SKU.
+  const message = subject ? `[${subject.source}] ${subject.name}\n${data.message}` : data.message;
+  if (message.length > 4000) {
+    return NextResponse.json({ ok: false, fieldErrors: { message: "Please shorten the message." } }, { status: 422 });
+  }
   const record: InquiryRecord = {
-    id: crypto.randomUUID(),
-    createdAt: now.toISOString(),
+    id: data.requestId ?? crypto.randomUUID(),
+    createdAt: new Date().toISOString(),
     name: data.name,
     company: data.company,
     email: data.email,
     country: data.country ?? "",
     phone: data.phone ?? "",
     intent: data.intent,
-    model: data.model ?? "",
-    category: data.category ?? "",
+    model: subject ? (subject.kind === "model" ? subject.key : "") : data.model ?? "",
+    category: subject?.category ?? data.category ?? "",
     quantity: data.quantity ?? "",
-    message: data.message,
+    message,
     sourceIp: ip,
-    userAgent: (request.headers.get("user-agent") ?? "").slice(0, 300),
+    userAgent: request.headers.get("user-agent") ?? "",
     status: "new",
   };
 
-  const store = getInquiryStore();
-
+  let inserted: boolean;
   try {
-    await store.create(record);
-  } catch (error: unknown) {
-    console.error("[inquiry] persistence failed", {
-      id: record.id,
-      store: store.name,
-      error: error instanceof Error ? error.message : error,
-    });
+    inserted = await store.create(record);
+  } catch {
+    console.error("[inquiry] persistence failed", { id: record.id, store: store.name });
     return NextResponse.json(
-      {
-        ok: false,
-        error:
-          "We could not save your request. Please email us directly and we will pick it up from there.",
-      },
+      { ok: false, error: "We could not confirm your request. Retry or contact us directly." },
       { status: 503 },
     );
   }
 
-  // Notifications are best-effort: the record is already safe.
-  const notified = await notifyNewInquiry(record);
-  if (notified.errors.length > 0) {
-    console.error("[inquiry] notification failed", { id: record.id, errors: notified.errors });
+  // Only new, durable records should trigger an external sales notification.
+  if (inserted && store.name !== "memory") {
+    const notified = await notifyNewInquiry(record).catch(() => null);
+    if (!notified || notified.errors.length > 0) {
+      console.error("[inquiry] notification failed", { id: record.id, email: notified?.email, whatsapp: notified?.whatsapp });
+    }
   }
-  if (!isStoreConfigured()) {
-    console.warn(
-      "[inquiry] SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are not set — submissions are held in memory and will be lost on restart.",
-    );
-  }
-
   return NextResponse.json(
-    { ok: true, reference: record.id },
-    { status: 201, headers: { "Cache-Control": "no-store" } },
+    { ok: true, reference: record.id, temporary: store.name === "memory" },
+    { status: inserted ? 201 : 200, headers: { "Cache-Control": "no-store" } },
   );
 }

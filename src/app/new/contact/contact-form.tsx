@@ -3,24 +3,21 @@
 import Link from "next/link";
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
+import { confirmedReceipt, inquiryAttempt, type InquiryAttempt } from "@/lib/inquiries/submission";
+import type { Subject } from "@/lib/inquiries/subject";
 import type { CmsSiteLocale } from "@/lib/cms/types";
 import { getNewFreshUiDict } from "@/lib/new-fresh/ui-i18n";
 import styles from "../new-fresh.module.css";
 import subStyles from "../subpages.module.css";
 import { ArrowRightIcon, CheckIcon } from "../components/icons";
 
-const TOPICS_EN = [
-  { label: "Pilot Survey (6–30 pts)", intent: "quote" as const },
-  { label: "Product Quote / RFQ", intent: "quote" as const },
-  { label: "Ex ia & Technical Support", intent: "support" as const },
-  { label: "Channel & OEM Partnership", intent: "custom" as const },
-] as const;
-
-const TOPICS_ZH = [
-  { label: "预约现场试点勘测（6–30 点）", intent: "quote" as const },
-  { label: "传感器选型与报价咨询", intent: "quote" as const },
-  { label: "防爆认证与技术方案支持", intent: "support" as const },
-  { label: "渠道集成与 OEM 定制合作", intent: "custom" as const },
+const topics = [
+  { id: "other", intent: "other", en: "General inquiry", zh: "一般业务咨询" },
+  { id: "datasheet", intent: "datasheet", en: "Request documentation", zh: "申请产品资料" },
+  { id: "pilot", intent: "quote", en: "Pilot Survey (6–30 pts)", zh: "预约现场试点勘测（6–30 点）" },
+  { id: "quote", intent: "quote", en: "Product Quote / RFQ", zh: "传感器选型与报价咨询" },
+  { id: "support", intent: "support", en: "Ex ia & Technical Support", zh: "防爆认证与技术方案支持" },
+  { id: "custom", intent: "custom", en: "Channel & OEM Partnership", zh: "渠道集成与 OEM 定制合作" },
 ] as const;
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
@@ -43,20 +40,35 @@ declare global {
 }
 
 export function ModernContactForm({
-  locale = "en",
+  locale = "en", options, initialSelection, unavailable, intent, emailAddress,
 }: {
   locale?: CmsSiteLocale;
+  options: Subject[];
+  initialSelection: string;
+  unavailable: boolean;
+  intent?: string;
+  emailAddress: string;
 }) {
   const ui = getNewFreshUiDict(locale);
   const isZh = locale === "zh";
-  const topics = isZh ? TOPICS_ZH : TOPICS_EN;
+  const language = isZh ? "zh" : "en";
 
-  const [topicIdx, setTopicIdx] = useState(0);
+  const [selection, setSelection] = useState(initialSelection);
+  const subject = options.find(item => `${item.kind}:${item.key}` === selection);
+  const [topicId, setTopicId] = useState(() =>
+    topics.find(topic => topic.id === intent)?.id ?? (subject?.kind === "industry" ? "pilot" : subject ? "quote" : "other")
+  );
+  const [quantity, setQuantity] = useState("");
+  const [temporary, setTemporary] = useState(false);
+  const [regionIndex, setRegionIndex] = useState(0);
+  const regions = isZh ? ["中国区", "东南亚", "欧洲", "中东与非洲", "美洲"]
+    : ["China / Asia-Pacific", "Southeast Asia", "Europe", "Middle East and Africa", "Americas"];
+  const sending = useRef(false);
+  const attempt = useRef<InquiryAttempt | null>(null);
   const [fullName, setFullName] = useState("");
   const [company, setCompany] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [region, setRegion] = useState(isZh ? "中国区" : "China / Asia-Pacific");
   const [message, setMessage] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -66,7 +78,7 @@ export function ModernContactForm({
   const widgetRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
 
-  const activeTopic = topics[topicIdx] ?? topics[0];
+  const activeTopic = topics.find(topic => topic.id === topicId) ?? topics[0];
 
   function mountTurnstile() {
     if (!TURNSTILE_SITE_KEY || !widgetRef.current || !window.turnstile) return;
@@ -87,61 +99,66 @@ export function ModernContactForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!fullName.trim() || !email.trim() || !message.trim()) return;
+    if (sending.current) return;
+    if (fullName.trim().length < 2 || company.trim().length === 1 || message.trim().length < 10) {
+      setErrorMsg(isZh ? "姓名和所填公司名称至少 2 个字符，需求描述至少 10 个字符。"
+        : "Use at least 2 characters for your name and company (if supplied), and 10 for your message.");
+      return;
+    }
+    sending.current = true;
     setSubmitting(true);
     setErrorMsg(null);
-
+    let saved = false;
     try {
+      const fields = {
+        name: fullName.trim(), company: company.trim() || "Individual / Direct Inquiry",
+        email: email.trim(), country: regions[regionIndex], phone: phone.trim(),
+        intent: activeTopic.intent, locale: language,
+        selection: subject ? { kind: subject.kind, key: subject.key } : undefined,
+        quantity: quantity.trim(), message: `[${activeTopic[language]}] ${message.trim()}`,
+        website: "",
+      };
+      attempt.current = inquiryAttempt(attempt.current, fields);
+      const requestId = attempt.current.id;
       const res = await fetch("/api/inquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: fullName.trim(),
-          company: company.trim() || "Individual / Direct Inquiry",
-          email: email.trim(),
-          country: region,
-          phone: phone.trim(),
-          intent: activeTopic.intent,
-          category: "new-fresh",
-          message: `[${activeTopic.label}] ${message.trim()}`,
-          website: "",
-          elapsedMs: Math.max(Date.now() - startedAtRef.current, 3000),
-          turnstileToken: turnstileToken || undefined,
-        }),
+        signal: AbortSignal.timeout(30_000),
+        body: JSON.stringify({ ...fields, requestId,
+          elapsedMs: Date.now() - startedAtRef.current, turnstileToken: turnstileToken || undefined }),
       });
-      const json = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        reference?: string;
-        error?: string;
-      };
-      if (!res.ok || !json.ok) {
-        if (res.status === 503) {
-          setSubmittedRef("local-preview");
-          window.scrollTo({ top: 0, behavior: "smooth" });
-          return;
-        }
-        setErrorMsg(
-          json.error ||
-            (isZh
-              ? "提交失败，请检查表单字段后重试。"
-              : "Unable to submit inquiry. Please verify your fields."),
-        );
-        if (widgetIdRef.current && window.turnstile) {
-          window.turnstile.reset(widgetIdRef.current);
-          setTurnstileToken("");
+      const json = await res.json().catch(() => null);
+      const receipt = confirmedReceipt(res, json, requestId);
+      if (!receipt) {
+        if (res.status === 422) {
+          const errors = json?.fieldErrors;
+          if (errors?.selection) setErrorMsg(isZh ? "无法确认关联产品，请更换或移除后重试。" : "Please change or remove the selected item and retry.");
+          else if (errors?.email) setErrorMsg(isZh ? "请检查电子邮箱地址。" : "Check your email address.");
+          else if (errors?.message) setErrorMsg(isZh ? "请检查需求描述的长度。" : "Please check the length of your message.");
+          else setErrorMsg(isZh ? "请检查姓名、公司及联系方式后重试。" : "Check your name, company and contact details.");
+        } else if (res.status === 403) {
+          setErrorMsg(isZh ? "请重新完成人机验证再提交。" : "Complete the security check and retry.");
+        } else if (res.status === 429) {
+          setErrorMsg(isZh ? "提交过快或次数过多，请稍后重试。" : "Please wait before trying again.");
+        } else {
+          setErrorMsg(isZh ? "暂时无法确认提交，填写内容已保留。请重试或发邮件联系我们。" : "We could not confirm receipt. Your entries are still here. Retry or email us.");
         }
         return;
       }
-      setSubmittedRef(json.reference || "recorded");
+      saved = true;
+      setTemporary(receipt.temporary);
+      setSubmittedRef(requestId);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
-      setErrorMsg(
-        isZh
-          ? "网络异常，请稍后重试或直接致电王经理/吴经理。"
-          : "Network error while sending inquiry. Please try again.",
-      );
+      setErrorMsg(isZh ? "网络异常，未能确认提交。请检查连接后重试或发邮件联系我们。"
+        : "Could not confirm receipt. Check your connection and retry, or email us.");
     } finally {
+      sending.current = false;
       setSubmitting(false);
+      if (!saved && widgetIdRef.current && window.turnstile) {
+        window.turnstile.reset(widgetIdRef.current);
+        setTurnstileToken("");
+      }
     }
   }
 
@@ -162,9 +179,9 @@ export function ModernContactForm({
         >
           <CheckIcon size={20} />
         </div>
-        <h2 className={styles.cardH3}>{ui.contactSuccessTitle}</h2>
+        <h2 className={styles.cardH3}>{temporary ? (isZh ? "本地测试记录已暂存" : "Saved in local test memory") : ui.contactSuccessTitle}</h2>
         <p className={styles.sectionLead} style={{ marginTop: 0 }}>
-          {ui.contactSuccessBody} ({activeTopic.label} · {fullName} ·{" "}
+          {temporary ? (isZh ? "仅供本地验收，重启后清除。" : "Test only. Cleared on restart.") : ui.contactSuccessBody} ({activeTopic[language]} · {fullName} ·{" "}
           <code>{submittedRef}</code>)
         </p>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 8 }}>
@@ -172,7 +189,12 @@ export function ModernContactForm({
             type="button"
             className={styles.pillPrimary}
             onClick={() => {
+              attempt.current = null;
               setSubmittedRef(null);
+              setQuantity("");
+              setSelection("");
+              setTopicId("other");
+              setRegionIndex(0);
               setFullName("");
               setCompany("");
               setEmail("");
@@ -185,8 +207,8 @@ export function ModernContactForm({
           >
             <span>{ui.contactAnotherCta}</span>
           </button>
-          <Link href="/new" className={styles.pillOutlineLight}>
-            <span>{ui.home}</span>
+          <Link href="/new/products" className={styles.pillOutlineLight}>
+            <span>{isZh ? "继续浏览产品" : "Browse products"}</span>
             <ArrowRightIcon size={18} />
           </Link>
         </div>
@@ -209,146 +231,149 @@ export function ModernContactForm({
         {ui.contactFormSub}
       </p>
 
-      <div
-        className={subStyles.inquiryTopicPills}
-        role="radiogroup"
-        aria-label={isZh ? "咨询类型" : "Inquiry topic"}
-      >
-        {topics.map((item, idx) => {
-          const active = idx === topicIdx;
-          return (
-            <button
-              key={item.label}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              className={`${subStyles.topicPillBtn} ${
-                active ? subStyles.topicPillBtnActive : ""
-              }`}
-              onClick={() => setTopicIdx(idx)}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className={subStyles.formRowTwo}>
-        <div className={subStyles.wtbField}>
-          <label htmlFor="nf-name" className={subStyles.wtbLabel}>
-            {isZh ? "您的姓名 *" : "Full name *"}
-          </label>
-          <input
-            id="nf-name"
-            type="text"
-            required
-            minLength={2}
-            className={subStyles.wtbInput}
-            placeholder={isZh ? "例如：张工" : "Alex Chen"}
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-          />
+      <fieldset disabled={submitting} className={subStyles.inquiryInputs}>
+        <div
+          className={subStyles.inquiryTopicPills}
+          role="group"
+          aria-label={isZh ? "咨询类型" : "Inquiry topic"}
+        >
+          {topics.map((item) => {
+            const active = item.id === topicId;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={active}
+                className={`${subStyles.topicPillBtn} ${
+                  active ? subStyles.topicPillBtnActive : ""
+                }`}
+                onClick={() => setTopicId(item.id)}
+              >
+                {item[language]}
+              </button>
+            );
+          })}
         </div>
 
-        <div className={subStyles.wtbField}>
-          <label htmlFor="nf-company" className={subStyles.wtbLabel}>
-            {isZh ? "单位 / 企业名称" : "Company / Organization"}
+        <div className={`${subStyles.wtbField} ${subStyles.formFieldFull}`}>
+          <label htmlFor="nf-subject" className={subStyles.wtbLabel}>
+            {isZh ? "关联产品或解决方案" : "Product or solution"}
           </label>
-          <input
-            id="nf-company"
-            type="text"
-            className={subStyles.wtbInput}
-            placeholder={isZh ? "例如：某化工/能源集团" : "Industrial Process Plant Ltd."}
-            value={company}
-            onChange={(e) => setCompany(e.target.value)}
-          />
-        </div>
-      </div>
-
-      <div className={subStyles.formRowTwo}>
-        <div className={subStyles.wtbField}>
-          <label htmlFor="nf-email" className={subStyles.wtbLabel}>
-            {isZh ? "工作邮箱 *" : "Work email *"}
-          </label>
-          <input
-            id="nf-email"
-            type="email"
-            required
-            className={subStyles.wtbInput}
-            placeholder="engineer@company.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </div>
-
-        <div className={subStyles.wtbField}>
-          <label htmlFor="nf-phone" className={subStyles.wtbLabel}>
-            {isZh ? "联系电话 / 微信" : "Telephone"}
-          </label>
-          <input
-            id="nf-phone"
-            type="tel"
-            className={subStyles.wtbInput}
-            placeholder="+86 138 ..."
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
-        </div>
-      </div>
-
-      <div className={subStyles.formFieldFull}>
-        <div className={subStyles.wtbField}>
-          <label htmlFor="nf-region" className={subStyles.wtbLabel}>
-            {isZh ? "所在大区 / 国家" : "Region"}
-          </label>
-          <select
-            id="nf-region"
-            className={subStyles.wtbSelect}
-            value={region}
-            onChange={(e) => setRegion(e.target.value)}
-          >
-            <option value={isZh ? "中国区" : "China / Asia-Pacific"}>
-              {isZh ? "中国区（华东/华北/华南/西南/西北）" : "China / Asia-Pacific"}
-            </option>
-            <option value={isZh ? "东南亚" : "Southeast Asia"}>
-              {isZh ? "东南亚" : "Southeast Asia"}
-            </option>
-            <option value={isZh ? "欧洲" : "Europe"}>
-              {isZh ? "欧洲" : "Europe"}
-            </option>
-            <option value={isZh ? "中东与非洲" : "Middle East and Africa"}>
-              {isZh ? "中东与非洲" : "Middle East and Africa"}
-            </option>
-            <option value={isZh ? "美洲" : "Americas"}>
-              {isZh ? "美洲" : "Americas"}
-            </option>
+          <select id="nf-subject" className={subStyles.wtbSelect} value={selection}
+            onChange={event => setSelection(event.target.value)}>
+            <option value="">{isZh ? "不关联产品或方案" : "No product or solution selected"}</option>
+            {options.map(item => {
+              const id = `${item.kind}:${item.key}`;
+              return <option key={id} value={id}>{item.kind === "model" ? `${item.key} · ` : ""}{item.name}</option>;
+            })}
           </select>
+          {unavailable && !selection && <p role="status">{isZh ? "原关联项当前不可用，可重新选择或直接留言。" : "The original item is unavailable. Choose another or send a general inquiry."}</p>}
+          {subject && <button className={subStyles.clearSubject} type="button" onClick={() => setSelection("")}>
+            {isZh ? "移除关联" : "Remove selection"}
+          </button>}
         </div>
-      </div>
 
-      <div className={subStyles.formFieldFull}>
-        <div className={subStyles.wtbField}>
-          <label htmlFor="nf-message" className={subStyles.wtbLabel}>
-            {isZh
-              ? "监测设备类型、测点数、防爆区域或过程仪表选型需求 *"
-              : "Equipment list, monitoring points, Ex zone, or sensor specifications *"}
-          </label>
-          <textarea
-            id="nf-message"
-            required
-            minLength={10}
-            className={subStyles.formTextarea}
-            placeholder={
-              isZh
-                ? "请填写设备类型（如化工机泵/风机/选煤筛）、预计测点数（如 8/15/30 点试点）、防爆等级或量程接口需求..."
-                : "Tell us about your rotating machinery, explosion-proof zone (Zone 0/1/20), wireless protocol (4G CAT1 / LoRa), or process range..."
-            }
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-          />
+        <div className={subStyles.formRowTwo}>
+          <div className={subStyles.wtbField}>
+            <label htmlFor="nf-name" className={subStyles.wtbLabel}>
+              {isZh ? "您的姓名 *" : "Full name *"}
+            </label>
+            <input
+              id="nf-name" maxLength={80}
+              type="text"
+              required
+              minLength={2}
+              className={subStyles.wtbInput}
+              placeholder={isZh ? "例如：张工" : "Alex Chen"}
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+            />
+          </div>
+
+          <div className={subStyles.wtbField}>
+            <label htmlFor="nf-company" className={subStyles.wtbLabel}>
+              {isZh ? "单位 / 企业名称" : "Company / Organization"}
+            </label>
+            <input
+              id="nf-company" maxLength={120}
+              type="text"
+              className={subStyles.wtbInput}
+              placeholder={isZh ? "例如：某化工/能源集团" : "Industrial Process Plant Ltd."}
+              value={company}
+              onChange={(e) => setCompany(e.target.value)}
+            />
+          </div>
         </div>
-      </div>
 
+        <div className={subStyles.formRowTwo}>
+          <div className={subStyles.wtbField}>
+            <label htmlFor="nf-email" className={subStyles.wtbLabel}>
+              {isZh ? "工作邮箱 *" : "Work email *"}
+            </label>
+            <input
+              id="nf-email" maxLength={160}
+              type="email"
+              required
+              className={subStyles.wtbInput}
+              placeholder="engineer@company.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+
+          <div className={subStyles.wtbField}>
+            <label htmlFor="nf-phone" className={subStyles.wtbLabel}>
+              {isZh ? "联系电话 / 微信" : "Telephone"}
+            </label>
+            <input
+              id="nf-phone" maxLength={40}
+              type="tel"
+              className={subStyles.wtbInput}
+              placeholder="+86 138 ..."
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className={subStyles.formRowTwo}>
+          <div className={subStyles.wtbField}>
+            <label htmlFor="nf-region" className={subStyles.wtbLabel}>{isZh ? "所在大区 / 国家" : "Region"}</label>
+            <select id="nf-region" className={subStyles.wtbSelect} value={regionIndex}
+              onChange={event => setRegionIndex(Number(event.target.value))}>
+              {regions.map((region, i) => <option key={i} value={i}>{region}</option>)}
+            </select>
+          </div>
+          <div className={subStyles.wtbField}>
+            <label htmlFor="nf-quantity" className={subStyles.wtbLabel}>{isZh ? "预计采购数量" : "Estimated quantity"}</label>
+            <input id="nf-quantity" className={subStyles.wtbInput} maxLength={60} value={quantity}
+              onChange={event => setQuantity(event.target.value)} />
+          </div>
+        </div>
+
+        <div className={subStyles.formFieldFull}>
+          <div className={subStyles.wtbField}>
+            <label htmlFor="nf-message" className={subStyles.wtbLabel}>
+              {isZh
+                ? "监测设备类型、测点数、防爆区域或过程仪表选型需求 *"
+                : "Equipment list, monitoring points, Ex zone, or sensor specifications *"}
+            </label>
+            <textarea
+              id="nf-message" maxLength={3500}
+              required
+              minLength={10}
+              className={subStyles.formTextarea}
+              placeholder={
+                isZh
+                  ? "请填写设备类型（如化工机泵/风机/选煤筛）、预计测点数（如 8/15/30 点试点）、防爆等级或量程接口需求..."
+                  : "Tell us about your rotating machinery, explosion-proof zone (Zone 0/1/20), wireless protocol (4G CAT1 / LoRa), or process range..."
+              }
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+            />
+          </div>
+        </div>
+      </fieldset>
       {TURNSTILE_SITE_KEY && (
         <div style={{ marginBottom: 16 }}>
           <div ref={widgetRef} />
@@ -367,12 +392,12 @@ export function ModernContactForm({
             fontSize: 13,
           }}
         >
-          {errorMsg}
+          {errorMsg} <a href={`mailto:${emailAddress}`}>{emailAddress}</a>
         </p>
       )}
 
       <button type="submit" className={styles.pillPrimary} disabled={submitting}>
-        <span>{submitting ? ui.contactSubmitting : ui.contactSubmit}</span>
+        <span>{submitting ? ui.contactSubmitting : errorMsg ? (isZh ? "重新提交" : "Retry") : ui.contactSubmit}</span>
         <ArrowRightIcon size={18} />
       </button>
     </form>

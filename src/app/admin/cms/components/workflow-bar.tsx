@@ -23,7 +23,8 @@ interface WorkflowBarProps {
   lastPurgeNote?: string | null;
   onSaveDraft: () => Promise<CmsDocumentDetail | null | void>;
   onDiscardDraft: () => Promise<unknown>;
-  onSubmitReview: () => Promise<unknown>;
+  onListingChange?: (listed: boolean) => Promise<unknown>;
+  onSubmitReview: (freshDoc?: CmsDocumentDetail) => Promise<unknown>;
   onPublish: (directFromDraft?: boolean, freshDoc?: CmsDocumentDetail) => Promise<unknown>;
   onSchedule?: (scheduledAt: string | null) => Promise<unknown>;
   onReject: (reason: string) => Promise<unknown>;
@@ -45,6 +46,7 @@ export function WorkflowBar({
   lastPurgeNote,
   onSaveDraft,
   onDiscardDraft,
+  onListingChange,
   onSubmitReview,
   onPublish,
   onSchedule,
@@ -90,17 +92,27 @@ export function WorkflowBar({
   async function handleOneClickSubmit() {
     if (dirty) {
       const saved = await onSaveDraft();
-      if (!saved) return;
+      if (saved) await onSubmitReview(saved);
+      return;
     }
     await onSubmitReview();
   }
 
   const moreItems: MenuProps["items"] = [];
+  if (isPublisher && onListingChange && doc.published && !doc.archived) {
+    moreItems.push({
+      key: "listing",
+      label: doc.listed ? "下架当前页面" : "重新上架已发布版本",
+      disabled: busy || dirty,
+      danger: doc.listed,
+      onClick: () => void onListingChange(!doc.listed),
+    });
+  }
   if (hasDraft && !isPendingReview) {
     moreItems.push({
       key: "submit",
       label: "提交审核队列",
-      onClick: () => void onSubmitReview(),
+      onClick: () => void handleOneClickSubmit(),
     });
     moreItems.push({
       key: "discard",
@@ -140,7 +152,7 @@ export function WorkflowBar({
       <div className={styles.workflowBar}>
         <div className={styles.workflowStatus}>
           <span className={`${styles.statusDot} ${statusInfo.dot}`} />
-          <span>{statusInfo.text}</span>
+          <span>{doc.published && !doc.listed ? "已下架" : statusInfo.text}</span>
           {doc.scheduledAt && (
             <Tooltip
               title={`已计划于 ${new Date(doc.scheduledAt).toLocaleString("zh-CN")} 自动上线`}

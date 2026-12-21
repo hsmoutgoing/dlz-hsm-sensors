@@ -1,8 +1,8 @@
 # HSM Sensor — English site
 
-Production build of `hsm.caraicrm.com`. Next.js 16 (App Router), React 19,
-Tailwind v4, TypeScript. Content lives in typed TypeScript modules; there is
-no CMS.
+Production build of `www.hsmsensor.com`. Next.js 16 (App Router), React 19,
+Tailwind v4, TypeScript. The existing site remains at `/`; the bilingual
+version at `/new` uses the CMS and is not indexed until launch.
 
 ## Running it
 
@@ -30,28 +30,37 @@ or renaming a product, or the old-site redirects will drift.
 | `/resources` | Output-signal and level-principle references, IP ratings |
 | `/contact` | RFQ form, prefilled when arriving from a product page |
 | `/blog`, `/blog/[slug]` | English selection notes, worked examples, linked models and model-specific RFQs |
-| `/admin`, `/admin/inquiries` | Password-gated Ant Design inquiry queue, search, filters, details and status changes |
-| `/admin/catalogue` | Prepare and download a new-product draft for review; no direct production writes |
+| `/new/contact` | Enquiry form with optional published model, product line or industry and quantity |
+| `/admin/catalogue/account` | Shared sign-in for catalogue, CMS and enquiries; production publishers require TOTP |
+| `/admin`, `/admin/catalogue` | Product drafts, review, approval and listing |
+| `/admin/cms` | Site content editing, review and publication |
+| `/admin/inquiries` | Publisher-only enquiry search, filters, details and status changes |
 | `/privacy`, `/terms` | Legal |
 
 Contact includes an opt-in map; About includes a captioned catalogue introduction. The HWS10 page includes an interactive, explicitly non-dimensional schematic. See [release and intake guidance](docs/design-plan/catalogue-release.md).
 
 ## Enquiries
 
-`POST /api/inquiries` validates with Zod, drops honeypot and too-fast
-submissions, rate-limits per IP, stores the record, then notifies by email
-and WhatsApp. Notification failures never lose an inquiry — the record is
-written first and delivery is best effort.
+`POST /api/inquiries` validates with Zod, discards honeypot submissions, returns
+429 for too-fast submissions and rate-limits per IP. For optional Turnstile,
+configure both `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET` or neither.
 
-Storage is Supabase over PostgREST (`fetch`, no client library). Create the
-table with `docs/inquiries.sql`. **Without `SUPABASE_URL` and
-`SUPABASE_SERVICE_ROLE_KEY` the site still runs**, holding submissions in
-memory; `/admin/inquiries` says so explicitly rather than pretending they
-were saved.
+Create `public.inquiries` with [the inquiry SQL](docs/inquiries.sql). Production
+requires server-only `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; if storage
+is unavailable or unconfirmed the endpoint returns 503. Only development and
+tests may use temporary in-process storage without these settings. Temporary
+records are lost on restart and do not trigger notifications.
 
-All credentials are server-only. Nothing prefixed `NEXT_PUBLIC_` is secret.
-`ADMIN_PASSWORD` must be at least 12 characters or the admin list stays
-closed.
+Both forms reuse the request UUID for unchanged retries in the same form and
+require a matching receipt. PostgREST ignores duplicate primary keys, then the
+server verifies the stored fields before acknowledging a retry. Email and
+WhatsApp alerts are best effort, only after a new durable insert. The new
+form resolves published model, series and industry references on the server.
+
+See [shared administration access](docs/catalogue-p0-access.md) for sign-in,
+roles, and session settings. Never put secrets in `NEXT_PUBLIC_` variables.
+See [CMS deployment and rollout](docs/cloudflare-cms-setup.md) for the safe
+deployment order, database migration and private PDF storage setup.
 
 ## Content rules
 

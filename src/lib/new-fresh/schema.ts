@@ -118,7 +118,7 @@ export interface StoriesGridBlock {
   readonly heading: string;
   readonly cta: CtaLink;
   readonly featured: StoryItem;
-  readonly secondary: readonly [StoryItem, StoryItem];
+  readonly secondary: readonly StoryItem[];
 }
 
 export interface NewsItem {

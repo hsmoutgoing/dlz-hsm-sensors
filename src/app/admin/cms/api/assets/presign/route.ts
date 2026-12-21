@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCmsActor } from "@/lib/cms/auth";
-import { createR2PresignedPutUrl, getR2Object } from "@/lib/cms/cloudflare-r2";
+import { validPdf } from "@/lib/cms/documents";
+import { createR2PresignedPutUrl, deleteR2Object, getR2Object, putR2Object, getCloudflareR2Config } from "@/lib/cms/cloudflare-r2";
 import { inspectImageDimensions } from "@/lib/cms/media";
 import { CmsStoreError, createCmsAssetRecord } from "@/lib/cms/store";
 import type { CmsAssetKind } from "@/lib/cms/types";
@@ -60,12 +61,15 @@ export async function POST(request: Request) {
   }
 
   const id = randomUUID();
-  const objectKey = `cms/originals/${spec.kind}/${id}.${spec.ext}`;
-  const target = createR2PresignedPutUrl({
-    key: objectKey,
-    contentType,
-    expiresInSeconds: 900,
-  });
+  const folder = spec.kind === "document" ? "uploads" : "originals";
+  const objectKey = `cms/${folder}/${spec.kind}/${id}.${spec.ext}`;
+  let target;
+  try {
+    target = createR2PresignedPutUrl({ key: objectKey, contentType, expiresInSeconds: 900 });
+  } catch {
+    const error = spec.kind === "document" ? "请检查私有文档存储桶配置" : "请检查媒体存储桶配置";
+    return NextResponse.json({ ok: false, error }, { status: 503 });
+  }
 
   return NextResponse.json({
     ok: true,
@@ -120,6 +124,22 @@ export async function PUT(request: Request) {
   }
 
   try {
+    const spec = ALLOWED_DIRECT[body.contentType];
+    const folder = body.kind === "document" ? "uploads" : "originals";
+    const config = getCloudflareR2Config();
+    if (!spec || spec.kind !== body.kind || !/^[a-f0-9-]{36}$/.test(body.assetId) ||
+        body.objectKey !== `cms/${folder}/${spec.kind}/${body.assetId}.${spec.ext}`) {
+      throw new CmsStoreError("上传信息与文件不一致");
+    }
+    let objectKey = body.objectKey;
+    if (body.kind === "document") {
+      const file = await getR2Object(objectKey);
+      if (!file || !validPdf(file.body) || file.body.length !== body.bytes || file.body.length > spec.maxBytes) {
+        throw new CmsStoreError("PDF 文件缺失、损坏或大小不符");
+      }
+      objectKey = "cms/originals/document/" + randomUUID() + ".pdf";
+      await putR2Object(objectKey, file.body, "application/pdf");
+    }
     let width: number | null = null;
     let height: number | null = null;
     if (body.kind === "image") {
@@ -142,13 +162,14 @@ export async function PUT(request: Request) {
       focalX: body.focalX ?? 0.5,
       focalY: body.focalY ?? 0.5,
       altDefault: body.altDefault || body.filename || "",
-      storageProvider: body.provider,
-      objectKey: body.objectKey,
-      publicUrl: body.publicUrl ?? null,
-      visibility: "public",
+      storageProvider: config ? "cloudflare-r2" : "local-r2",
+      objectKey,
+      publicUrl: config?.publicUrl && body.kind !== "document" ? config.publicUrl + "/" + objectKey : null,
+      visibility: body.kind === "document" ? "private" : "public",
       actor,
     });
 
+    if (body.kind === "document") await deleteR2Object(body.objectKey).catch(() => undefined);
     return NextResponse.json({ ok: true, asset }, { status: 201 });
   } catch (err) {
     const status = err instanceof CmsStoreError ? err.status : 500;

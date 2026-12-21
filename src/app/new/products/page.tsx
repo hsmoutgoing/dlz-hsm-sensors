@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   getPublishedHomeData,
-  getPublishedProductLine,
+  getPublishedProductLines,
   resolveNewFreshLocale,
 } from "@/lib/cms/loader";
 import { listAvailableCatalogueSkus } from "@/lib/cms/pim-bridge";
@@ -17,14 +17,6 @@ import { SubHeroVideo } from "../components/sub-hero-video";
 import { ProductsCatalogueShowcase } from "./products-showcase";
 
 export const dynamic = "force-dynamic";
-
-const FLAGSHIP_SLUGS = [
-  "gofa",
-  "emax-3",
-  "azipod",
-  "genix",
-  "digital-powertrain",
-] as const;
 
 const FLAGSHIP_BADGES: Record<string, { en: readonly string[]; zh: readonly string[] }> = {
   gofa: {
@@ -44,8 +36,8 @@ const FLAGSHIP_BADGES: Record<string, { en: readonly string[]; zh: readonly stri
     zh: ["FFT / 包络谱", "APEF 自适应降噪", "AI 大模型诊断", "公有云 / 本地私有化"],
   },
   "digital-powertrain": {
-    en: ["66 Process SKUs", "100 kV Fiber Temp", "0.06s Laser CH4", "316L / PTFE"],
-    zh: ["66 款成熟仪表", "100 kV 荧光光纤", "0.06s 激光甲烷", "316L / PTFE 定制"],
+    en: ["100 kV Fiber Temp", "0.06s Laser CH4", "316L / PTFE"],
+    zh: ["100 kV 荧光光纤", "0.06s 激光甲烷", "316L / PTFE 定制"],
   },
 };
 
@@ -175,11 +167,14 @@ export default async function ProductsHubPage({
   const ui = getNewFreshUiDict(locale);
   const isZh = locale === "zh";
 
-  const [homeData, catalogueSkus, ...flagships] = await Promise.all([
+  const [homeData, catalogueSkus, flagships] = await Promise.all([
     getPublishedHomeData(locale),
     listAvailableCatalogueSkus(locale),
-    ...FLAGSHIP_SLUGS.map((slug) => getPublishedProductLine(slug, locale)),
+    getPublishedProductLines(locale),
   ]);
+
+  const paths = new Set(flagships.map(item => "/new/products/" + item.slug));
+  const matrix = WIRELESS_MATRIX.rows.filter(row => paths.has(row.href));
 
   return (
     <NewFreshShell
@@ -201,7 +196,7 @@ export default async function ProductsHubPage({
         <SubHeroVideo
           videoSrc="https://hsm-media.caraicrm.com/videos/vid-prod-showcase.mp4"
           posterSrc="https://hsm-media.caraicrm.com/tier1/home-tech-process.jpg"
-          alt={isZh ? "海思迈传感全栈工业产品矩阵" : "HSM Sensors full-stack industrial portfolio"}
+          alt={isZh ? "海思迈传感全栈工业产品矩阵" : "HSM Sensor full-stack industrial portfolio"}
         />
         <div className={subStyles.subHeroScrim} />
         <div className={subStyles.subHeroContent}>
@@ -214,16 +209,16 @@ export default async function ProductsHubPage({
           </h1>
           <p className={subStyles.subHeroSubtitle}>
             {isZh
-              ? "5 大旗舰无线温振与 AI 诊断系统 · 66 款厦门原厂工业过程仪表 · CQC 气尘双本安防爆认证"
-              : "5 Flagship Wireless PHM & AI Systems · 66 Xiamen Factory Process Sensors · CQC Dual Gas & Dust Ex ia Certified"}
+              ? `${flagships.length} 大旗舰无线温振与 AI 诊断系统 · ${catalogueSkus.length} 款厦门原厂工业过程仪表 · CQC 气尘双本安防爆认证`
+              : `${flagships.length} Flagship Wireless PHM & AI Systems · ${catalogueSkus.length} Xiamen Factory Process Sensors · CQC Dual Gas & Dust Ex ia Certified`}
           </p>
           <div className={subStyles.heroPillStrip}>
-            <a href="#flagship-systems" className={styles.pillPrimary}>
-              <span>{isZh ? "5 大旗舰无线与 AI 系统" : "5 Flagship Systems"}</span>
+            {flagships.length > 0 && <a href="#flagship-systems" className={styles.pillPrimary}>
+              <span>{isZh ? `${flagships.length} 大旗舰无线与 AI 系统` : `${flagships.length} Flagship Systems`}</span>
               <ArrowRightIcon size={18} />
-            </a>
+            </a>}
             <a href="#catalogue-66" className={styles.pillOutlineDark}>
-              <span>{isZh ? "浏览 66 款工业过程仪表" : "Browse 66-SKU Catalogue"}</span>
+              <span>{isZh ? `浏览 ${catalogueSkus.length} 款工业过程仪表` : `Browse ${catalogueSkus.length}-SKU Catalogue`}</span>
               <ArrowRightIcon size={18} />
             </a>
             <Link href="/new/contact" className={styles.pillOutlineDark}>
@@ -234,8 +229,7 @@ export default async function ProductsHubPage({
         </div>
       </section>
 
-      {/* 2. Five Flagship Systems Visual Showcase */}
-      <section
+      {flagships.length > 0 && <section
         id="flagship-systems"
         className={subStyles.flagshipHubSection}
         aria-labelledby="nf-flagship-systems-h2"
@@ -250,12 +244,12 @@ export default async function ProductsHubPage({
               className={styles.sectionH2}
               style={{ marginTop: 10 }}
             >
-              {isZh ? "五大旗舰产品系统" : "FIVE FLAGSHIP PRODUCT LINES"}
+              {isZh ? "旗舰产品系列" : "FLAGSHIP PRODUCT LINES"}
             </h2>
             <p className={styles.sectionLead}>
               {isZh
-                ? "从 24 kHz 宽频 4G CAT1 传感器、2 km 私有 LoRa 五合一节点、分体高振铠装探头，到 HSM IEM-Cloud 工业 AI 诊断平台与 66 款成熟过程仪表，全链路自主研发与标定交付。"
-                : "From 24 kHz 4G CAT1 direct-to-cloud sensors, 2 km LoRa 5-in-1 kits, and armored split probes to HSM IEM-Cloud AI diagnostics and 66 process instruments — engineered and calibrated in Xiamen."}
+                ? `从 24 kHz 宽频 4G CAT1 传感器、2 km 私有 LoRa 五合一节点、分体高振铠装探头，到 HSM IEM-Cloud 工业 AI 诊断平台与 ${catalogueSkus.length} 款成熟过程仪表，全链路自主研发与标定交付。`
+                : `From 24 kHz 4G CAT1 direct-to-cloud sensors, 2 km LoRa 5-in-1 kits, and armored split probes to HSM IEM-Cloud AI diagnostics and ${catalogueSkus.length} process instruments — engineered and calibrated in Xiamen.`}
             </p>
           </Reveal>
 
@@ -307,10 +301,9 @@ export default async function ProductsHubPage({
             })}
           </div>
         </div>
-      </section>
+      </section>}
 
-      {/* 3. Wireless Vibration-Temperature Model Comparison Matrix */}
-      <section
+      {matrix.length > 0 && <section
         id="model-matrix"
         className={subStyles.modelMatrixBand}
         aria-labelledby="nf-model-matrix-h2"
@@ -343,7 +336,7 @@ export default async function ProductsHubPage({
                 </tr>
               </thead>
               <tbody>
-                {WIRELESS_MATRIX.rows.map((row) => {
+                {matrix.map((row) => {
                   const cells = isZh ? row.zh : row.en;
                   return (
                     <tr key={cells[0]}>
@@ -365,13 +358,12 @@ export default async function ProductsHubPage({
             </table>
           </div>
         </div>
-      </section>
+      </section>}
 
-      {/* 4. Interactive Live 66-SKU Industrial Sensor Showcase */}
       <ProductsCatalogueShowcase models={catalogueSkus} locale={locale} />
 
       {/* 5. Direct Factory Contact Strip */}
-      <ContactCards data={homeData.contact} />
+      {homeData && !homeData.hiddenBlocks?.includes("contact") && <ContactCards data={homeData.contact} />}
     </NewFreshShell>
   );
 }

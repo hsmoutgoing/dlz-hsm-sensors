@@ -1,5 +1,6 @@
 import {
   getPublishedPartners,
+  getPublishedChrome,
   resolveNewFreshLocale,
 } from "@/lib/cms/loader";
 import { globalSubNavLinks } from "@/lib/new-fresh/subpages-data";
@@ -17,7 +18,7 @@ export default async function WhereToBuyPage({
   const sp = await searchParams;
   const locale = await resolveNewFreshLocale(sp.lang);
   const ui = getNewFreshUiDict(locale);
-  const partners = await getPublishedPartners(locale);
+  const [partners, { theme }] = await Promise.all([getPublishedPartners(locale), getPublishedChrome(locale)]);
 
   return (
     <NewFreshShell
@@ -34,7 +35,7 @@ export default async function WhereToBuyPage({
         { label: ui.whereToBuy },
       ]}
     >
-      <ChannelPartnerLocator partners={partners} locale={locale} />
+      <ChannelPartnerLocator logo={theme.logoSrc} partners={partners} locale={locale} />
     </NewFreshShell>
   );
 }

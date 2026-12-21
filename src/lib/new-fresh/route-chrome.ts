@@ -62,24 +62,31 @@ const STORY_ZH_TITLES: Record<string, string> = {
 export function resolveNewFreshChrome(
   pathname: string,
   locale: CmsSiteLocale = "en",
+  routes?: Record<string, string>,
+  brand?: string,
 ): ResolvedNewFreshChrome {
   const clean = pathname.replace(/\/+$/, "") || "/new";
   const ui = getNewFreshUiDict(locale);
   const isZh = locale === "zh";
 
+  const storyPath = routes ? Object.keys(routes).find(path => path.startsWith("/new/stories/")) : "/new/stories/workforce-for-energy-resilience";
+  if (routes && /^\/new\/(products|areas|industries|news|stories)\//.test(clean) && !routes[clean]) return {};
   const globalLinks = [
     { key: "about", label: ui.aboutUs, href: "/new/engineered-to-outrun" },
     { key: "industries", label: ui.industries, href: "/new/industries" },
     { key: "products", label: ui.products, href: "/new/products" },
-    { key: "stories", label: ui.stories, href: "/new/stories/workforce-for-energy-resilience" },
+    { key: "stories", label: ui.stories, href: storyPath ?? "/new/media" },
     { key: "media", label: ui.newsMedia, href: "/new/media" },
     { key: "wtb", label: ui.whereToBuy, href: "/new/where-to-buy" },
   ];
 
   const makeGlobalSubNav = (activeKey: string, pageTitleBar?: string): HeaderSubNavConfig => ({
-    sectionTitle: ui.brandShort,
+    sectionTitle: brand ?? ui.brandShort,
     sectionHref: "/new",
-    links: globalLinks.map((item) => ({
+    links: globalLinks.filter(item => {
+      if (item.key === "stories") return Boolean(storyPath);
+      return item.key !== "about" || !routes || Boolean(routes[item.href]);
+    }).map((item) => ({
       label: item.label,
       href: item.href,
       active: item.key === activeKey,
@@ -104,7 +111,7 @@ export function resolveNewFreshChrome(
   if (clean.startsWith("/new/industries/")) {
     const slug = clean.slice("/new/industries/".length);
     const data = getIndustryDetail(slug);
-    const label = isZh ? INDUSTRY_ZH_NAMES[slug] ?? data.name : data.name;
+    const label = (isZh && INDUSTRY_ZH_NAMES[slug]) || routes?.[clean] || data.name;
     return {
       subNav: makeGlobalSubNav("industries"),
       breadcrumbs: [
@@ -118,13 +125,13 @@ export function resolveNewFreshChrome(
   if (clean.startsWith("/new/areas/")) {
     const slug = clean.slice("/new/areas/".length);
     const area = getBusinessArea(slug);
-    const areaLabel = isZh ? AREA_ZH_NAMES[slug] ?? area.name : area.name;
+    const areaLabel = (isZh && AREA_ZH_NAMES[slug]) || routes?.[clean] || area.name;
     return {
       subNav: {
         sectionTitle: areaLabel,
-        sectionHref: `/new/areas/${area.slug}`,
+        sectionHref: clean,
         links: [
-          { label: ui.products, href: area.offerings[0]?.href ?? "/new/products/gofa", active: true },
+          { label: ui.products, href: "/new/products", active: true },
           { label: ui.industries, href: "/new/industries" },
           { label: ui.newsMedia, href: "/new/media" },
           { label: ui.whereToBuy, href: "/new/where-to-buy" },
@@ -153,7 +160,7 @@ export function resolveNewFreshChrome(
     const product = getProductLine(slug);
     const areaSlug = product.areaHref.split("/").pop() ?? "electrification";
     const areaLabel = isZh ? AREA_ZH_NAMES[areaSlug] ?? product.areaName : product.areaName;
-    const shortTitle = isZh ? PRODUCT_ZH_SHORT[slug] ?? product.shortTitle : product.shortTitle;
+    const shortTitle = (isZh && PRODUCT_ZH_SHORT[slug]) || routes?.[clean] || product.shortTitle;
     return {
       subNav: {
         sectionTitle: areaLabel,
@@ -177,12 +184,12 @@ export function resolveNewFreshChrome(
   if (clean.startsWith("/new/stories/")) {
     const slug = clean.slice("/new/stories/".length);
     const story = getStoryArticle(slug);
-    const title = isZh ? STORY_ZH_TITLES[slug] ?? story.title : story.title;
+    const title = (isZh && STORY_ZH_TITLES[slug]) || routes?.[clean] || story.title;
     return {
       subNav: makeGlobalSubNav("stories", title),
       breadcrumbs: [
         { label: ui.home, href: "/new" },
-        { label: ui.stories, href: "/new/stories/workforce-for-energy-resilience" },
+        { label: ui.stories, href: storyPath ?? "/new/media" },
         { label: title },
       ],
     };
@@ -206,7 +213,7 @@ export function resolveNewFreshChrome(
       breadcrumbs: [
         { label: ui.home, href: "/new" },
         { label: ui.newsMedia, href: "/new/media" },
-        { label: isZh ? "新闻详情" : pr.title },
+        { label: isZh ? "新闻详情" : routes?.[clean] ?? pr.title },
       ],
     };
   }

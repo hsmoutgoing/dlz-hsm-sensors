@@ -67,7 +67,9 @@ export function NewFreshHeader({
         setOverlay("none");
         // Navigate to clean pathname without stale ?lang= override and refresh Server Components
         if (typeof window !== "undefined" && window.location.search.includes("lang=")) {
-          window.location.assign(pathname);
+          const params = new URLSearchParams(window.location.search);
+          params.delete("lang");
+          router.replace(`${pathname}${params.size ? `?${params}` : ""}${window.location.hash}`, { scroll: false });
         } else {
           router.refresh();
         }

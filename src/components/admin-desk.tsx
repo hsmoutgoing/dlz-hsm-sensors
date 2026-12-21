@@ -1,10 +1,10 @@
 "use client";
 
-import { Alert, Button, ConfigProvider } from "antd";
+import { Button, ConfigProvider } from "antd";
 import zhCN from 'antd/locale/zh_CN';
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { signOutCatalogueAction } from "@/app/admin/catalogue/account/actions";
 import { useTranslations } from "@/lib/i18n/client";
 import styles from "@/app/admin/desk.module.css";
 
@@ -14,12 +14,9 @@ const links = [
   { href: "/admin/cms", name: "官网内容 CMS" },
 ];
 
-export function AdminDesk({ signedIn, children }: { signedIn: boolean; children: React.ReactNode }) {
+export function AdminDesk({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const tx = useTranslations();
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
-
   // Full-bleed live preview iframe for /admin/cms split-screen composer
   if (pathname?.startsWith("/admin/cms/preview")) {
     return <>{children}</>;
@@ -107,19 +104,6 @@ export function AdminDesk({ signedIn, children }: { signedIn: boolean; children:
     );
   }
 
-  async function signOut() {
-    setBusy(true);
-    setFailed(false);
-    try {
-      const response = await fetch("/api/admin/session", { method: "DELETE" });
-      if (!response.ok) throw new Error();
-      window.location.replace("/admin");
-    } catch {
-      setFailed(true);
-      setBusy(false);
-    }
-  }
-
   return <ConfigProvider locale={zhCN} theme={{ token: {
     colorPrimary: "#155783", colorText: "#182e3d", colorTextSecondary: "#506473",
     colorBorder: "#b5c5ce", borderRadius: 4, controlHeight: 38,
@@ -130,13 +114,12 @@ export function AdminDesk({ signedIn, children }: { signedIn: boolean; children:
       <div className={styles.inner}>
       <div className={styles.topline}>
         <span className={styles.deskName}>{tx("HSM workbench")}</span>
-        {signedIn && !pathname.startsWith('/admin/catalogue') && <>
+        {pathname === '/admin/inquiries' && <>
           <nav aria-label={tx("Admin navigation")} className={styles.nav}>{links.map(({ href, name }) =>
             <Link key={href} href={href} prefetch={false} aria-current={pathname === href ? "page" : undefined}>{tx(name)}</Link>)}</nav>
-          <Button size="small" loading={busy} onClick={signOut}>{tx("Sign out")}</Button>
+          <form action={signOutCatalogueAction}><Button size="small" htmlType="submit">退出登录</Button></form>
         </>}
       </div>
-      {failed && <Alert showIcon type="error" title={tx("Could not sign out. Check your connection and try again.")} />}
       <div id="admin-main" tabIndex={-1}>{children}</div>
     </div></div>
   </ConfigProvider>;

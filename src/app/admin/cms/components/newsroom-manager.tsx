@@ -30,6 +30,7 @@ import {
   SlidersIcon,
 } from "./cms-icons";
 import { MediaSlotPicker } from "./media-slot-picker";
+import { DownloadEditor } from "./download-editor";
 import { useCmsDocument } from "./use-cms-document";
 import { WorkflowBar } from "./workflow-bar";
 
@@ -132,7 +133,7 @@ export function NewsroomManager({ actor }: { actor: CmsActor }) {
         paragraphs: [
           newExcerpt.trim() || "Detailed article content managed in HSM CMS.",
         ],
-        downloads: [{ label: "Press Release Package (PDF)", size: "480 KB" }],
+        downloads: [],
         featuredOnHome: true,
         featuredRank: 1,
       };
@@ -234,6 +235,7 @@ export function NewsroomManager({ actor }: { actor: CmsActor }) {
                       }`}
                     />
                     <span>{isStory ? "故事" : "新闻"}</span>
+                    {!item.listed && item.workflow === "approved" && <span>· 已下架</span>}
                     {item.featuredRank !== null && <span>· 首页推荐</span>}
                   </div>
                 </button>
@@ -260,6 +262,11 @@ export function NewsroomManager({ actor }: { actor: CmsActor }) {
           <>
             <WorkflowBar
               doc={editor.doc}
+              onListingChange={async listed => {
+                await editor.runCommand({ action: listed ? "list" : "unlist", expectedHead: editor.doc!.head },
+                  listed ? "已重新上架" : "已下架");
+                await loadList();
+              }}
               actor={actor}
               diff={editor.diff}
               dirty={editor.dirty}
@@ -294,9 +301,9 @@ export function NewsroomManager({ actor }: { actor: CmsActor }) {
                 );
                 await loadList();
               }}
-              onSubmitReview={async () => {
+              onSubmitReview={async (freshDoc) => {
                 await editor.runCommand(
-                  { action: "submit", expectedHead: editor.doc!.head },
+                  { action: "submit", expectedHead: freshDoc?.head ?? editor.doc!.head },
                   "已提交审核",
                 );
                 await loadList();
@@ -461,6 +468,9 @@ export function NewsroomManager({ actor }: { actor: CmsActor }) {
                       />
                     </div>
                   </div>
+
+                  {editor.value.channel !== "story" && <DownloadEditor product={false} disabled={locked} items={editor.value.downloads}
+                    onChange={downloads => editor.updateLocal(payload => ({ ...payload, downloads }))} />}
 
                   <div className={styles.twoCol}>
                     <div className={styles.fieldGroup}>

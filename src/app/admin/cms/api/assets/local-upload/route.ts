@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getCmsActor } from "@/lib/cms/auth";
 import {
-  isCloudflareR2Configured,
+  getCloudflareR2Config,
+  isLocalCmsMediaAllowed,
   putR2Object,
   verifyLocalPresignToken,
 } from "@/lib/cms/cloudflare-r2";
@@ -14,10 +15,10 @@ export const dynamic = "force-dynamic";
  * are not configured yet). Mirrors Cloudflare R2 browser direct PUT 1:1.
  */
 export async function PUT(request: Request) {
-  if (isCloudflareR2Configured()) {
+  if (!isLocalCmsMediaAllowed() || getCloudflareR2Config()) {
     return NextResponse.json(
-      { ok: false, error: "Cloudflare R2 is active; upload directly to R2." },
-      { status: 400 },
+      { ok: false, error: "本地上传未启用" },
+      { status: 404 },
     );
   }
   const actor = await getCmsActor();

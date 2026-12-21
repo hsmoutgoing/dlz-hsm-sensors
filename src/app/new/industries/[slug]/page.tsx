@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
   getPublishedHomeData,
@@ -32,6 +33,7 @@ export default async function IndustryDetailPage({
     getPublishedIndustry(slug, locale),
     getPublishedHomeData(locale),
   ]);
+  if (!data) notFound();
 
   const industryStoriesBlock = data.featuredStories
     ? {
@@ -76,7 +78,7 @@ export default async function IndustryDetailPage({
           <h1 className={subStyles.subHeroTitle}>{data.name}</h1>
           <p className={subStyles.subHeroSubtitle}>{data.heroSubtitle}</p>
           <div className={subStyles.heroPillStrip}>
-            <Link href="/new/contact" className={styles.pillPrimary}>
+            <Link href={`/new/contact?industry=${encodeURIComponent(data.slug)}`} className={styles.pillPrimary}>
               <span>{ui.contactExpertCta}</span>
               <ArrowRightIcon size={18} />
             </Link>
@@ -148,7 +150,7 @@ export default async function IndustryDetailPage({
               {data.bentoCards.map((card) => (
                 <Link
                   key={card.title}
-                  href={card.href}
+                  href={card.href === "/new/contact" ? `/new/contact?industry=${encodeURIComponent(data.slug)}` : card.href}
                   className={subStyles.areaOfferingCard}
                 >
                   <div className={subStyles.areaOfferingMedia}>
@@ -171,13 +173,13 @@ export default async function IndustryDetailPage({
       )}
 
       {/* Interactive Tabbed Solutions */}
-      <IndustrySolutionsTabs data={data} locale={locale} />
+      {data.solutionTabs.length > 0 && <IndustrySolutionsTabs data={data} locale={locale} />}
 
       {/* Industry-Specific 1+2 Customer Success Stories (when available) */}
       {industryStoriesBlock && <StoriesGrid data={industryStoriesBlock} />}
 
       {/* Global Get In Touch 3-Col Strip */}
-      <ContactCards data={homeData.contact} />
+      {homeData && !homeData.hiddenBlocks?.includes("contact") && <ContactCards data={homeData.contact} industry={data.slug} />}
     </NewFreshShell>
   );
 }

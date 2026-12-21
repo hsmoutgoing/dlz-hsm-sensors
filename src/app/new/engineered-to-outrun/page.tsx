@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import {
   getPublishedCampaignData,
   getPublishedHomeData,
@@ -22,11 +23,12 @@ export default async function EngineeredToOutrunPage({
     getPublishedCampaignData(locale),
     getPublishedHomeData(locale),
   ]);
+  if (!campaign) notFound();
 
   return (
     <NewFreshShell
       subNav={{
-        sectionTitle: "HSM Sensors",
+        sectionTitle: "HSM Sensor",
         sectionHref: "/new",
         links: globalSubNavLinks.map((item) => ({
           ...item,
@@ -34,13 +36,14 @@ export default async function EngineeredToOutrunPage({
         })),
       }}
       breadcrumbs={[
-        { label: "About HSM Sensors", href: "/new/engineered-to-outrun" },
+        { label: "About HSM Sensor", href: "/new/engineered-to-outrun" },
         { label: "Engineered to Sense Ahead" },
       ]}
     >
-      <OutrunExperience data={campaign} locale={locale} />
+      <OutrunExperience data={campaign} locale={locale}
+        storyHref={homeData && !homeData.hiddenBlocks?.includes("stories") ? homeData.stories.featured.href : undefined} />
       <EnterpriseCustomersStrip locale={locale} />
-      <StoriesGrid data={homeData.stories} />
+      {homeData && !homeData.hiddenBlocks?.includes("stories") && <StoriesGrid data={homeData.stories} />}
     </NewFreshShell>
   );
 }

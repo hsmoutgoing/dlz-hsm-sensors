@@ -17,12 +17,14 @@ import { NewFreshHeader } from "./header";
  */
 export function PersistentNewFreshChrome({
   children,
+  routes,
   headerData,
   footerData,
   themeVars,
   locale = "en",
 }: {
   children: ReactNode;
+  routes: Record<string, string>;
   headerData?: HeaderData;
   footerData?: FooterData;
   themeVars?: CSSProperties;
@@ -50,8 +52,8 @@ export function PersistentNewFreshChrome({
   }, [locale, router]);
 
   const { subNav, breadcrumbs } = useMemo(
-    () => resolveNewFreshChrome(pathname, locale),
-    [pathname, locale],
+    () => resolveNewFreshChrome(pathname, locale, routes, headerData?.brandName),
+    [pathname, locale, routes, headerData?.brandName],
   );
 
   return (
