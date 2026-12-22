@@ -34,6 +34,8 @@ const NON_TRANSLATABLE_KEYS = new Set([
   "heroDarkBg",
   "imageAssetId",
   "linkedCatalogueSkus",
+  "featuredProducts",
+  "catalogueCategories",
   "hiddenBlocks",
   "valueProvider",
 ]);

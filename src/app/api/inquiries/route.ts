@@ -105,7 +105,13 @@ export async function POST(request: Request) {
   }
   // Preserve the legacy table and notification templates. The source and full
   // display name accompany the message even for series that have no SKU.
-  const message = subject ? `[${subject.source}] ${subject.name}\n${data.message}` : data.message;
+  const compared = await Promise.all((data.compare ?? []).map(key => resolveSubject({ kind: "model", key }, data.locale ?? "en").catch(() => null)));
+  if (compared.length && (subject?.kind !== "model" || compared.some(item => !item || item.category !== subject.category || item.key === subject.key)
+    || new Set(compared.map(item => item?.key)).size !== compared.length)) {
+    return NextResponse.json({ ok: false, fieldErrors: { selection: "Please reselect the compared models." } }, { status: 422 });
+  }
+  const message = (subject ? [subject, ...compared] : []).map(item => item && ("[" + item.source + "] " + (item.kind === "model" && compared.length ? item.key + " · " : "") + item.name))
+    .filter(Boolean).concat(data.message).join("\n");
   if (message.length > 4000) {
     return NextResponse.json({ ok: false, fieldErrors: { message: "Please shorten the message." } }, { status: 422 });
   }

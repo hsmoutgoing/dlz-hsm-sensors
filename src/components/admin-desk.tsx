@@ -1,126 +1,87 @@
 "use client";
 
-import { Button, ConfigProvider } from "antd";
-import zhCN from 'antd/locale/zh_CN';
+import { App, Button, ConfigProvider, Drawer, Layout, Menu, Space, Tag, Typography } from "antd";
+import zhCN from "antd/locale/zh_CN";
+import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { signOutCatalogueAction } from "@/app/admin/catalogue/account/actions";
-import { useTranslations } from "@/lib/i18n/client";
+import { BoxIcon, ChevronDownIcon, DiffIcon, GlobeIcon, HomeIcon, ImageIcon, NewsIcon } from "@/app/admin/cms/components/cms-icons";
+import type { CatalogueRole } from "@/lib/catalogue/types";
 import styles from "@/app/admin/desk.module.css";
+import { AdminWorkspace, useAdminLeave } from "./admin-workspace";
 
-const links = [
-  { href: "/admin/inquiries", name: "Inquiries" },
-  { href: "/admin/catalogue", name: "Product catalogue" },
-  { href: "/admin/cms", name: "官网内容 CMS" },
+const navigation = [
+  { href: "/admin", label: "工作台", icon: HomeIcon },
+  { href: "/admin/catalogue", label: "产品库", icon: BoxIcon },
+  { href: "/admin/cms", label: "网站内容", icon: GlobeIcon },
+  { href: "/admin/cms?tab=media", label: "媒体库", icon: ImageIcon },
+  { href: "/admin/review", label: "审核中心", icon: DiffIcon, adminOnly: true },
+  { href: "/admin/inquiries", label: "客户询盘", icon: NewsIcon, adminOnly: true },
 ];
 
-export function AdminDesk({ children }: { children: React.ReactNode }) {
+export function AdminDesk({ role, children }: { role?: CatalogueRole; children: React.ReactNode }) {
   const pathname = usePathname();
-  const tx = useTranslations();
-  // Full-bleed live preview iframe for /admin/cms split-screen composer
-  if (pathname?.startsWith("/admin/cms/preview")) {
-    return <>{children}</>;
-  }
-
-  // Full-width workbench shell for /admin/cms (keeps AntD theme provider)
-  if (pathname?.startsWith("/admin/cms")) {
-    return (
-      <ConfigProvider
-        locale={zhCN}
-        theme={{
-          token: {
-            colorPrimary: "#0062ff",
-            colorPrimaryHover: "#0051d4",
-            colorPrimaryActive: "#0042b0",
-            colorText: "#111827",
-            colorTextSecondary: "#5b6472",
-            colorTextTertiary: "#8590a2",
-            colorBgContainer: "#ffffff",
-            colorBgLayout: "#f7f8fa",
-            colorBgElevated: "#ffffff",
-            colorBorder: "#e4e7ec",
-            colorBorderSecondary: "#eef0f4",
-            borderRadius: 10,
-            borderRadiusLG: 14,
-            borderRadiusSM: 8,
-            controlHeight: 38,
-            controlHeightSM: 32,
-            fontSize: 14,
-            lineHeight: 1.55,
-            fontFamily:
-              'var(--font-cms-sans), var(--font-work-sans), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif',
-          },
-          components: {
-            Button: {
-              primaryShadow: "none",
-              defaultShadow: "none",
-              dangerShadow: "none",
-              borderRadius: 10,
-              borderRadiusSM: 8,
-              fontWeight: 500,
-              paddingInline: 14,
-              paddingInlineSM: 11,
-            },
-            Input: {
-              borderRadius: 10,
-              borderRadiusSM: 8,
-              activeShadow: "0 0 0 3px rgba(0, 98, 255, 0.12)",
-              hoverBorderColor: "#b8c2d1",
-              paddingInline: 12,
-              paddingBlock: 7,
-            },
-            Select: {
-              borderRadius: 10,
-              borderRadiusSM: 8,
-            },
-            Segmented: {
-              trackBg: "#f0f2f6",
-              itemSelectedBg: "#ffffff",
-              itemColor: "#5b6472",
-              itemSelectedColor: "#111827",
-              borderRadius: 10,
-              borderRadiusSM: 8,
-            },
-            Modal: {
-              borderRadiusLG: 16,
-              paddingContentHorizontalLG: 28,
-            },
-            Drawer: {
-              paddingLG: 24,
-            },
-            Table: {
-              headerBg: "#f9fafb",
-              headerColor: "#5b6472",
-              borderColor: "#eef0f4",
-              cellPaddingBlockSM: 10,
-            },
-          },
-        }}
-      >
-        <div lang="zh-CN" data-admin-desk>
-          {children}
-        </div>
-      </ConfigProvider>
-    );
-  }
-
-  return <ConfigProvider locale={zhCN} theme={{ token: {
-    colorPrimary: "#155783", colorText: "#182e3d", colorTextSecondary: "#506473",
-    colorBorder: "#b5c5ce", borderRadius: 4, controlHeight: 38,
-    fontFamily: "var(--font-work-sans), system-ui, sans-serif",
+  const preview = pathname.includes("/preview");
+  const account = pathname === "/admin/catalogue/account";
+  const cms = pathname === "/admin/cms";
+  return <ConfigProvider locale={zhCN} button={{ autoInsertSpace: false }} theme={{ token: {
+    colorPrimary: "#125bc5", colorText: "#182435", colorTextSecondary: "#586779",
+    colorBgLayout: "#f5f7fa", colorBorder: "#d5dce5", colorBorderSecondary: "#e6eaf0", borderRadius: 8, controlHeight: 36,
+    fontFamily: 'var(--font-work-sans), "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
+  }, components: {
+    Button: { defaultShadow: 'none', primaryShadow: 'none' },
+    Table: { headerBg: '#f6f8fa', headerColor: '#536276', headerSplitColor: 'transparent', rowHoverBg: '#f6f9fc' },
+    Menu: { horizontalItemSelectedColor: '#125bc5', activeBarHeight: 3 },
   } }}>
-    <div className={styles.desk} lang="zh-CN" data-admin-desk>
-      <a href="#admin-main" className="skip-link">跳至正文</a>
-      <div className={styles.inner}>
-      <div className={styles.topline}>
-        <span className={styles.deskName}>{tx("HSM workbench")}</span>
-        {pathname === '/admin/inquiries' && <>
-          <nav aria-label={tx("Admin navigation")} className={styles.nav}>{links.map(({ href, name }) =>
-            <Link key={href} href={href} prefetch={false} aria-current={pathname === href ? "page" : undefined}>{tx(name)}</Link>)}</nav>
-          <form action={signOutCatalogueAction}><Button size="small" htmlType="submit">退出登录</Button></form>
-        </>}
-      </div>
-      <div id="admin-main" tabIndex={-1}>{children}</div>
-    </div></div>
+    <App>
+      <AdminWorkspace assistant={Boolean(role && !account && !preview)} publisher={role === "publisher"}>
+        {preview ? children : <DeskFrame role={role} account={account} pathname={pathname} cms={cms}>{children}</DeskFrame>}
+      </AdminWorkspace>
+    </App>
   </ConfigProvider>;
+}
+
+function DeskFrame({ children, role, account, pathname, cms }: { children: React.ReactNode; role?: CatalogueRole; account: boolean; pathname: string; cms: boolean }) {
+  const confirmLeave = useAdminLeave();
+  const searchParams = useSearchParams();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const signedIn = Boolean(role && !account);
+  const active = cms && searchParams.get("tab") === "media" ? "/admin/cms?tab=media" : pathname;
+  const visible = navigation.filter(item => !item.adminOnly || role === "publisher");
+  const items = visible.map(({ href, label, icon: Icon }) => ({
+    key: href,
+    icon: <Icon />,
+    label: <Link href={href} prefetch={false} onNavigate={event => {
+      if (!confirmLeave()) event.preventDefault();
+      else setMenuOpen(false);
+    }} aria-current={active === href ? "page" : undefined}>{label}</Link>,
+  }));
+  return <Layout className={styles.adminFrame} lang="zh-CN" data-admin-desk>
+    <a href="#admin-main" className="skip-link">跳至正文</a>
+    <Layout.Header className={styles.adminHeader}>
+      <Link href="/admin" onNavigate={event => { if (!confirmLeave()) event.preventDefault(); }} className={styles.deskName}>
+        <Image src="/brand/logo.png" alt="HSM Sensor" width={42} height={34} unoptimized />
+        <Typography.Text strong>管理后台</Typography.Text>
+      </Link>
+      {signedIn && <nav className={styles.desktopNav} aria-label="管理后台导航">
+        <Menu mode="horizontal" selectedKeys={[active]} items={items} />
+      </nav>}
+      {signedIn && <Space size={8} className={styles.adminAccount}>
+        <Tag variant="filled">{role === "publisher" ? "管理员" : "内容编辑"}</Tag>
+        <form action={signOutCatalogueAction} onSubmit={event => { if (!confirmLeave()) event.preventDefault(); }}><Button type="text" size="small" htmlType="submit">退出登录</Button></form>
+      </Space>}
+    </Layout.Header>
+    {signedIn && <div className={styles.mobileNav}>
+      <Button block icon={<ChevronDownIcon />} aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
+        后台导航 · {visible.find(item => item.href === active)?.label ?? "工作台"}
+      </Button>
+      <Drawer title="管理后台导航" placement="left" size="min(320px, 90vw)" open={menuOpen} onClose={() => setMenuOpen(false)} destroyOnHidden>
+        <nav aria-label="管理后台导航"><Menu mode="inline" selectedKeys={[active]} items={items} /></nav>
+      </Drawer>
+    </div>}
+    <Layout.Content key={pathname === '/admin/review' ? pathname + searchParams.toString() : pathname}
+      id="admin-main" tabIndex={-1} className={cms ? styles.adminMain : styles.adminContent}>{children}</Layout.Content>
+  </Layout>;
 }

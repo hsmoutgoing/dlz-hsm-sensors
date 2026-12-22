@@ -67,42 +67,44 @@ export function CatalogueEditor({ formId, content, english, original, editEnglis
   return <Form<EditorValues> id={formId} name="catalogue" form={form} layout="vertical" requiredMark={false}
     initialValues={{ ...content, english: editEnglish ? english ?? emptyCatalogueContent : undefined }} disabled={locked}
     onValuesChange={() => onDirty(true)} onFinish={({ english: translation, ...values }) => onSave(
-      { ...emptyCatalogueContent, ...values, specs: values.specs ?? [] }, editEnglish && translation
+      { ...emptyCatalogueContent, ...values, specs: values.specs ?? [] }, editEnglish && translation && (!english || JSON.stringify(translation) !== JSON.stringify(english))
         ? { ...emptyCatalogueContent, ...translation, image: values.image ?? '', specs: translation.specs ?? [] } : undefined,
     )}>
-    <section className={styles.block} aria-labelledby="editor-copy">
-      <h3 id="editor-copy">中文内容</h3>
-      {!editEnglish && <p className={styles.help}>发布后更新中文内容，其他语种保留已有文案。主图由各语言共用。</p>}
-      <Form.Item name="name" label="产品名称"><Input maxLength={120} /></Form.Item>
-      <Form.Item name="summary" label="产品简介"><Input.TextArea rows={4} maxLength={450} showCount /></Form.Item>
-    </section>
-    <section className={styles.block} aria-labelledby="editor-image">
-      <h3 id="editor-image">主图</h3>
-      <div className={styles.imageControls}>
-        <VersionImage image={image} imageAlt={imageAlt} />
-        <div className={styles.imageFields}>
-          <Form.Item name="image" hidden><Input /></Form.Item>
-          <Form.Item name="imageAlt" label="图片替代文字"><Input maxLength={220} /></Form.Item>
-          <div className={styles.controls}>
-            <Upload accept="image/jpeg,image/png,image/webp" showUploadList={false} disabled={locked} beforeUpload={async (file) => {
-              const next = await onUpload(file);
-              if (next) selectImage(next, '');
-              return Upload.LIST_IGNORE;
-            }}><Button htmlType="button">上传主图</Button></Upload>
-            {original && image !== original.image && <Button htmlType="button" onClick={() => selectImage(original.image, original.imageAlt)}>使用原目录图</Button>}
+    <div className={styles.overview}>
+      <section className={styles.block} aria-labelledby="editor-copy">
+        <h3 id="editor-copy">中文内容</h3>
+        {!editEnglish && <p className={styles.help}>发布后更新中文内容，其他语种保留已有文案。主图由各语言共用。</p>}
+        <Form.Item name="name" label="产品名称"><Input maxLength={120} /></Form.Item>
+        <Form.Item name="summary" label="产品简介"><Input.TextArea rows={4} maxLength={450} showCount /></Form.Item>
+      </section>
+      <section className={styles.block} aria-labelledby="editor-image">
+        <h3 id="editor-image">主图</h3>
+        <div className={styles.imageControls}>
+          <VersionImage image={image} imageAlt={imageAlt} />
+          <div className={styles.imageFields}>
+            <Form.Item name="image" hidden><Input /></Form.Item>
+            <Form.Item name="imageAlt" label="图片替代文字"><Input maxLength={220} /></Form.Item>
+            <div className={styles.controls}>
+              <Upload accept="image/jpeg,image/png,image/webp" showUploadList={false} disabled={locked} beforeUpload={async (file) => {
+                const next = await onUpload(file);
+                if (next) selectImage(next, '');
+                return Upload.LIST_IGNORE;
+              }}><Button htmlType="button">上传主图</Button></Upload>
+              {original && image !== original.image && <Button htmlType="button" onClick={() => selectImage(original.image, original.imageAlt)}>使用原目录图</Button>}
+            </div>
+            <p className={styles.help}>JPG、PNG 或 WebP，最大 {CATALOGUE_MAX_IMAGE_BYTES / (1024 ** 2)} MB。只有上架版本的主图可公开访问。</p>
           </div>
-          <p className={styles.help}>JPG、PNG 或 WebP，最大 {CATALOGUE_MAX_IMAGE_BYTES / (1024 ** 2)} MB。只有上架版本的主图可公开访问。</p>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
     <section className={styles.block} aria-labelledby="editor-specs">
       <h3 id="editor-specs">技术参数</h3>
       <p className={styles.help}>按技术资料填写参数名称、数值与单位。同组参数名不得重复。</p>
       <Specs locked={locked} />
     </section>
     {editEnglish && <details className={styles.block}>
-      <summary>英文内容（送审前填写）</summary>
-      <p className={styles.help}>请填写已核对的英文内容。新产品未补齐中英文信息前不能送审。</p>
+      <summary>英文内容</summary>
+      <p className={styles.help}>可单独维护英文；不修改时保留原文。新产品须补齐中英文信息才能送审。</p>
       <Form.Item name={['english', 'name']} label="英文名称"><Input maxLength={120} /></Form.Item>
       <Form.Item name={['english', 'summary']} label="英文简介"><Input.TextArea rows={4} maxLength={450} /></Form.Item>
       <Form.Item name={['english', 'imageAlt']} label="英文图片替代文字"><Input maxLength={220} /></Form.Item>

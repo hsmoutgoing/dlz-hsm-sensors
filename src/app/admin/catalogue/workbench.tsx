@@ -1,14 +1,16 @@
 'use client';
 
-import { Alert, Button, Input, Modal, Select, Tag } from 'antd';
+import { Alert, Badge, Button, Card, Collapse, Descriptions, Dropdown, Empty, Input, Modal, Segmented, Select, Table, Tag, Timeline, Typography } from 'antd';
 import { useId, useRef, useState } from 'react';
 import type { CategorySlug } from '@/lib/content-types';
 import { catalogueChanges } from '@/lib/catalogue/changes';
 import { CATALOGUE_MAX_IMAGE_BYTES, type CatalogueActor, type CatalogueCommand, type CatalogueContent, type CatalogueEntry, type CatalogueEvent, type CatalogueLifecycleAction, type CatalogueRevision, type CatalogueState } from '@/lib/catalogue/types';
 import { addCatalogueProduct, changeCatalogue, openCatalogueProduct, refreshCatalogueLibrary } from './actions';
-import { signOutCatalogueAction } from './account/actions';
 import { CatalogueEditor, VersionImage } from './catalogue-intake';
-import { AssistantDrawer } from './assistant-drawer';
+import { RegisterProductAssistant, useAdminDirty } from '@/components/admin-workspace';
+import { AdminHeading } from '@/components/admin-ui';
+import { ExternalIcon, MoreIcon, PlusIcon, RefreshIcon, SearchIcon } from '../cms/components/cms-icons';
+import desk from '../desk.module.css';
 import styles from './workbench.module.css';
 
 const preview = (revision: CatalogueRevision) => `/admin/catalogue/preview/${revision.id}`;
@@ -45,13 +47,13 @@ function VersionLabel({ revision }: {revision: CatalogueRevision}) {
   return <span className={styles.revision}><code>{short(revision.id)}</code> · {revision.actor.label} · <time dateTime={revision.createdAt}>{timeLabel(revision.createdAt)}</time></span>;
 }
 
-function Comparison({ current, target, label }: {current: CatalogueRevision; target: CatalogueRevision; label: string}) {
+function Comparison({ current, target, label, language = 'zh' }: {current: CatalogueRevision; target: CatalogueRevision; label: string; language?: 'zh' | 'en'}) {
   const before = current.content;
   const after = target.content;
   const changes = catalogueChanges(before, after);
   return <section className={styles.review} aria-label="变更对比">
     <div className={styles.reviewHeading}>
-      <h3>变更对比</h3>
+      <h3>{language === 'en' ? '英文变更对比' : '中文变更对比'}</h3>
       {changes.length > 0 && <span>{changes.length} 处变更</span>}
     </div>
     {changes.length ? <dl className={styles.changeList}>
@@ -77,7 +79,7 @@ function Comparison({ current, target, label }: {current: CatalogueRevision; tar
           </dd>
         </div>;
       })}
-    </dl> : <p className={styles.help}>与当前发布版本相比，没有中文字段或主图变更。</p>}
+    </dl> : <p className={styles.help}>与当前发布版本相比，没有字段变更。</p>}
     <details className={styles.fullComparison}>
       <summary>查看两个完整版本</summary>
       <div className={styles.comparison}>{([[current, '当前发布'], [target, label]] as const).map(([revision, title]) => <section key={revision.id}>
@@ -109,9 +111,15 @@ export function CatalogueWorkbench({ actor, initialState, initialInventory, cate
   const [category, setCategory] = useState<CategorySlug>();
   const [filter, setFilter] = useState<CatalogueEntry['visibility']>();
   const [draftsOnly, setDraftsOnly] = useState(false);
+  const pageSize = 8;
+  const [page, setPage] = useState(() => {
+    const index = initialInventory.filter(item => item.visibility !== 'archived').findIndex(item => item.sku === initialState?.sku);
+    return Math.max(1, Math.floor(index / pageSize) + 1);
+  });
   const editorFormId = useId();
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
+  useAdminDirty(dirty);
   const [notice, setNotice] = useState<Notice>();
   const [decision, setDecision] = useState<Decision>();
   const [discardTarget, setDiscardTarget] = useState<{ sku: string; head: string; id: string }>();
@@ -266,63 +274,65 @@ export function CatalogueWorkbench({ actor, initialState, initialInventory, cate
   }
 
   return <div lang="zh-CN" className={styles.workbench}>
-    <header className={styles.heading}>
-      <div><h1>产品库</h1><p>编辑产品资料、审核版本和管理公开展示。</p></div>
-      <div className={styles.identity}><span>当前账号权限：{canReview ? '管理员' : '内容编辑'}</span>
-        <Button href="/admin/cms" disabled={busy} onClick={event => { if (!allowDiscard()) event.preventDefault(); }}>官网内容</Button>
-        {canReview && <Button href="/admin/inquiries" disabled={busy} onClick={event => { if (!allowDiscard()) event.preventDefault(); }}>客户询盘</Button>}
-        <form action={signOutCatalogueAction}><Button htmlType="submit" disabled={busy} onClick={event => {
-          if (!allowDiscard()) event.preventDefault();
-        }}>退出登录</Button></form>
-      </div>
-    </header>
+    <AdminHeading title="产品库" extra={<Button type="primary" icon={<PlusIcon size={16} />} disabled={busy}
+      onClick={() => { if (allowDiscard()) { setAddError(''); setAdding(true); } }}>新建产品</Button>} />
     <div className={styles.grid}>
-      <aside className={styles.inventory} aria-labelledby="library-title">
-        <div className={styles.inventoryHeading}><h2 id="library-title">产品列表</h2>
-          <Button type="primary" disabled={busy} onClick={() => { if (allowDiscard()) { setAddError(''); setAdding(true); } }}>新建产品</Button></div>
-        <div className={styles.inventoryViews} role="group" aria-label="产品列表视图">
-          <Button type={draftsOnly ? 'default' : 'primary'} aria-pressed={!draftsOnly} onClick={() => setDraftsOnly(false)}>产品库</Button>
-          <Button type={draftsOnly ? 'primary' : 'default'} aria-pressed={draftsOnly} onClick={() => setDraftsOnly(true)}>草稿箱（{drafts.length}）</Button>
-        </div>
+      <Card className={styles.inventory} aria-label="产品列表">
+        <Segmented block aria-label="产品列表视图" value={draftsOnly ? 'drafts' : 'all'} onChange={value => { setDraftsOnly(value === 'drafts'); setPage(1); }}
+          options={[{ value: 'all', label: '全部产品' }, { value: 'drafts', label: `草稿箱（${drafts.length}）` }]} />
         <div className={styles.filters}>
-          <Input aria-label="搜索型号或名称" placeholder="搜索型号或名称" value={query} onChange={event => setQuery(event.target.value)} allowClear />
-          <Select aria-label="产品分类" placeholder="所有分类" value={category} onChange={setCategory} options={categories} allowClear />
-          {!draftsOnly && <Select aria-label="上下架状态" placeholder="全部（不含回收站）" value={filter} onChange={setFilter} allowClear
+          <Input prefix={<SearchIcon size={16} />} aria-label="搜索型号或名称" placeholder="搜索型号或名称" value={query} onChange={event => { setQuery(event.target.value); setPage(1); }} allowClear />
+          <Select aria-label="产品分类" placeholder="所有分类" value={category} onChange={value => { setCategory(value); setPage(1); }} options={categories} allowClear />
+          {!draftsOnly && <Select aria-label="上下架状态" placeholder="上架状态" value={filter} onChange={value => { setFilter(value); setPage(1); }} allowClear
             options={Object.entries(visibility).map(([value, { label }]) => ({ value, label }))} />}
         </div>
-        <div className={styles.inventoryMeta}><span>{visible.length} {draftsOnly ? '份草稿' : '款产品'}</span><Button size="small" onClick={async () => {
+        <div className={styles.inventoryMeta}><span>{visible.length} {draftsOnly ? '份草稿' : '款产品'}</span><Button type="text" size="small" icon={<RefreshIcon size={14} />} onClick={async () => {
           if (!await reloadLibrary()) setNotice({ type: 'error', text: '无法刷新产品列表，请重试。' });
-        }}>刷新列表</Button></div>
-        <ul className={styles.productList}>{visible.map(item => <li key={item.sku}>
-          <button type="button" aria-current={active?.sku === item.sku ? 'true' : undefined} disabled={busy}
-            onClick={() => { if (active?.sku !== item.sku || notice?.conflict) void open(item.sku); }}>
-            <span><strong>{item.model}</strong><span className={styles.productName}>{item.name !== item.model ? item.name : ''}</span></span>
-            <span className={styles.badges}><Tag color={visibility[item.visibility].color}>{visibility[item.visibility].label}</Tag>
-              {item.workflow !== 'approved' && <small>{workflow[item.workflow]}</small>}</span>
-          </button>
-        </li>)}</ul>
-        {!visible.length && <p className={styles.help}>{draftsOnly
-          ? drafts.length ? '没有符合条件的草稿。可以清除筛选。' : '暂无已保存的草稿。保存或新建产品后，草稿会显示在这里。'
-          : '没有符合条件的产品。可以清除筛选或新建产品。'}</p>}
-      </aside>
-      <section className={styles.sheet} aria-labelledby="catalogue-product">
+        }}>刷新</Button></div>
+        <Table<CatalogueEntry> key={draftsOnly ? 'drafts' : 'all'} showHeader={false} size="small" className={`${styles.productList} ${desk.pageChange}`} tableLayout="fixed" rowKey="sku" dataSource={visible}
+          rowClassName={item => item.sku === active?.sku ? styles.activeProductRow : ''}
+          pagination={{ current: Math.min(page, Math.max(1, Math.ceil(visible.length / pageSize))), onChange: setPage,
+            pageSize, simple: true, hideOnSinglePage: true, showSizeChanger: false, size: 'small' }}
+          locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={draftsOnly
+            ? drafts.length ? '没有符合条件的草稿。可以清除筛选。' : '暂无已保存的草稿。保存或新建产品后，草稿会显示在这里。'
+            : '没有符合条件的产品。可以清除筛选或新建产品。'} /> }}
+          columns={[
+            { title: '型号 / 名称', key: 'model', render: (_, item) => <>
+              <Button type="link" size="small" aria-current={active?.sku === item.sku ? 'true' : undefined} disabled={busy}
+                onClick={() => { if (active?.sku !== item.sku || notice?.conflict) void open(item.sku); }}>{item.model}</Button>
+              {item.name !== item.model && <Typography.Text type="secondary" className={styles.productName}>{item.name}</Typography.Text>}
+            </> },
+            { title: '状态', key: 'status', width: 86, render: (_, item) => <div className={styles.rowStatus}>
+              <Badge status={item.visibility === 'listed' ? 'success' : 'default'} text={visibility[item.visibility].label} />
+              {item.workflow !== 'approved' && <Tag color={item.workflow === 'review' ? 'gold' : 'blue'}>{workflow[item.workflow]}</Tag>}
+            </div> },
+          ]} />
+      </Card>
+      <Card key={state?.sku} className={`${styles.sheet} ${desk.pageChange}`} aria-labelledby="catalogue-product">
         {state && active ? <>
           <div className={styles.row}>
-            <div><h2 id="catalogue-product">{state.model} {active.name !== state.model && <span>{active.name}</span>}</h2>
-              <p>{categories.find(option => option.value === state.category)?.label} · {published ? <>当前批准版本 <VersionLabel revision={published} /></> : '尚未批准任何版本'}</p></div>
-            <div className={styles.badges}><Tag color={visibility[active.visibility].color}>{visibility[active.visibility].label}</Tag>
-              <Tag color={submitted ? 'gold' : draft ? 'blue' : undefined}>{workflow[active.workflow]}</Tag></div>
-          </div>
-          <div className={styles.controls}>
-            {state.listed && <a href={`/products/${state.category}/${state.sku}`} target="_blank" rel="noopener">查看公开产品页</a>}
-            <Button disabled={busy} onClick={() => void open(state.sku)}>刷新状态</Button>
-            {canReview && (state.archived
-              ? <Button disabled={blocked} onClick={() => setDecision('restore')}>恢复产品</Button>
-              : <>
-                {state.listed ? <Button disabled={blocked || dirty} onClick={() => setDecision('unlist')}>下架</Button>
-                  : <Button disabled={blocked || dirty || !published} onClick={() => setDecision('list')}>上架</Button>}
-                <Button danger disabled={blocked || dirty || Boolean(submitted)} onClick={() => setDecision('archive')}>移至回收站</Button>
-              </>)}
+            <div className={styles.productHeading}>
+              <div className={styles.badges}>
+                <h2 id="catalogue-product">{state.model} {active.name !== state.model && <span>{active.name}</span>}</h2>
+                <Tag color={visibility[active.visibility].color}>{visibility[active.visibility].label}</Tag>
+                <Tag color={submitted ? 'gold' : draft ? 'blue' : undefined}>{workflow[active.workflow]}</Tag>
+              </div>
+              <p>{categories.find(option => option.value === state.category)?.label} · {published ? <>批准版本 <VersionLabel revision={published} /></> : '暂无批准版本'}</p>
+            </div>
+            <div className={styles.productActions}>
+              {state.listed && <Button type="text" href={`/products/${state.category}/${state.sku}`} target="_blank" rel="noopener" icon={<ExternalIcon size={15} />}>公开页</Button>}
+              <Dropdown trigger={['click']} disabled={busy} menu={{ items: [
+                { key: 'refresh', label: '刷新状态', icon: <RefreshIcon size={14} />, onClick: () => void open(state.sku) },
+                ...(canReview ? state.archived ? [
+                  { key: 'restore', label: '恢复产品', disabled: blocked, onClick: () => setDecision('restore') },
+                ] : [
+                  { key: 'listing', label: state.listed ? '下架' : '上架', disabled: blocked || dirty || (!state.listed && !published), onClick: () => setDecision(state.listed ? 'unlist' : 'list') },
+                  { key: 'archive', label: '移至回收站', danger: true, disabled: blocked || dirty || Boolean(submitted), onClick: () => setDecision('archive') },
+                ] : []),
+              ] }}>
+                <Button icon={<MoreIcon />} aria-label="更多产品操作" title="更多产品操作" />
+              </Dropdown>
+            </div>
           </div>
           {notice && <Alert className={styles.notice} type={notice.type} showIcon title={notice.text} />}
           {state.archived ? <Alert className={styles.notice} showIcon title="此产品在回收站，无法编辑或公开访问。" /> : submitted
@@ -331,7 +341,9 @@ export function CatalogueWorkbench({ actor, initialState, initialInventory, cate
               <div className={styles.controls}><VersionLabel revision={submitted} /><a href={preview(submitted)} target="_blank" rel="noopener">预览待审版本</a></div>
               {canReview && <>
                 {published && <Comparison key={submitted.id} current={published} target={submitted} label="本次送审" />}
-                {submitted.content.english && <details className={styles.fullComparison}><summary>核对英文内容</summary>
+                {published?.content.english && submitted.content.english && catalogueChanges(published.content.english, submitted.content.english).length > 0 &&
+                  <Comparison current={{ ...published, content: published.content.english }} target={{ ...submitted, content: submitted.content.english }} label="本次送审" language="en" />}
+                {!published?.content.english && submitted.content.english && <details className={styles.fullComparison}><summary>核对英文内容</summary>
                   <p><strong>{submitted.content.english.name}</strong></p><p>{submitted.content.english.summary}</p>
                   <p>主图替代文字：{submitted.content.english.imageAlt}</p>
                   {submitted.content.english.specs.map(group => <div key={group.title}><strong>{group.title}</strong>
@@ -345,10 +357,11 @@ export function CatalogueWorkbench({ actor, initialState, initialInventory, cate
             </section> : version && <>
               <section className={styles.panel} aria-label="草稿状态">
                 <div className={styles.editorHeading}>
-                  <h2>编辑内容</h2>
+                  <div><h2>编辑内容</h2>
+                    <span role="status" className={styles.help}>{dirty ? '有未保存的修改' : draft ? '草稿已保存，未对外展示' : '修改仅保存为草稿'}</span>
+                  </div>
                   <Button type="primary" htmlType="submit" form={editorFormId} disabled={blocked}>保存草稿</Button>
                 </div>
-                <p className={styles.help} role="status">{dirty ? '有未保存的修改。保存后才能预览最新内容和提交审核。' : draft ? '草稿已保存，未对外展示。' : '保存修改后会建立一份新草稿。'}</p>
                 {returnEvent && <Alert className={styles.notice} type="warning" showIcon title="管理员已退回此草稿" description={returnEvent.reason} />}
                 {draft && <div className={styles.controls}>
                   <a href={preview(draft)} target="_blank" rel="noopener">预览已保存草稿</a>
@@ -361,7 +374,7 @@ export function CatalogueWorkbench({ actor, initialState, initialInventory, cate
               </section>
               <CatalogueEditor key={`${state.sku}:${version.id}:${state.head}`} formId={editorFormId} content={version.content} english={version.content.english}
                 original={state.imported ? state.history.find(item => item.actor.id === 'catalogue-seed')?.content : undefined}
-                editEnglish={!state.imported} locked={blocked} onDirty={setEdited} onUpload={upload}
+                editEnglish locked={blocked} onDirty={setEdited} onUpload={upload}
                 onSave={(content: CatalogueContent, english) => void run({ action: 'save', expectedHead: state.head, content, ...(english && { english }) })} />
             </>}
           {canReview && published && !state.archived && <section className={styles.panel} aria-labelledby="rollback-title">
@@ -376,24 +389,25 @@ export function CatalogueWorkbench({ actor, initialState, initialInventory, cate
               {target && <Comparison key={target.id} current={published} target={target} label="恢复目标" />}
             </>}
           </section>}
-          {state.sources.length > 0 && <details className={styles.panel} open>
-            <summary>内部资料（{state.sources.length}）</summary>
-            <p className={styles.help}>原始附件仅后台账号可下载，不随产品上架公开。</p>
-            <ul className={styles.history}>{state.sources.map(file => <li key={file.id} className={styles.controls}>
-              <a href={`/admin/catalogue/source/${file.id}`}>{file.name}</a><small>{Math.max(1, Math.ceil(file.bytes / 1024))} KB · 草稿 {short(file.revisionId)}</small>
-            </li>)}</ul>
-          </details>}
-          <details className={styles.panel}>
-            <summary>操作记录（{state.events.length}）</summary>
-            <ol className={styles.history}>{state.events.map(entry => <li key={entry.id}>
-              <strong>{actions[entry.action]}</strong> · {entry.actor.label}{entry.actor.source === 'assistant' && '（产品助手）'} · <time dateTime={entry.createdAt}>{timeLabel(entry.createdAt)}</time>
-              {entry.revisionId && <p>版本 <code>{short(entry.revisionId)}</code></p>}{entry.reason && <p>退回原因：{entry.reason}</p>}
-            </li>)}</ol>
-          </details>
+          <Collapse className={styles.historyPanel} defaultActiveKey={['sources']} items={[
+            ...(state.sources.length ? [{ key: 'sources', label: '内部资料（' + state.sources.length + '）', children: <>
+              <Typography.Paragraph type="secondary">原始附件仅后台账号可下载，不随产品上架公开。</Typography.Paragraph>
+              <Descriptions size="small" column={1} items={state.sources.map(file => ({ key: file.id,
+                label: Math.max(1, Math.ceil(file.bytes / 1024)) + ' KB',
+                children: <><a href={`/admin/catalogue/source/${file.id}`}>{file.name}</a> · 草稿 {short(file.revisionId)}</>,
+              }))} />
+            </> }] : []),
+            { key: 'history', label: '操作记录（' + state.events.length + '）', children: <Timeline items={state.events.map(entry => ({
+              key: entry.id,
+              title: <strong>{actions[entry.action]}</strong>,
+              content: <>{entry.actor.label}{entry.actor.source === 'assistant' && '（产品助手）'} · <time dateTime={entry.createdAt}>{timeLabel(entry.createdAt)}</time>
+                {entry.revisionId && <p>版本 <Typography.Text code>{short(entry.revisionId)}</Typography.Text></p>}{entry.reason && <p>退回原因：{entry.reason}</p>}</>,
+            }))} /> },
+          ]} />
         </> : <><h2 id="catalogue-product">尚未选择产品</h2><p className={styles.help}>在产品列表中选择或新建一款产品。</p></>}
-      </section>
+      </Card>
     </div>
-    <AssistantDrawer publisher={canReview} target={state && { sku: state.sku, model: state.model, head: state.head,
+    <RegisterProductAssistant target={state && { sku: state.sku, model: state.model, head: state.head,
       blockedReason: notice?.conflict ? '请刷新产品状态后再发送。' : state.archived ? '请先从回收站恢复此产品。'
         : submitted ? '待审核期间不能修改草稿。' : dirty ? '请先保存编辑表单中的修改。' : busy ? '请等待当前操作完成。' : '' }}
       onSaved={(sku, saved) => {

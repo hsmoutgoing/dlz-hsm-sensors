@@ -1,15 +1,17 @@
 "use client";
 
-import { message } from "antd";
+import { App } from "antd";
 import { useCallback, useEffect, useState } from "react";
 import type { CmsFieldDiff } from "@/lib/cms/diff";
 import type { CmsCommand, CmsDocumentDetail } from "@/lib/cms/types";
+import { useAdminDirty, useCmsAssistantTarget } from "@/components/admin-workspace";
 
 export function useCmsDocument<T extends object>(
   docKey: string | null,
   initialDoc?: CmsDocumentDetail | null,
   initialDiff?: CmsFieldDiff[],
 ) {
+  const { message } = App.useApp();
   const hasSeed = Boolean(initialDoc && initialDoc.docKey === docKey);
   const seedBase = hasSeed
     ? (initialDoc!.submitted?.payload ??
@@ -28,12 +30,13 @@ export function useCmsDocument<T extends object>(
     seedBase ? (structuredClone(seedBase) as T) : null,
   );
   const [dirty, setDirty] = useState(false);
+  useAdminDirty(dirty);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [previewNonce, setPreviewNonce] = useState(1);
   const [lastPurgeNote, setLastPurgeNote] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (signal?: AbortSignal) => {
     if (!docKey) {
       setDoc(null);
       setValue(null);
@@ -45,7 +48,7 @@ export function useCmsDocument<T extends object>(
     try {
       const res = await fetch(
         `/admin/cms/api/documents/${encodeURIComponent(docKey)}`,
-        { cache: "no-store" },
+        { cache: "no-store", signal },
       );
       const json = (await res.json()) as {
         ok?: boolean;
@@ -53,6 +56,7 @@ export function useCmsDocument<T extends object>(
         diff?: CmsFieldDiff[];
         error?: string;
       };
+      if (signal?.aborted) return;
       if (!res.ok || !json.ok || !json.document) {
         message.error(json.error || "加载内容失败");
         return;
@@ -66,14 +70,22 @@ export function useCmsDocument<T extends object>(
         null;
       setValue(base ? (structuredClone(base) as T) : null);
       setDirty(false);
+      setPreviewNonce(previous => previous + 1);
+    } catch {
+      if (!signal?.aborted) message.error("加载内容失败，请检查网络后重试");
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
-  }, [docKey]);
+  }, [docKey, message]);
+
+  useCmsAssistantTarget(doc && doc.docKey === docKey ? { key: doc.docKey, title: doc.title, head: doc.head,
+    blocked: dirty || loading || busy || Boolean(doc.submitted || doc.archived || doc.scheduledAt), reload: load } : undefined);
 
   useEffect(() => {
     if (hasSeed) return;
-    load();
+    const controller = new AbortController();
+    void load(controller.signal);
+    return () => controller.abort();
   }, [load, hasSeed]);
 
   const updateLocal = useCallback((updater: (prev: T) => T) => {
@@ -112,9 +124,6 @@ export function useCmsDocument<T extends object>(
         };
         if (!res.ok || !json.ok || !json.document) {
           message.error(json.error || "操作失败，请重试");
-          if (res.status === 409) {
-            await load();
-          }
           return null;
         }
         setDoc(json.document);
@@ -140,15 +149,18 @@ export function useCmsDocument<T extends object>(
           }
         }
         return json.document;
+      } catch {
+        message.error("未收到确认，核对最新版本后再试。未保存内容已保留。");
+        return null;
       } finally {
         setBusy(false);
       }
     },
-    [docKey, load],
+    [docKey, message],
   );
 
   return {
-    doc,
+    doc: doc?.docKey === docKey ? doc : null,
     diff,
     value,
     dirty,

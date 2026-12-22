@@ -1,6 +1,6 @@
 "use client";
 
-import { Input, Segmented, Tooltip } from "antd";
+import { Button, Card, Input, Segmented, Tooltip } from "antd";
 import { useState } from "react";
 import type { CmsFieldDiff } from "@/lib/cms/diff";
 import type {
@@ -26,10 +26,12 @@ import {
 import { MediaSlotPicker } from "./media-slot-picker";
 import { useCmsDocument } from "./use-cms-document";
 import { WorkflowBar } from "./workflow-bar";
+import { FeaturedProductsEditor } from "./featured-products-editor";
 
 type ViewportMode = "desktop" | "tablet" | "mobile";
 type SectionKey =
   | "hero"
+  | "featuredProducts"
   | "industries"
   | "highlights"
   | "stories"
@@ -39,6 +41,7 @@ type SectionKey =
 
 const SECTIONS: { key: SectionKey; label: string }[] = [
   { key: "hero", label: "顶部横幅" },
+  { key: "featuredProducts", label: "主推与分类" },
   { key: "industries", label: "行业轮播" },
   { key: "highlights", label: "核心业务" },
   { key: "stories", label: "客户故事" },
@@ -155,7 +158,7 @@ export function HomeComposer({
   return (
     <div className={styles.splitGrid}>
       {/* Left Focused Editorial Panel */}
-      <div className={styles.surface}>
+      <Card size="small" className={styles.surface}>
         <WorkflowBar
           doc={doc}
           actor={actor}
@@ -254,8 +257,8 @@ export function HomeComposer({
               >
                 <span>{sec.label}</span>
                 <Tooltip title={isHidden ? "点击显示该区块" : "点击隐藏该区块"}>
-                  <button
-                    type="button"
+                  <Button
+                    type="text"
                     className={styles.eyeToggleMini}
                     aria-label={isHidden ? `显示${sec.label}` : `隐藏${sec.label}`}
                     onClick={(e) => {
@@ -264,7 +267,7 @@ export function HomeComposer({
                     }}
                   >
                     {isHidden ? <EyeOffIcon size={13} /> : <EyeIcon size={13} />}
-                  </button>
+                  </Button>
                 </Tooltip>
               </div>
             );
@@ -273,7 +276,11 @@ export function HomeComposer({
 
         <hr className={styles.sectionDivider} />
 
-        {/* 1. Hero Section */}
+        {section === "featuredProducts" && <FeaturedProductsEditor locked={locked} features={value.featuredProducts ?? []}
+          categoryDisplay={value.catalogueCategories}
+          onFeatures={featuredProducts => updateLocal(prev => ({ ...prev, featuredProducts }))}
+          onCategories={catalogueCategories => updateLocal(prev => ({ ...prev, catalogueCategories }))}
+          openMedia={(kind, pick) => openPicker(kind, "16x9-L", pick)} />}
         {section === "hero" && (
           <div>
             <div className={styles.fieldGroup}>
@@ -327,8 +334,8 @@ export function HomeComposer({
               }
             />
 
-            <button
-              type="button"
+            <Button
+              type="text"
               className={styles.disclosureBtn}
               onClick={() => setShowAdvanced((v) => !v)}
             >
@@ -341,7 +348,7 @@ export function HomeComposer({
                   transition: "transform 160ms ease",
                 }}
               />
-            </button>
+            </Button>
 
             {showAdvanced && (
               <div className={styles.disclosureBody}>
@@ -428,9 +435,9 @@ export function HomeComposer({
               <div className={styles.fieldLabelRow}>选择要修改的行业卡片</div>
               <div className={styles.itemStrip}>
                 {value.industries.items.map((item, idx) => (
-                  <button
+                  <Button
                     key={item.id}
-                    type="button"
+                    type="default"
                     className={`${styles.itemPill} ${
                       idx === activeIndustryIdx ? styles.itemPillActive : ""
                     }`}
@@ -443,7 +450,7 @@ export function HomeComposer({
                       referrerPolicy="no-referrer"
                     />
                     <span>{item.title}</span>
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -510,14 +517,14 @@ export function HomeComposer({
                   />
                 </div>
 
-                <button
-                  type="button"
+                <Button
+                  type="text"
                   className={styles.disclosureBtn}
                   onClick={() => setShowAdvanced((v) => !v)}
                 >
                   <SlidersIcon size={14} />
                   <span>导语与跳转链接</span>
-                </button>
+                </Button>
                 {showAdvanced && (
                   <div className={styles.disclosureBody}>
                     <div className={styles.fieldGroup}>
@@ -579,9 +586,9 @@ export function HomeComposer({
               <div className={styles.fieldLabelRow}>选择业务板块</div>
               <div className={styles.itemStrip}>
                 {value.highlights.items.map((item, idx) => (
-                  <button
+                  <Button
                     key={item.id}
-                    type="button"
+                    type="default"
                     className={`${styles.itemPill} ${
                       idx === activeHighlightIdx ? styles.itemPillActive : ""
                     }`}
@@ -594,7 +601,7 @@ export function HomeComposer({
                       referrerPolicy="no-referrer"
                     />
                     <span>{item.tabLabel}</span>
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -820,9 +827,9 @@ export function HomeComposer({
               <div className={styles.fieldLabelRow}>选择技术亮点</div>
               <div className={styles.itemStrip}>
                 {value.technology.items.map((item, idx) => (
-                  <button
+                  <Button
                     key={item.id}
-                    type="button"
+                    type="default"
                     className={`${styles.itemPill} ${
                       idx === activeTechIdx ? styles.itemPillActive : ""
                     }`}
@@ -835,7 +842,7 @@ export function HomeComposer({
                       referrerPolicy="no-referrer"
                     />
                     <span>{item.tabLabel}</span>
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -926,16 +933,16 @@ export function HomeComposer({
 
             <div className={styles.itemStrip}>
               {value.contact.items.map((item, idx) => (
-                <button
+                <Button
                   key={item.id}
-                  type="button"
+                  type="default"
                   className={`${styles.itemPill} ${styles.itemPillNoThumb} ${
                     idx === activeContactIdx ? styles.itemPillActive : ""
                   }`}
                   onClick={() => setActiveContactIdx(idx)}
                 >
                   {item.title}
-                </button>
+                </Button>
               ))}
             </div>
 
@@ -979,7 +986,7 @@ export function HomeComposer({
             )}
           </div>
         )}
-      </div>
+      </Card>
 
       {/* Right Live Preview */}
       <div className={styles.previewCol}>
@@ -988,8 +995,8 @@ export function HomeComposer({
 
           <div className={styles.viewportPills} role="radiogroup" aria-label="预览设备尺寸">
             <Tooltip title="桌面视图">
-              <button
-                type="button"
+              <Button
+                type="text"
                 className={`${styles.viewportBtn} ${
                   viewport === "desktop" ? styles.viewportBtnActive : ""
                 }`}
@@ -997,11 +1004,11 @@ export function HomeComposer({
                 aria-label="桌面视图"
               >
                 <MonitorIcon size={15} />
-              </button>
+              </Button>
             </Tooltip>
             <Tooltip title="平板视图">
-              <button
-                type="button"
+              <Button
+                type="text"
                 className={`${styles.viewportBtn} ${
                   viewport === "tablet" ? styles.viewportBtnActive : ""
                 }`}
@@ -1009,11 +1016,11 @@ export function HomeComposer({
                 aria-label="平板视图"
               >
                 <TabletIcon size={15} />
-              </button>
+              </Button>
             </Tooltip>
             <Tooltip title="手机视图">
-              <button
-                type="button"
+              <Button
+                type="text"
                 className={`${styles.viewportBtn} ${
                   viewport === "mobile" ? styles.viewportBtnActive : ""
                 }`}
@@ -1021,20 +1028,20 @@ export function HomeComposer({
                 aria-label="手机视图"
               >
                 <PhoneIcon size={15} />
-              </button>
+              </Button>
             </Tooltip>
           </div>
 
           <div style={{ display: "inline-flex", gap: 2 }}>
             <Tooltip title="刷新预览">
-              <button
-                type="button"
+              <Button
+                type="text"
                 className={styles.iconGhostBtn}
                 onClick={bumpPreview}
                 aria-label="刷新预览"
               >
                 <RefreshIcon size={15} />
-              </button>
+              </Button>
             </Tooltip>
             <Tooltip title="新窗口打开">
               <a

@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Alert, Button, Card, Descriptions, Flex, Tag, Typography } from 'antd';
 import { getCatalogueActor } from '@/lib/catalogue-access/session';
 import { readCataloguePreview, isCatalogueEnabled } from '@/lib/catalogue/store';
 import { privateCatalogueImage } from '@/lib/catalogue/types';
@@ -28,17 +28,15 @@ export default async function CataloguePreview({ params }: { params: Promise<{ r
     { ...content, image: privateCatalogueImage(content.image) });
 
   return <>
-    <p lang="zh-CN" className="mb-4 flex flex-wrap items-center justify-between gap-2 border border-ink-200 bg-white px-4 py-3 text-sm">
-      <span>{model} · 内部预览 · {label} · <code>{revision.id.slice(0, 8)}</code></span>
-      <Link href={`/admin/catalogue?sku=${encodeURIComponent(sku)}`} prefetch={false} className="text-brand-700 underline">返回产品库</Link>
-    </p>
-    {content.image ? <ProductDetail product={product} category={category} locale="zh" /> : <section lang="zh-CN" className="mx-auto max-w-3xl p-6">
-      <h1 className="text-2xl font-semibold">{model} {content.name}</h1>
-      <p className="mb-4 mt-2">{content.summary || '尚未填写简介'}</p>
-      <p>主图未录入。请在产品库补齐信息后查看完整预览。</p>
-      {content.specs.map(group => <section key={group.title} className="mt-4"><h2 className="font-semibold">{group.title}</h2><dl>
-        {group.rows.map(row => <div key={row.label} className="flex gap-4"><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
-      </dl></section>)}
-    </section>}
+    <Alert type="info" showIcon title={<Flex align="center" gap="small" wrap>
+      <Typography.Text strong>{model} · 内部预览</Typography.Text><Tag>{label}</Tag><Typography.Text code>{revision.id.slice(0, 8)}</Typography.Text>
+    </Flex>} action={<Button size="small" href={`/admin/catalogue?sku=${encodeURIComponent(sku)}`}>返回产品库</Button>} />
+    {content.image ? <ProductDetail product={product} category={category} locale="zh" /> : <Card lang="zh-CN" className="mx-auto mt-4 max-w-3xl">
+      <Typography.Title level={1}>{model} {content.name}</Typography.Title>
+      <Typography.Paragraph>{content.summary || '尚未填写简介'}</Typography.Paragraph>
+      <Alert type="warning" showIcon title="主图未录入。请在产品库补齐信息后查看完整预览。" />
+      {content.specs.map(group => <Descriptions key={group.title} title={group.title} size="small" column={1} className="mt-4"
+        items={group.rows.map(row => ({ key: row.label, label: row.label, children: row.value }))} />)}
+    </Card>}
   </>;
 }

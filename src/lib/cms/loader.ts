@@ -165,7 +165,7 @@ export async function getPublishedIndustryDirectory(locale: CmsSiteLocale = "en"
 
 export async function getPublishedIndustry(slug: string, locale: CmsSiteLocale = "en") {
   const site = await getPublication(locale);
-  const industry = site.get<IndustryDetailData>("industry:" + slug);
+  const industry = site.get<CmsIndustryPayload>("industry:" + slug);
   if (industry?.featuredStories && !site.visible(industry.featuredStories.featured.href)) {
     return { ...industry, featuredStories: undefined };
   }

@@ -34,6 +34,8 @@ export default async function NewFreshContactPage({
   ]);
   const options = subject ? [subject, ...models] : models;
   const selected = selection && options.find(item => item.kind === selection.kind && item.key.toLowerCase() === selection.key.toLowerCase());
+  const comparisonKeys = (Array.isArray(sp.compare) ? sp.compare : typeof sp.compare === "string" ? [sp.compare] : []).slice(0, 3);
+  const compared = selected?.kind === "model" ? models.filter(item => item.category === selected.category && item.key !== selected.key && comparisonKeys.some(key => key.toLowerCase() === item.key.toLowerCase())) : [];
 
   return (
     <NewFreshShell
@@ -61,11 +63,12 @@ export default async function NewFreshContactPage({
 
           <div className={subStyles.contactPageGrid}>
             <ModernContactForm
-              key={`${kind}:${selected?.key}:${sp.intent}`}
+              key={JSON.stringify([kind, selected?.key, sp.intent, compared.map(item => item.key)])}
               locale={locale}
               options={options}
               initialSelection={selected ? `${selected.kind}:${selected.key}` : ""}
-              unavailable={!!kind && !selected}
+              unavailable={(!!kind && !selected) || compared.length < new Set(comparisonKeys.map(key => key.toLowerCase())).size}
+              initialComparison={compared}
               intent={typeof sp.intent === "string" ? sp.intent : undefined}
               emailAddress={contact.email}
             />

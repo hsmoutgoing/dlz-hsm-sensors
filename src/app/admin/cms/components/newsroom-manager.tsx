@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  App,
+  Card,
   Button,
   Empty,
   Input,
@@ -11,7 +13,6 @@ import {
   Space,
   Switch,
   Tooltip,
-  message,
 } from "antd";
 import { useCallback, useEffect, useState } from "react";
 import type {
@@ -22,6 +23,7 @@ import type {
   CmsDocumentSummary,
 } from "@/lib/cms/types";
 import styles from "../cms.module.css";
+import desk from "../../desk.module.css";
 import { AssetPickerModal } from "./asset-picker-modal";
 import {
   ChevronDownIcon,
@@ -33,6 +35,7 @@ import { MediaSlotPicker } from "./media-slot-picker";
 import { DownloadEditor } from "./download-editor";
 import { useCmsDocument } from "./use-cms-document";
 import { WorkflowBar } from "./workflow-bar";
+import { useAdminLeave } from "@/components/admin-workspace";
 
 const CHANNEL_OPTIONS: { label: string; value: CmsArticleChannel }[] = [
   { label: "客户故事", value: "story" },
@@ -51,11 +54,13 @@ function slugifyTitle(title: string): string {
   return `post-${Date.now().toString(36)}`;
 }
 
-export function NewsroomManager({ actor }: { actor: CmsActor }) {
+export function NewsroomManager({ actor, initialKey }: { actor: CmsActor; initialKey?: string }) {
+  const { message } = App.useApp();
+  const confirmLeave = useAdminLeave();
   const [listLoading, setListLoading] = useState(true);
   const [articles, setArticles] = useState<CmsDocumentSummary[]>([]);
   const [channelFilter, setChannelFilter] = useState<string>("all");
-  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [selectedKey, setSelectedKey] = useState<string | null>(initialKey ?? null);
   const [createOpen, setCreateOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -79,7 +84,7 @@ export function NewsroomManager({ actor }: { actor: CmsActor }) {
       };
       const rows = json.documents ?? [];
       setArticles(rows);
-      setSelectedKey((prev) => prev ?? rows[0]?.docKey ?? null);
+      setSelectedKey((prev) => prev && rows.some(item => item.docKey === prev) ? prev : rows[0]?.docKey ?? null);
     } finally {
       setListLoading(false);
     }
@@ -178,7 +183,7 @@ export function NewsroomManager({ actor }: { actor: CmsActor }) {
   return (
     <div className={styles.directorySplit}>
       {/* Left Calm Article List */}
-      <div className={styles.listPanel}>
+      <Card size="small" className={styles.listPanel}>
         <div className={styles.listToolbar}>
           <Segmented
             size="small"
@@ -196,7 +201,7 @@ export function NewsroomManager({ actor }: { actor: CmsActor }) {
               type="primary"
               size="small"
               icon={<PlusIcon size={14} />}
-              onClick={() => setCreateOpen(true)}
+              onClick={() => { if (confirmLeave()) setCreateOpen(true); }}
             >
               新建
             </Button>
@@ -217,11 +222,11 @@ export function NewsroomManager({ actor }: { actor: CmsActor }) {
               const isStory = item.docKey.startsWith("article:story:");
               const active = item.docKey === selectedKey;
               return (
-                <button
+                <Button
                   key={item.docKey}
-                  type="button"
+                  type="text"
                   className={`${styles.listRow} ${active ? styles.listRowActive : ""}`}
-                  onClick={() => setSelectedKey(item.docKey)}
+                  onClick={() => { if (selectedKey !== item.docKey && confirmLeave()) setSelectedKey(item.docKey); }}
                 >
                   <div className={styles.listRowTitle}>{item.title}</div>
                   <div className={styles.listRowMeta}>
@@ -238,15 +243,15 @@ export function NewsroomManager({ actor }: { actor: CmsActor }) {
                     {!item.listed && item.workflow === "approved" && <span>· 已下架</span>}
                     {item.featuredRank !== null && <span>· 首页推荐</span>}
                   </div>
-                </button>
+                </Button>
               );
             })}
           </div>
         )}
-      </div>
+      </Card>
 
       {/* Right Distraction-Free Writing Surface */}
-      <div className={styles.surface}>
+      <Card key={selectedKey} size="small" className={`${styles.surface} ${desk.pageChange}`}>
         {editor.loading || !editor.doc || !editor.value ? (
           selectedKey ? (
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -423,8 +428,8 @@ export function NewsroomManager({ actor }: { actor: CmsActor }) {
 
             {/* Progressive Disclosure: Article Metadata & Home Feed */}
             <div>
-              <button
-                type="button"
+              <Button
+                type="text"
                 className={styles.disclosureBtn}
                 onClick={() => setShowSettings((v) => !v)}
               >
@@ -437,7 +442,7 @@ export function NewsroomManager({ actor }: { actor: CmsActor }) {
                     transition: "transform 160ms ease",
                   }}
                 />
-              </button>
+              </Button>
 
               {showSettings && (
                 <div className={styles.disclosureBody}>
@@ -544,7 +549,7 @@ export function NewsroomManager({ actor }: { actor: CmsActor }) {
             </div>
           </>
         )}
-      </div>
+      </Card>
 
       {/* Zero-Friction New Article Modal (auto-generates slug!) */}
       <Modal
@@ -581,14 +586,14 @@ export function NewsroomManager({ actor }: { actor: CmsActor }) {
             onChange={(e) => setNewExcerpt(e.target.value)}
           />
         </div>
-        <button
-          type="button"
+        <Button
+          type="text"
           className={styles.disclosureBtn}
           onClick={() => setShowCustomSlug((v) => !v)}
         >
           <SlidersIcon size={13} />
           <span>自定义网址路径（默认自动生成）</span>
-        </button>
+        </Button>
         {showCustomSlug && (
           <div style={{ marginTop: 8 }}>
             <Input

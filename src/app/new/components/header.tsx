@@ -14,6 +14,7 @@ import {
 import type { CmsSiteLocale } from "@/lib/cms/types";
 import type { HeaderData } from "@/lib/new-fresh/schema";
 import { getNewFreshUiDict } from "@/lib/new-fresh/ui-i18n";
+import type { SearchHit } from "@/lib/new-fresh/search-ranking";
 import styles from "../new-fresh.module.css";
 import subStyles from "../subpages.module.css";
 import {
@@ -224,15 +225,27 @@ export function NewFreshHeader({
     [data.regions],
   );
 
-  const filteredLinks = useMemo(() => {
-    const trimmed = query.trim().toLowerCase();
-    if (!trimmed) return data.search.popularLinks;
-    return data.search.popularLinks.filter(
-      (link) =>
-        link.title.toLowerCase().includes(trimmed) ||
-        link.description.toLowerCase().includes(trimmed),
-    );
-  }, [data.search.popularLinks, query]);
+  const searchTerm = query.trim();
+  const [suggestions, setSuggestions] = useState<{ term: string; locale: CmsSiteLocale; hits: SearchHit[] | null }>();
+  useEffect(() => {
+    if (overlay !== "search" || !searchTerm) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({ q: searchTerm, lang: locale });
+        const response = await fetch("/api/new-search?" + params, { signal: controller.signal });
+        if (!response.ok) throw new Error("Search unavailable");
+        const { results } = await response.json();
+        if (!controller.signal.aborted) setSuggestions({ term: searchTerm, locale, hits: results });
+      } catch {
+        if (!controller.signal.aborted) setSuggestions({ term: searchTerm, locale, hits: null });
+      }
+    }, 220);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [locale, overlay, searchTerm]);
+  const current = suggestions?.term === searchTerm && suggestions.locale === locale ? suggestions : undefined;
+  const filteredLinks = searchTerm ? current?.hits ?? [] : data.search.popularLinks;
+  const searchUrl = "/new/search?" + new URLSearchParams({ q: searchTerm, lang: locale });
 
   // ABB exact scroll hide/show behavior: stays visible until > 100vh, hides on DOWN, reveals on UP
   useEffect(() => {
@@ -346,7 +359,12 @@ export function NewFreshHeader({
               <>
                 <form
                   className={styles.searchBarForm}
-                  onSubmit={(e) => e.preventDefault()}
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    if (!searchTerm) return;
+                    openOverlay("none");
+                    router.push(searchUrl);
+                  }}
                   role="search"
                 >
                   <SearchIcon size={20} />
@@ -357,8 +375,10 @@ export function NewFreshHeader({
                     placeholder={data.search.placeholder}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    aria-label="Search site"
+                    maxLength={100}
+                    aria-label={ui.searchSubmit}
                   />
+                  <button type="submit" className={styles.searchTermBtn}>{ui.searchSubmit}</button>
                 </form>
                 <button
                   type="button"
@@ -635,7 +655,7 @@ export function NewFreshHeader({
             }`}
           >
             <div className={styles.searchPopularBox}>
-              <h2 className={styles.searchSectionTitle}>POPULAR SEARCHES</h2>
+              <h2 className={styles.searchSectionTitle}>{locale === "zh" ? "热门搜索" : "POPULAR SEARCHES"}</h2>
               <ul className={styles.searchTermsList}>
                 {data.search.popularSearches.map((term, idx) => (
                   <li
@@ -665,7 +685,7 @@ export function NewFreshHeader({
                 {filteredLinks.length > 0 ? (
                   filteredLinks.map((item, idx) => (
                     <Link
-                      key={item.title}
+                      key={item.href}
                       href={item.href}
                       className={`${styles.searchLinkCard} ${styles.megaCascadeItem}`}
                       style={{ "--stagger-idx": idx + 2 } as CSSProperties}
@@ -680,12 +700,16 @@ export function NewFreshHeader({
                     </Link>
                   ))
                 ) : (
-                  <p className={styles.searchLinkDesc}>
-                    No matching quick links. Try another keyword or browse our
-                    catalogue.
+                  <p className={styles.searchLinkDesc} role="status">
+                    {!current ? (locale === "zh" ? "正在搜索…" : "Searching…")
+                      : current.hits === null ? (locale === "zh" ? "搜索暂不可用" : "Search unavailable")
+                      : (locale === "zh" ? "未找到匹配内容" : "No matches found")}
                   </p>
                 )}
               </div>
+              {searchTerm && <Link href={searchUrl} onClick={() => openOverlay("none")}>
+                {locale === "zh" ? "查看完整搜索结果" : "View all results"}
+              </Link>}
             </div>
           </div>
         </div>

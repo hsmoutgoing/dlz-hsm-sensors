@@ -1,9 +1,10 @@
 "use client";
 
-import { App, Button, Dropdown, Popover, message } from "antd";
+import { App, Badge, Button, Dropdown, Layout, Menu, Popover, Typography } from "antd";
 import type { MenuProps } from "antd";
-import Link from "next/link";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import desk from "../../desk.module.css";
 import type { CmsFieldDiff } from "@/lib/cms/diff";
 import type {
   CloudflareStackStatus,
@@ -11,7 +12,7 @@ import type {
   CmsDocumentDetail,
 } from "@/lib/cms/types";
 import styles from "../cms.module.css";
-import { signOutCatalogueAction } from "../../catalogue/account/actions";
+import { useAdminLeave } from "@/components/admin-workspace";
 import { AiStudioDrawer } from "./ai-studio-drawer";
 import { AreasIndustriesStudio } from "./areas-industries-studio";
 import { CampaignPartnersStudio } from "./campaign-partners-studio";
@@ -37,6 +38,7 @@ import { NewsroomManager } from "./newsroom-manager";
 import { ProductLinesStudio } from "./product-lines-studio";
 
 interface CmsWorkbenchProps {
+  initialKey?: string;
   initialActor: CmsActor;
   initialCloudflare: CloudflareStackStatus;
   initialHomeDoc?: CmsDocumentDetail | null;
@@ -121,13 +123,39 @@ function renderNavIcon(id: NavSectionId) {
 }
 
 export function CmsWorkbench({
+  initialKey: linkedKey,
   initialActor,
   initialCloudflare,
   initialHomeDoc,
   initialHomeDiff,
 }: CmsWorkbenchProps) {
+  const confirmLeave = useAdminLeave();
+  const { message } = App.useApp();
   const actor = initialActor;
-  const [activeTab, setActiveTab] = useState<NavSectionId>("home");
+  const params = useSearchParams();
+  const tab = params.get("tab");
+  const activeTab = tab && Object.hasOwn(NAV_META, tab) ? tab as NavSectionId : "home";
+  const initialKey = params.get("doc") === linkedKey ? linkedKey : undefined;
+  const rail = useRef<HTMLDivElement>(null);
+  const indicator = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const menu = rail.current;
+    const mark = indicator.current;
+    const selected = menu?.querySelector<HTMLElement>(".ant-menu-item-selected");
+    if (!menu || !mark || !selected) return;
+    const position = () => {
+      if (!selected.offsetHeight) return;
+      const top = selected.getBoundingClientRect().top - menu.getBoundingClientRect().top;
+      mark.style.transform = 'translateY(' + top + 'px)';
+      mark.style.height = selected.offsetHeight + 'px';
+    };
+    position();
+    const observer = new ResizeObserver(position);
+    observer.observe(menu);
+    observer.observe(selected);
+    return () => observer.disconnect();
+  }, [activeTab]);
   const [aiOpen, setAiOpen] = useState(false);
   const [runningCron, setRunningCron] = useState(false);
 
@@ -149,6 +177,8 @@ export function CmsWorkbench({
       } else {
         message.info("当前没有到期的定时发布任务");
       }
+    } catch {
+      message.error("无法检查定时发布任务，请重试。");
     } finally {
       setRunningCron(false);
     }
@@ -248,70 +278,37 @@ export function CmsWorkbench({
     },
   ];
 
-  const contentIds: NavSectionId[] = [
-    "home",
-    "chrome",
-    "newsroom",
-    "sectors",
-    "products",
-    "campaign",
-  ];
-  const toolIds: NavSectionId[] = ["media", "locales"];
+  const menuItems: MenuProps["items"] = (["content", "tools"] as const).map(group => ({
+    type: "group", key: group, label: group === "content" ? "页面内容" : "资源与语言",
+    children: (Object.keys(NAV_META) as NavSectionId[]).filter(id => NAV_META[id].group === group)
+      .map(id => ({ key: id, label: NAV_META[id].label, icon: renderNavIcon(id) })),
+  }));
+  function switchTab(key: string) {
+    if (key === activeTab || !Object.hasOwn(NAV_META, key) || !confirmLeave()) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("doc");
+    if (key === "home") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", key);
+    window.history.replaceState(null, "", url);
+  }
+  const changeTab: MenuProps["onClick"] = ({ key }) => switchTab(key);
   const currentMeta = NAV_META[activeTab];
 
   return (
-    <App>
-      <div className={styles.shell}>
+      <Layout className={styles.shell}>
         {/* Left Navigation Rail */}
         <aside className={styles.rail} aria-label="内容工作台导航">
-          <div className={styles.railBrand}>
-            <span className={styles.railMark}>H</span>
-            <span className={styles.railTitle}>HSM 内容台</span>
+          <div ref={rail} className={styles.railTrack}>
+            <div ref={indicator} aria-hidden="true" className={styles.railIndicator} />
+            <Menu className={styles.railMenu} mode="inline" items={menuItems} selectedKeys={[activeTab]} onClick={changeTab} />
           </div>
-
-          <div className={styles.railNavScroll}>
-            <nav className={styles.railNavGroup} aria-label="页面内容">
-              <div className={styles.railGroupLabel}>页面内容</div>
-              {contentIds.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={`${styles.railItem} ${
-                    activeTab === id ? styles.railItemActive : ""
-                  }`}
-                  onClick={() => setActiveTab(id)}
-                >
-                  {renderNavIcon(id)}
-                  <span>{NAV_META[id].label}</span>
-                </button>
-              ))}
-            </nav>
-
-            <nav className={styles.railNavGroup} aria-label="资源工具">
-              <div className={styles.railGroupLabel}>资源与语言</div>
-              {toolIds.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={`${styles.railItem} ${
-                    activeTab === id ? styles.railItemActive : ""
-                  }`}
-                  onClick={() => setActiveTab(id)}
-                >
-                  {renderNavIcon(id)}
-                  <span>{NAV_META[id].label}</span>
-                </button>
-              ))}
-            </nav>
+          <div className={styles.mobileSections}>
+            <Dropdown trigger={["click"]} menu={{ items: menuItems, selectedKeys: [activeTab], onClick: changeTab }}>
+              <Button block icon={<ChevronDownIcon size={13} />}>切换内容栏目</Button>
+            </Dropdown>
           </div>
 
           <div className={styles.railFooter}>
-            <div className={styles.railQuickLinks}>
-              {actor.role === "publisher" && <Link href="/admin/inquiries" className={styles.railQuickLink}>询盘</Link>}
-              <Link href="/admin/catalogue" className={styles.railQuickLink}>
-                传感器库
-              </Link>
-            </div>
 
             <Popover
               content={systemHealthContent}
@@ -319,19 +316,7 @@ export function CmsWorkbench({
               placement="topLeft"
               title="云端状态与权限"
             >
-              <button type="button" className={styles.healthBtn}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                  <span
-                    className={`${styles.statusDot} ${
-                      databaseReady ? styles.statusDotOk : styles.statusDotBlue
-                    }`}
-                  />
-                  <span>系统状态</span>
-                </span>
-                <span style={{ fontSize: 11.5, color: "#8590a2" }}>
-                  {actor.role === "publisher" ? "管理员" : "内容编辑"}
-                </span>
-              </button>
+              <Button block><Badge status={databaseReady ? "success" : "warning"} text="系统状态" /></Button>
             </Popover>
           </div>
         </aside>
@@ -340,39 +325,19 @@ export function CmsWorkbench({
         <div className={styles.workspace}>
           <header className={styles.topBar}>
             <div className={styles.topHeadingWrap}>
-              <h1 className={styles.pageTitle}>{currentMeta.label}</h1>
+              <Typography.Title level={1} className={styles.pageTitle}>{currentMeta.label}</Typography.Title>
               <span className={styles.pageSubtitle}>{currentMeta.subtitle}</span>
             </div>
 
             <div className={styles.topActions}>
-              <button
-                type="button"
-                className={`${styles.topActionBtn} ${styles.topActionBtnAccent}`}
-                onClick={() => setAiOpen(true)}
-              >
-                <SparklesIcon size={15} />
-                <span>AI 写作</span>
-              </button>
-
-              <Dropdown menu={{ items: previewMenuItems }} placement="bottomRight">
-                <a
-                  href="/new"
-                  target="_blank"
-                  rel="noreferrer"
-                  className={styles.topActionBtn}
-                >
-                  <ExternalIcon size={14} />
-                  <span>查看新版官网</span>
-                  <ChevronDownIcon size={13} />
-                </a>
+              <Button type="primary" size="small" icon={<SparklesIcon size={15} />} onClick={() => setAiOpen(true)}>AI 写作</Button>
+              <Dropdown menu={{ items: previewMenuItems }} placement="bottomRight" trigger={["click"]}>
+                <Button size="small" icon={<ExternalIcon size={14} />}>查看新版官网</Button>
               </Dropdown>
-              <form action={signOutCatalogueAction}>
-                <button className={styles.topActionBtn} type="submit">退出登录</button>
-              </form>
             </div>
           </header>
 
-          <main className={styles.main}>
+          <div key={activeTab} className={`${styles.main} ${desk.pageChange}`}>
             {activeTab === "home" && (
               <HomeComposer
                 actor={actor}
@@ -380,14 +345,14 @@ export function CmsWorkbench({
                 initialDiff={initialHomeDiff}
               />
             )}
-            {activeTab === "chrome" && <ChromeEditor actor={actor} />}
-            {activeTab === "newsroom" && <NewsroomManager actor={actor} />}
-            {activeTab === "sectors" && <AreasIndustriesStudio actor={actor} />}
-            {activeTab === "products" && <ProductLinesStudio actor={actor} />}
-            {activeTab === "campaign" && <CampaignPartnersStudio actor={actor} />}
+            {activeTab === "chrome" && <ChromeEditor actor={actor} initialKey={initialKey} />}
+            {activeTab === "newsroom" && <NewsroomManager actor={actor} initialKey={initialKey?.startsWith("article:") ? initialKey : undefined} />}
+            {activeTab === "sectors" && <AreasIndustriesStudio actor={actor} initialKey={initialKey} />}
+            {activeTab === "products" && <ProductLinesStudio actor={actor} initialKey={initialKey} />}
+            {activeTab === "campaign" && <CampaignPartnersStudio actor={actor} initialKey={initialKey} />}
             {activeTab === "media" && <MediaDam canPublish={actor.role === "publisher"} cloudflare={initialCloudflare} />}
             {activeTab === "locales" && <LocalesStudio actor={actor} />}
-          </main>
+          </div>
         </div>
 
         <AiStudioDrawer
@@ -395,10 +360,9 @@ export function CmsWorkbench({
           onClose={() => setAiOpen(false)}
           onArticleCreated={() => {
             setAiOpen(false);
-            setActiveTab("newsroom");
+            switchTab("newsroom");
           }}
         />
-      </div>
-    </App>
+      </Layout>
   );
 }

@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { getPublicProducts } from "@/lib/catalogue/published";
+import { newModelPath } from "@/lib/new-fresh/product-path";
 import { buildInitialSeedDocuments, getCmsDatabase, getCmsDatabaseMode } from "./database";
 import { applyLocaleOverlay } from "./locales";
 import { brandLabel, defaultContact } from "./site-settings";
@@ -42,6 +43,7 @@ export const getPublication = cache(async (locale: CmsSiteLocale) => {
   const contact = theme?.contactSettings ?? defaultContact;
   const brand = brandLabel(theme?.brandName ?? "HSM Sensor");
   const routes: Record<string, string> = {};
+  for (const product of products) routes[newModelPath(product)] = product.model + " · " + product.name;
   for (const [key, payload] of documents) {
     const index = key.lastIndexOf(":");
     const section = sections[key.slice(0, index)];

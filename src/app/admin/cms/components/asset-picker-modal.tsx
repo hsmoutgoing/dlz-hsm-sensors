@@ -1,6 +1,6 @@
 "use client";
 
-import { Empty, Modal, Segmented, Space } from "antd";
+import { Button, Empty, Modal, Segmented, Space } from "antd";
 import { useEffect, useState } from "react";
 import type { CmsAsset, CmsAssetKind, CmsImagePreset } from "@/lib/cms/types";
 import styles from "../cms.module.css";
@@ -75,9 +75,8 @@ export function AssetPickerModal({
             {assets.map((asset) => {
               const targetUrl = asset.urls[preset] || asset.urls.original;
               return (
-                <button
+                <Button
                   key={asset.id}
-                  type="button"
                   className={styles.assetTile}
                   onClick={() => {
                     onSelect(targetUrl, asset);
@@ -103,7 +102,7 @@ export function AssetPickerModal({
                       {asset.filename}
                     </div>
                   </div>
-                </button>
+                </Button>
               );
             })}
           </div>

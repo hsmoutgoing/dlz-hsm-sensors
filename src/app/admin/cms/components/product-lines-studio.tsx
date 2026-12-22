@@ -1,7 +1,8 @@
 "use client";
 
-import { Empty, Input, Segmented, Select, Switch, Tooltip } from "antd";
+import { Button, Card, Empty, Input, Segmented, Select, Switch, Tooltip } from "antd";
 import { useCallback, useEffect, useState } from "react";
+import { useAdminLeave } from "@/components/admin-workspace";
 import type {
   CmsActor,
   CmsDocumentDetail,
@@ -10,6 +11,7 @@ import type {
   CmsProductLinePayload,
 } from "@/lib/cms/types";
 import styles from "../cms.module.css";
+import desk from "../../desk.module.css";
 import { AssetPickerModal } from "./asset-picker-modal";
 import { ExternalIcon } from "./cms-icons";
 import { MediaSlotPicker } from "./media-slot-picker";
@@ -17,11 +19,12 @@ import { DownloadEditor } from "./download-editor";
 import { useCmsDocument } from "./use-cms-document";
 import { WorkflowBar } from "./workflow-bar";
 
-export function ProductLinesStudio({ actor }: { actor: CmsActor }) {
+export function ProductLinesStudio({ actor, initialKey }: { actor: CmsActor; initialKey?: string }) {
+  const confirmLeave = useAdminLeave();
   const [list, setList] = useState<CmsDocumentSummary[]>([]);
   const [skus, setSkus] = useState<CmsLinkedCatalogueModel[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [selectedKey, setSelectedKey] = useState<string | null>(initialKey ?? null);
   const [subTab, setSubTab] = useState<"basic" | "benefits">("basic");
   const [posterPicker, setPosterPicker] = useState(false);
 
@@ -76,7 +79,7 @@ export function ProductLinesStudio({ actor }: { actor: CmsActor }) {
   return (
     <div className={styles.directorySplit}>
       {/* Left Product Series List */}
-      <div className={styles.listPanel}>
+      <Card size="small" className={styles.listPanel}>
         <div
           style={{
             display: "flex",
@@ -101,13 +104,13 @@ export function ProductLinesStudio({ actor }: { actor: CmsActor }) {
         ) : (
           <div className={styles.listScroll}>
             {list.map((item) => (
-              <button
+              <Button
                 key={item.docKey}
-                type="button"
+                type="text"
                 className={`${styles.listRow} ${
                   item.docKey === selectedKey ? styles.listRowActive : ""
                 }`}
-                onClick={() => setSelectedKey(item.docKey)}
+                onClick={() => { if (item.docKey !== selectedKey && confirmLeave()) setSelectedKey(item.docKey); }}
               >
                 <div className={styles.listRowTitle}>{item.title}</div>
                 <div className={styles.listRowMeta}>
@@ -128,14 +131,14 @@ export function ProductLinesStudio({ actor }: { actor: CmsActor }) {
                         : item.listed ? "已上线" : "已下架"}
                   </span>
                 </div>
-              </button>
+              </Button>
             ))}
           </div>
         )}
-      </div>
+      </Card>
 
       {/* Right Clean Product Series Editor */}
-      <div className={styles.surface}>
+      <Card key={selectedKey} size="small" className={`${styles.surface} ${desk.pageChange}`}>
         {editor.loading || !editor.doc || !editor.value ? (
           selectedKey ? (
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -299,6 +302,7 @@ export function ProductLinesStudio({ actor }: { actor: CmsActor }) {
                       editor.updateLocal((p) => ({
                         ...p,
                         linkedCatalogueSkus: vals,
+                        catalogueLinksConfirmed: true,
                       }))
                     }
                     options={skus.map((s) => ({
@@ -449,7 +453,7 @@ export function ProductLinesStudio({ actor }: { actor: CmsActor }) {
             )}
           </>
         )}
-      </div>
+      </Card>
 
       <AssetPickerModal
         open={posterPicker}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Empty, Input, Segmented, Tooltip, message } from "antd";
+import { App, Button, Card, Empty, Input, Segmented, Tooltip } from "antd";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   CloudflareStackStatus,
@@ -12,6 +12,7 @@ import styles from "../cms.module.css";
 import { CopyIcon, UploadIcon } from "./cms-icons";
 
 export function MediaDam({ cloudflare, canPublish }: { cloudflare: CloudflareStackStatus; canPublish: boolean }) {
+  const { message } = App.useApp();
   const [assets, setAssets] = useState<CmsAsset[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterKind, setFilterKind] = useState<"all" | CmsAssetKind>("all");
@@ -187,7 +188,7 @@ export function MediaDam({ cloudflare, canPublish }: { cloudflare: CloudflareSta
   return (
     <div className={styles.damGrid}>
       {/* Left: Clean Dropzone + Asset Grid */}
-      <div className={styles.surface}>
+      <Card size="small" className={styles.surface}>
         <input
           ref={fileInputRef}
           type="file"
@@ -262,9 +263,9 @@ export function MediaDam({ cloudflare, canPublish }: { cloudflare: CloudflareSta
         ) : (
           <div className={styles.assetGrid}>
             {assets.map((asset) => (
-              <button
+              <Button
                 key={asset.id}
-                type="button"
+                aria-pressed={asset.id === selectedId}
                 className={`${styles.assetTile} ${
                   asset.id === selectedId ? styles.assetTileActive : ""
                 }`}
@@ -292,14 +293,14 @@ export function MediaDam({ cloudflare, canPublish }: { cloudflare: CloudflareSta
                     {(asset.bytes / 1024).toFixed(0)} KB
                   </div>
                 </div>
-              </button>
+              </Button>
             ))}
           </div>
         )}
-      </div>
+      </Card>
 
       {/* Right: Visual Focal Point Canvas & Crop Previews */}
-      <div className={styles.surface}>
+      <Card size="small" className={styles.surface}>
         {!selected ? (
           <Empty
             image={Empty.PRESENTED_IMAGE_SIMPLE}
@@ -405,14 +406,14 @@ export function MediaDam({ cloudflare, canPublish }: { cloudflare: CloudflareSta
                         <div className={styles.presetFooter}>
                           <span>{p.label}</span>
                           <Tooltip title={`复制 ${p.label} 链接`}>
-                            <button
-                              type="button"
+                            <Button
+                              type="text"
                               className={styles.iconGhostBtn}
                               onClick={() => copyUrl(selected.urls[p.key], p.label)}
                               aria-label={`复制 ${p.label}`}
                             >
                               <CopyIcon size={14} />
-                            </button>
+                            </Button>
                           </Tooltip>
                         </div>
                       </div>
@@ -454,7 +455,7 @@ export function MediaDam({ cloudflare, canPublish }: { cloudflare: CloudflareSta
             )}
           </>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

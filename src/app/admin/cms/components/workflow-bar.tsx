@@ -176,8 +176,8 @@ export function WorkflowBar({
 
         <div className={styles.workflowTools}>
           <Tooltip title={diff.length > 0 ? `查看 ${diff.length} 处改动对比` : "暂无与线上的差异"}>
-            <button
-              type="button"
+            <Button
+              type="text"
               className={styles.iconGhostBtn}
               disabled={diff.length === 0}
               onClick={() => setDiffOpen(true)}
@@ -185,29 +185,29 @@ export function WorkflowBar({
             >
               <DiffIcon size={16} />
               {diff.length > 0 && <span className={styles.iconBadge}>{diff.length}</span>}
-            </button>
+            </Button>
           </Tooltip>
 
           <Tooltip title="版本历史与回滚">
-            <button
-              type="button"
+            <Button
+              type="text"
               className={styles.iconGhostBtn}
               onClick={() => setHistoryOpen(true)}
               aria-label="版本历史"
             >
               <HistoryIcon size={16} />
-            </button>
+            </Button>
           </Tooltip>
 
           {moreItems.length > 0 && (
             <Dropdown menu={{ items: moreItems }} trigger={["click"]} placement="bottomRight">
-              <button
-                type="button"
+              <Button
+                type="text"
                 className={styles.iconGhostBtn}
                 aria-label="更多发布操作"
               >
                 <MoreIcon size={16} />
-              </button>
+              </Button>
             </Dropdown>
           )}
 
@@ -439,17 +439,11 @@ export function WorkflowBar({
           <p style={{ fontSize: 13.5, color: "#5b6472", marginTop: 0 }}>
             选择自动上线时间，到点后系统会自动发布并刷新网站缓存。
           </p>
-          <input
+          <Input
             type="datetime-local"
+            aria-label="上线时间"
             value={scheduleInput}
             onChange={(e) => setScheduleInput(e.target.value)}
-            style={{
-              width: "100%",
-              padding: "9px 12px",
-              borderRadius: 10,
-              border: "1px solid #e4e7ec",
-              fontSize: 14,
-            }}
           />
         </Modal>
       )}

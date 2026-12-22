@@ -40,11 +40,12 @@ declare global {
 }
 
 export function ModernContactForm({
-  locale = "en", options, initialSelection, unavailable, intent, emailAddress,
+  locale = "en", options, initialSelection, initialComparison, unavailable, intent, emailAddress,
 }: {
   locale?: CmsSiteLocale;
   options: Subject[];
   initialSelection: string;
+  initialComparison: Subject[];
   unavailable: boolean;
   intent?: string;
   emailAddress: string;
@@ -54,6 +55,7 @@ export function ModernContactForm({
   const language = isZh ? "zh" : "en";
 
   const [selection, setSelection] = useState(initialSelection);
+  const [comparison, setComparison] = useState(initialComparison);
   const subject = options.find(item => `${item.kind}:${item.key}` === selection);
   const [topicId, setTopicId] = useState(() =>
     topics.find(topic => topic.id === intent)?.id ?? (subject?.kind === "industry" ? "pilot" : subject ? "quote" : "other")
@@ -115,6 +117,7 @@ export function ModernContactForm({
         email: email.trim(), country: regions[regionIndex], phone: phone.trim(),
         intent: activeTopic.intent, locale: language,
         selection: subject ? { kind: subject.kind, key: subject.key } : undefined,
+        compare: comparison.length ? comparison.map(item => item.key) : undefined,
         quantity: quantity.trim(), message: `[${activeTopic[language]}] ${message.trim()}`,
         website: "",
       };
@@ -260,17 +263,23 @@ export function ModernContactForm({
             {isZh ? "关联产品或解决方案" : "Product or solution"}
           </label>
           <select id="nf-subject" className={subStyles.wtbSelect} value={selection}
-            onChange={event => setSelection(event.target.value)}>
+            onChange={event => { setSelection(event.target.value); setComparison([]); }}>
             <option value="">{isZh ? "不关联产品或方案" : "No product or solution selected"}</option>
             {options.map(item => {
               const id = `${item.kind}:${item.key}`;
               return <option key={id} value={id}>{item.kind === "model" ? `${item.key} · ` : ""}{item.name}</option>;
             })}
           </select>
-          {unavailable && !selection && <p role="status">{isZh ? "原关联项当前不可用，可重新选择或直接留言。" : "The original item is unavailable. Choose another or send a general inquiry."}</p>}
-          {subject && <button className={subStyles.clearSubject} type="button" onClick={() => setSelection("")}>
+          {unavailable && <p role="status">{isZh ? "部分原关联项当前不可用，请核对本次询价型号。" : "Some of the original selections are unavailable. Please review the models included in your request."}</p>}
+          {subject && <button className={subStyles.clearSubject} type="button" onClick={() => { setSelection(""); setComparison([]); }}>
             {isZh ? "移除关联" : "Remove selection"}
           </button>}
+          {comparison.length > 0 && <div className={subStyles.selectionTools}>
+            <span>{isZh ? "同批询价型号" : "Additional models"}</span>
+            {comparison.map(item => <button key={item.key} type="button" className={subStyles.cataloguePill}
+              aria-label={(isZh ? "移除 " : "Remove ") + item.key}
+              onClick={() => setComparison(previous => previous.filter(model => model.key !== item.key))}>{item.key} ×</button>)}
+          </div>}
         </div>
 
         <div className={subStyles.formRowTwo}>

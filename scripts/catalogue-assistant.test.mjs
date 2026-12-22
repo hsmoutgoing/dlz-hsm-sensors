@@ -136,7 +136,8 @@ test('updates a numbered draft value without contacting the provider or changing
   const content = structuredClone(before.draft.content);
   content.specs[0].rows[0].label = '测量范围';
   content.specs[0].rows[0].value = '2';
-  const prepared = catalogueForEditing(await catalogueCommand(editor, { action: 'save', expectedHead: before.head, content }));
+  const { english: _english, ...primary } = content;
+  const prepared = catalogueForEditing(await catalogueCommand(editor, { action: 'save', expectedHead: before.head, content: primary }));
   const unexpectedProvider = async () => assert.fail('Explicit numeric edit should not call the provider');
   const request = input(prepared.head, { text: '把参数1的数值修改成3' });
   const result = await editWithAssistant(editor, request, signal, unexpectedProvider);

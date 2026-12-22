@@ -74,6 +74,8 @@ export interface CmsThemePayload {
 export type CmsHomeFeedMode = "curated" | "auto";
 
 export interface CmsHomePagePayload {
+  featuredProducts?: import("./featured").FeaturedProduct[];
+  catalogueCategories?: import("./featured").CatalogueCategoryDisplay[];
   hero: NewFreshPageData["hero"];
   industries: NewFreshPageData["industries"];
   highlights: NewFreshPageData["highlights"];
@@ -180,6 +182,7 @@ export interface CmsLinkedCatalogueModel {
 
 export interface CmsProductLinePayload extends ProductLineData {
   readonly linkedCatalogueSkus?: readonly string[];
+  readonly catalogueLinksConfirmed?: boolean;
   readonly syncCatalogueSpecs?: boolean;
 }
 

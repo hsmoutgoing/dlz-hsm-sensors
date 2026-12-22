@@ -341,9 +341,9 @@ export async function catalogueCommand(actor: CatalogueActor, input: unknown, op
         if (row.submitted_id) throw conflict('请先处理待审版本。');
         const bundled = getProduct(sku);
         if (bundled) checkDetails({ ...command.content, image: picture ? 'uploaded' : command.content.image });
-        if (bundled && command.english) throw new CatalogueError('invalid', '现有产品的英文文案保留不变。');
+        if (bundled && command.english) checkDetails(command.content, command.english);
         const existing = await readContent(row.draft_id ?? row.published_id);
-        const english = bundled && existing ? catalogueEnglishSource(existing) : command.english ?? existing?.english;
+        const english = command.english ?? (bundled && existing ? catalogueEnglishSource(existing) : existing?.english);
         if (command.english) {
           // The main image is always shared. Never consume a separate path from an editor.
           command.english.image = picture ? '' : command.content.image;

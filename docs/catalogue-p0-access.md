@@ -34,7 +34,7 @@ The server exchanges the password for a provider token and verifies it through G
 
 ## Integration
 
-- `/admin/catalogue/account` defaults to `/admin/catalogue`. The only other return targets are `?next=cms` and `?next=inquiries`. Editors requesting inquiries return to the catalogue.
+- `/admin/catalogue/account` defaults to `/admin/catalogue`. Other allowed return targets are `?next=dashboard`, `?next=cms`, `?next=review`, and `?next=inquiries`. Only administrators can enter review and inquiries.
 - `getCatalogueActor(): Promise<CatalogueActor | null>` returns only `id`, `label`, and `role`. `isCatalogueAuthConfigured(): boolean` reports local or managed configuration, not provider health.
 - Pass `signOutCatalogueAction(formData: FormData): Promise<void>` from `src/app/admin/catalogue/account/actions.ts` directly to a form's `action`. It signs out of all three workbenches and redirects to the shared sign-in page.
 - Keep interactive administration endpoints under `/admin` so the scoped cookies reach them. Do not log submitted credentials, codes, cookies, or provider tokens.

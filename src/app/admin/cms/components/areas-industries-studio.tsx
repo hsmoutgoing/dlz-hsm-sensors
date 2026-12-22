@@ -1,15 +1,18 @@
 "use client";
 
 import {
+  App,
+  Card,
   Button,
   Empty,
   Input,
   Modal,
   Segmented,
+  Select,
   Tooltip,
-  message,
 } from "antd";
 import { useCallback, useEffect, useState } from "react";
+import { useAdminLeave } from "@/components/admin-workspace";
 import type {
   CmsActor,
   CmsBusinessAreaPayload,
@@ -17,8 +20,10 @@ import type {
   CmsDocumentSummary,
   CmsImagePreset,
   CmsIndustryPayload,
+  CmsLinkedCatalogueModel,
 } from "@/lib/cms/types";
 import styles from "../cms.module.css";
+import desk from "../../desk.module.css";
 import { AssetPickerModal } from "./asset-picker-modal";
 import { ExternalIcon, PlusIcon, SlidersIcon } from "./cms-icons";
 import { MediaSlotPicker } from "./media-slot-picker";
@@ -36,14 +41,25 @@ function autoSlug(name: string): string {
   return ascii.length >= 2 ? ascii : `item-${Date.now().toString(36)}`;
 }
 
-export function AreasIndustriesStudio({ actor }: { actor: CmsActor }) {
-  const [mode, setMode] = useState<Mode>("industry");
+export function AreasIndustriesStudio({ actor, initialKey }: { actor: CmsActor; initialKey?: string }) {
+  const { message } = App.useApp();
+  const confirmLeave = useAdminLeave();
+  const [mode, setMode] = useState<Mode>(initialKey?.startsWith("area:") ? "area" : "industry");
   const [subTab, setSubTab] = useState<"basic" | "details">("basic");
   const [activeCardIdx, setActiveCardIdx] = useState(0);
   const [list, setList] = useState<CmsDocumentSummary[]>([]);
+  const [skus, setSkus] = useState<CmsLinkedCatalogueModel[]>([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/admin/cms/api/catalogue-skus", { signal: controller.signal }).then(async response => {
+      if (!response.ok) throw new Error();
+      setSkus((await response.json()).skus ?? []);
+    }).catch(() => { if (!controller.signal.aborted) message.error("无法加载可关联型号"); });
+    return () => controller.abort();
+  }, []);
   const [loadingList, setLoadingList] = useState(true);
   const [search, setSearch] = useState("");
-  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [selectedKey, setSelectedKey] = useState<string | null>(initialKey ?? null);
   const [createOpen, setCreateOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
@@ -214,12 +230,13 @@ export function AreasIndustriesStudio({ actor }: { actor: CmsActor }) {
   return (
     <div className={styles.directorySplit}>
       {/* Left Directory */}
-      <div className={styles.listPanel}>
+      <Card size="small" className={styles.listPanel}>
         <Segmented
           block
           size="small"
           value={mode}
           onChange={(v) => {
+            if (!confirmLeave()) return;
             setMode(v as Mode);
             setSelectedKey(null);
             setSubTab("basic");
@@ -243,7 +260,7 @@ export function AreasIndustriesStudio({ actor }: { actor: CmsActor }) {
             size="small"
             type="primary"
             icon={<PlusIcon size={14} />}
-            onClick={() => setCreateOpen(true)}
+            onClick={() => { if (confirmLeave()) setCreateOpen(true); }}
           >
             新建
           </Button>
@@ -258,14 +275,14 @@ export function AreasIndustriesStudio({ actor }: { actor: CmsActor }) {
         ) : (
           <div className={styles.listScroll}>
             {filtered.map((item) => (
-              <button
+              <Button
                 key={item.docKey}
-                type="button"
+                type="text"
                 className={`${styles.listRow} ${
                   item.docKey === selectedKey ? styles.listRowActive : ""
                 }`}
                 onClick={() => {
-                  setSelectedKey(item.docKey);
+                  if (item.docKey !== selectedKey && confirmLeave()) setSelectedKey(item.docKey);
                   setActiveCardIdx(0);
                 }}
               >
@@ -288,14 +305,14 @@ export function AreasIndustriesStudio({ actor }: { actor: CmsActor }) {
                         : item.listed ? "已上线" : "已下架"}
                   </span>
                 </div>
-              </button>
+              </Button>
             ))}
           </div>
         )}
-      </div>
+      </Card>
 
       {/* Right Clean Editor */}
-      <div className={styles.surface}>
+      <Card key={selectedKey} size="small" className={`${styles.surface} ${desk.pageChange}`}>
         {activeEditor.loading || !activeEditor.doc || !activeEditor.value ? (
           selectedKey ? (
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -424,6 +441,14 @@ export function AreasIndustriesStudio({ actor }: { actor: CmsActor }) {
 
             {mode === "industry" && indEditor.value && subTab === "basic" && (
               <div>
+                <div className={styles.fieldGroup}>
+                  <label htmlFor="industry-models" className={styles.fieldLabelRow}>关联已上市型号</label>
+                  <Select id="industry-models" mode="multiple" showSearch={{ optionFilterProp: "label" }}
+                    maxCount={24} style={{ width: "100%" }} disabled={locked}
+                    value={[...(indEditor.value.linkedCatalogueSkus ?? [])]}
+                    options={skus.map(item => ({ value: item.sku, label: item.model + " · " + item.name }))}
+                    onChange={linkedCatalogueSkus => indEditor.updateLocal(previous => ({ ...previous, linkedCatalogueSkus }))} />
+                </div>
                 <MediaSlotPicker
                   label="顶部横幅大图"
                   value={indEditor.value.heroImage}
@@ -544,16 +569,16 @@ export function AreasIndustriesStudio({ actor }: { actor: CmsActor }) {
                   <div className={styles.fieldLabelRow}>解决方案切换页</div>
                   <div className={styles.itemStrip}>
                     {indEditor.value.solutionTabs.map((tab, idx) => (
-                      <button
+                      <Button
                         key={tab.id}
-                        type="button"
+                        type="default"
                         className={`${styles.itemPill} ${styles.itemPillNoThumb} ${
                           idx === activeCardIdx ? styles.itemPillActive : ""
                         }`}
                         onClick={() => setActiveCardIdx(idx)}
                       >
                         {tab.label}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>
@@ -700,16 +725,16 @@ export function AreasIndustriesStudio({ actor }: { actor: CmsActor }) {
               <div>
                 <div className={styles.itemStrip}>
                   {areaEditor.value.offerings.map((off, idx) => (
-                    <button
+                    <Button
                       key={idx}
-                      type="button"
+                      type="default"
                       className={`${styles.itemPill} ${styles.itemPillNoThumb} ${
                         idx === activeCardIdx ? styles.itemPillActive : ""
                       }`}
                       onClick={() => setActiveCardIdx(idx)}
                     >
                       {off.title}
-                    </button>
+                    </Button>
                   ))}
                 </div>
 
@@ -774,7 +799,7 @@ export function AreasIndustriesStudio({ actor }: { actor: CmsActor }) {
             )}
           </>
         )}
-      </div>
+      </Card>
 
       <Modal
         open={createOpen}
@@ -799,14 +824,14 @@ export function AreasIndustriesStudio({ actor }: { actor: CmsActor }) {
             onChange={(e) => setNewSubtitle(e.target.value)}
           />
         </div>
-        <button
-          type="button"
+        <Button
+          type="text"
           className={styles.disclosureBtn}
           onClick={() => setShowCustomSlug((v) => !v)}
         >
           <SlidersIcon size={13} />
           <span>自定义网址路径（默认自动生成）</span>
-        </button>
+        </Button>
         {showCustomSlug && (
           <div style={{ marginTop: 8 }}>
             <Input

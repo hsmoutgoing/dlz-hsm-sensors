@@ -8,13 +8,14 @@ import { getI18n } from '@/lib/i18n/server';
 import { categories } from '@/lib/categories';
 import { HWS10_SKU } from '@/lib/catalogue/database';
 import { CatalogueWorkbench } from './workbench';
+import { AdminHeading } from '@/components/admin-ui';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: '产品库', robots: { index: false, follow: false } };
 
 export default async function CataloguePage({ searchParams }: { searchParams: Promise<{ sku?: string | string[] }> }) {
   if (!isCatalogueEnabled() || !isCatalogueAuthConfigured()) {
-    return <Alert type="info" showIcon title="产品库未启用" description="请联系管理员配置目录数据库和独立的编辑、管理员账号。" />;
+    return <><AdminHeading title="产品库" /><Alert type="info" showIcon title="产品库未启用" description="请联系管理员配置目录数据库和独立的编辑、管理员账号。" /></>;
   }
   const actor = await getCatalogueActor();
   if (!actor) redirect('/admin/catalogue/account');
@@ -29,6 +30,6 @@ export default async function CataloguePage({ searchParams }: { searchParams: Pr
       categories={categories.map(({ slug, shortName }) => ({ value: slug, label: t(shortName) }))} />;
   } catch (error) {
     console.error('Catalogue workbench read failed', error instanceof Error ? error.name : 'Unknown error');
-    return <Alert showIcon type="error" title="暂时无法读取产品库" description="请检查数据库配置后刷新页面。没有更改已发布内容。" />;
+    return <><AdminHeading title="产品库" /><Alert showIcon type="error" title="暂时无法读取产品库" description="请检查数据库配置后刷新页面。没有更改已发布内容。" /></>;
   }
 }

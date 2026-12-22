@@ -34,10 +34,10 @@ const selection = [
   ['Medium and conditions', 'Include the liquid, operating temperature and pressure, and the type of input on your controller.'],
 ] as const;
 
-export function Hws10Flagship({ product: p, category, related = [], locale }: { product: Product; category: Category; related?: readonly Product[]; locale?: Locale }) {
+export function Hws10Flagship({ product: p, category, related = [], locale, newSite }: { product: Product; category: Category; related?: readonly Product[]; locale?: Locale; newSite?: boolean }) {
   const t = useTranslations(locale);
   const media = getProductMedia(p.slug);
-  const quote = `/contact?intent=quote&model=${encodeURIComponent(p.model)}#enquiry`;
+  const quote = `${newSite ? '/new/contact' : '/contact'}?intent=quote&model=${encodeURIComponent(p.model)}${newSite ? '' : '#enquiry'}`;
   const rows = p.specs.flatMap(group => group.rows);
   const quickSpecs = ['Working pressure', 'Medium temperature', 'Mounting'].flatMap(label => {
     const row = rows.find(row => t(row.label) === t(label));
@@ -48,8 +48,8 @@ export function Hws10Flagship({ product: p, category, related = [], locale }: { 
   return <article className={`${base.sheet} ${s.flagship}`} data-product-detail={p.slug} data-hws10-flagship>
     <section className={`${s.wrap} ${s.hero}`} aria-labelledby="product-heading">
       <nav className={s.crumb} aria-label={t('Breadcrumb')}>
-        <Link href="/products">{t('Products')}</Link><span aria-hidden="true">/</span>
-        <Link href={`/products/${category.slug}`}>{t(category.shortName)}</Link><span aria-hidden="true">/</span>
+        <Link href={newSite ? '/new/products' : '/products'}>{t('Products')}</Link><span aria-hidden="true">/</span>
+        <Link href={newSite ? `/new/products?category=${category.slug}#catalogue-66` : `/products/${category.slug}`}>{t(category.shortName)}</Link><span aria-hidden="true">/</span>
         <span aria-current="page">{p.model}</span>
       </nav>
       <div className={s.heroGrid} data-enter>
@@ -104,7 +104,7 @@ export function Hws10Flagship({ product: p, category, related = [], locale }: { 
       <FilmPlayer locale={locale} film={{ ...media.film, poster: '/media/products/hws10-catalogue-film.jpg' }} />
     </section>}
 
-    <TechnicalData product={p} title={t('Technical data')} locale={locale} operation={
+    <TechnicalData product={p} title={t('Technical data')} locale={locale} newSite={newSite} operation={
       <div id="working-principle" className={s.operation}>
         <h3>{t('How it works')}</h3>
         <p>{t(p.intro)}</p>
@@ -112,7 +112,7 @@ export function Hws10Flagship({ product: p, category, related = [], locale }: { 
         {media?.view && <ProductViewer model={p.model} view={media.view} />}
       </div>
     } />
-    <RelatedProducts category={category} products={related} />
+    <RelatedProducts category={category} products={related} locale={locale} newSite={newSite} />
     <KeywordBand terms={[...new Set(terms)]} />
   </article>;
 }

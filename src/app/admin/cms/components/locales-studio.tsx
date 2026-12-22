@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  App,
+  Card,
   Button,
   Empty,
   Input,
@@ -9,7 +11,6 @@ import {
   Space,
   Table,
   Tooltip,
-  message,
 } from "antd";
 import { useCallback, useEffect, useState } from "react";
 import type { TranslatableEntry } from "@/lib/cms/locales";
@@ -21,6 +22,7 @@ import {
   type CmsOverlayLocale,
 } from "@/lib/cms/types";
 import styles from "../cms.module.css";
+import desk from "../../desk.module.css";
 import { CheckIcon, ExternalIcon, SparklesIcon } from "./cms-icons";
 
 type CoverageMap = Record<
@@ -58,6 +60,7 @@ function friendlyFieldLabel(path: string): string {
 }
 
 export function LocalesStudio({ actor }: { actor: CmsActor }) {
+  const { message } = App.useApp();
   const [docs, setDocs] = useState<CmsDocumentSummary[]>([]);
   const [coverage, setCoverage] = useState<CoverageMap>({});
   const [filterType, setFilterType] = useState<string>("all");
@@ -196,7 +199,7 @@ export function LocalesStudio({ actor }: { actor: CmsActor }) {
   return (
     <div className={styles.directorySplit}>
       {/* Left Document List with Visual 5-Language Dot Matrix */}
-      <div className={styles.listPanel}>
+      <Card size="small" className={styles.listPanel}>
         <Select
           size="small"
           value={filterType}
@@ -216,9 +219,9 @@ export function LocalesStudio({ actor }: { actor: CmsActor }) {
           {filteredDocs.map((doc) => {
             const cov = coverage[doc.docKey];
             return (
-              <button
+              <Button
                 key={doc.docKey}
-                type="button"
+                type="text"
                 className={`${styles.listRow} ${
                   doc.docKey === selectedKey ? styles.listRowActive : ""
                 }`}
@@ -249,14 +252,14 @@ export function LocalesStudio({ actor }: { actor: CmsActor }) {
                     );
                   })}
                 </div>
-              </button>
+              </Button>
             );
           })}
         </div>
-      </div>
+      </Card>
 
       {/* Right Side-by-Side Translation Table */}
-      <div className={styles.surface}>
+      <Card key={selectedKey} size="small" className={`${styles.surface} ${desk.pageChange}`}>
         <div
           style={{
             display: "flex",
@@ -390,7 +393,7 @@ export function LocalesStudio({ actor }: { actor: CmsActor }) {
             ]}
           />
         )}
-      </div>
+      </Card>
     </div>
   );
 }
