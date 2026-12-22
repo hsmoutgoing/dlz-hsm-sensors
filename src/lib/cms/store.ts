@@ -5,6 +5,7 @@ import { getCmsDatabase, type CmsDatabase } from "./database";
 import { isValidOverlayLocale } from "./locales";
 import { buildAssetDeliveryUrls, clampFocal } from "./media";
 import { validateCmsPayload } from "./schemas";
+import { prepareCopy, type CopyProposal } from "./assistant-copy";
 import type {
   CmsActor,
   CmsArticlePayload,
@@ -340,9 +341,9 @@ export async function getCmsDocument(
     `SELECT id, doc_key, payload, actor, note, created_at
      FROM cms_p0.revisions
      WHERE doc_key = $1
-     ORDER BY created_at DESC
+     ORDER BY COALESCE(id IN ($2, $3, $4), false) DESC, created_at DESC
      LIMIT 30`,
-    [docKey],
+    [docKey, doc.published_id, doc.draft_id, doc.submitted_id],
   );
   const events = await db.query<EventRow>(
     `SELECT id, doc_key, asset_id, action, revision_id, actor, reason, meta, created_at
@@ -353,7 +354,7 @@ export async function getCmsDocument(
     [docKey],
   );
 
-  const history = revs.map(toRevision);
+  const history = revs.map(toRevision).sort((left, right) => right.createdAt.localeCompare(left.createdAt));
   const byId = new Map(history.map((r) => [r.id, r]));
 
   return {
@@ -509,6 +510,7 @@ export async function executeCmsCommand(input: {
 }): Promise<CmsCommandResult> {
   const db = await requireDb();
   const { docKey, actor, command } = input;
+  if (actor.source === "assistant") throw new CmsStoreError("助手须通过已确认的文案草稿流程操作。", 403);
   let shouldPurge = false;
   let docTypeForPurge: CmsDocType = "page_home";
   let slugForPurge = "";
@@ -526,6 +528,7 @@ export async function executeCmsCommand(input: {
     if (!doc) {
       throw new CmsStoreError(`文档 ${docKey} 不存在`, 404);
     }
+    if (doc.archived && command.action !== "restore") throw new CmsStoreError("请先恢复归档内容。", 409);
     if (doc.head !== command.expectedHead) {
       throw new CmsStoreError(
         "文档已被其他操作更新（CAS 冲突），请刷新最新状态后再试",
@@ -816,6 +819,51 @@ export async function executeCmsCommand(input: {
     revalidatedTags: shouldPurge ? tags : [],
     cloudflarePurge,
   };
+}
+
+export async function writeAssistantCopy(actor: CmsActor, proposals: readonly CopyProposal[], undo = false) {
+  const db = await requireDb();
+  const assistant = { ...actor, source: "assistant", role: "editor" } as const;
+  const keys = new Set(proposals.map(item => item.key));
+  if (keys.size !== proposals.length || keys.size > 4 || !keys.size) throw new CmsStoreError("一次只能处理 1–4 个不同文档");
+  return db.transaction(async query => {
+    const revisions: { key: string; head: string }[] = [];
+    for (const proposal of [...proposals].sort((left, right) => left.key.localeCompare(right.key))) {
+      const [doc] = await query<DocumentRow>(
+        "SELECT * FROM cms_p0.documents WHERE doc_key = $1 FOR UPDATE", [proposal.key]);
+      if (!doc || doc.head !== proposal.head || doc.archived || doc.submitted_id || doc.scheduled_at) {
+        throw new CmsStoreError("版本已变化或已锁定，请刷新后重新生成建议。", 409);
+      }
+      const head = randomUUID();
+      if (undo) {
+        const [event] = await query<EventRow>("SELECT * FROM cms_p0.events WHERE doc_key = $1 ORDER BY id DESC LIMIT 1", [doc.doc_key]);
+        const detail = event && toEvent(event);
+        if (detail?.action !== "save" || detail.actor.source !== "assistant" || detail.actor.id !== actor.id
+          || !doc.draft_id || detail.revisionId !== doc.draft_id || detail.meta?.head !== doc.head) {
+          throw new CmsStoreError("只能撤回本人刚应用且未被修改的助手草稿。", 409);
+        }
+        await query("UPDATE cms_p0.documents SET draft_id = $2, head = $3, updated_at = now() WHERE doc_key = $1",
+          [doc.doc_key, typeof detail.meta.previousDraft === "string" ? detail.meta.previousDraft : null, head]);
+        await query("INSERT INTO cms_p0.events(doc_key, action, revision_id, actor, reason) VALUES ($1, 'save', $2, ($3::text)::jsonb, $4)",
+          [doc.doc_key, doc.draft_id, JSON.stringify(actor), "撤回助手改动"]);
+      } else {
+        const [base] = await query<RevisionRow>("SELECT * FROM cms_p0.revisions WHERE doc_key = $1 AND id = $2",
+          [doc.doc_key, doc.draft_id ?? doc.published_id]);
+        const patched = base && prepareCopy(doc.doc_type, toRevision(base).payload, proposal.edits);
+        if (!patched || JSON.stringify(patched) === JSON.stringify(toRevision(base).payload)) {
+          throw new CmsStoreError("没有有效的文案改动，或建议不符合字段规则。");
+        }
+        const id = randomUUID();
+        await query("INSERT INTO cms_p0.revisions(doc_key, id, payload, actor, note) VALUES ($1, $2, ($3::text)::jsonb, ($4::text)::jsonb, $5)",
+          [doc.doc_key, id, JSON.stringify(patched), JSON.stringify(assistant), "网站助手：用户确认文案建议"]);
+        await query("UPDATE cms_p0.documents SET draft_id = $2, head = $3, updated_at = now() WHERE doc_key = $1", [doc.doc_key, id, head]);
+        await query("INSERT INTO cms_p0.events(doc_key, action, revision_id, actor, meta) VALUES ($1, 'save', $2, ($3::text)::jsonb, ($4::text)::jsonb)",
+          [doc.doc_key, id, JSON.stringify(assistant), JSON.stringify({ previousDraft: doc.draft_id, head })]);
+      }
+      revisions.push({ key: doc.doc_key, head });
+    }
+    return revisions;
+  });
 }
 
 /**

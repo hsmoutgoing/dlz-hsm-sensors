@@ -31,6 +31,7 @@ export type InquirySelection = z.infer<typeof selectionSchema>;
 export const contactSchema = z.object({
   requestId: z.string().uuid().optional(),
   selection: selectionSchema.optional(),
+  compare: z.array(z.string().trim().min(1).max(60)).max(3).optional(),
   locale: z.enum(['zh', 'en']).optional(),
   name: z
     .string()
@@ -110,4 +111,4 @@ export const contactSchema = z.object({
 export type ContactInput = z.infer<typeof contactSchema>;
 
 /** Fields the browser form owns; everything else is derived server-side. */
-export type ContactFormValues = Omit<ContactInput, "elapsedMs" | "locale" | "selection" | "requestId">;
+export type ContactFormValues = Omit<ContactInput, "elapsedMs" | "locale" | "selection" | "compare" | "requestId">;

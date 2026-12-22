@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  App,
+  Card,
   Button,
   Empty,
   Input,
@@ -9,7 +11,6 @@ import {
   Select,
   Switch,
   Tooltip,
-  message,
 } from "antd";
 import { useCallback, useEffect, useState } from "react";
 import type {
@@ -26,14 +27,17 @@ import { ExternalIcon, PlusIcon, RefreshIcon } from "./cms-icons";
 import { MediaSlotPicker } from "./media-slot-picker";
 import { useCmsDocument } from "./use-cms-document";
 import { WorkflowBar } from "./workflow-bar";
+import { useAdminLeave } from "@/components/admin-workspace";
 
-export function CampaignPartnersStudio({ actor }: { actor: CmsActor }) {
-  const [subMode, setSubMode] = useState<"campaign" | "partners">("campaign");
+export function CampaignPartnersStudio({ actor, initialKey }: { actor: CmsActor; initialKey?: string }) {
+  const { message } = App.useApp();
+  const confirmLeave = useAdminLeave();
+  const [subMode, setSubMode] = useState<"campaign" | "partners">(initialKey?.startsWith("partner:") ? "partners" : "campaign");
   const [activeTabIdx, setActiveTabIdx] = useState(0);
   const [partners, setPartners] = useState<CmsDocumentSummary[]>([]);
   const [loadingPartners, setLoadingPartners] = useState(false);
   const [selectedPartnerKey, setSelectedPartnerKey] = useState<string | null>(
-    null,
+    initialKey?.startsWith("partner:") ? initialKey : null,
   );
   const [createOpen, setCreateOpen] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -135,7 +139,7 @@ export function CampaignPartnersStudio({ actor }: { actor: CmsActor }) {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <Segmented
           value={subMode}
-          onChange={(v) => setSubMode(v as "campaign" | "partners")}
+          onChange={(v) => { if (v !== subMode && confirmLeave()) setSubMode(v as "campaign" | "partners"); }}
           options={[
             { label: "品牌专题页", value: "campaign" },
             { label: "全球渠道商", value: "partners" },
@@ -166,7 +170,7 @@ export function CampaignPartnersStudio({ actor }: { actor: CmsActor }) {
           </div>
         ) : (
           <div className={styles.splitGrid}>
-            <div className={styles.surface}>
+            <Card size="small" className={styles.surface}>
               <WorkflowBar
                 doc={campaignEditor.doc}
                 actor={actor}
@@ -280,9 +284,9 @@ export function CampaignPartnersStudio({ actor }: { actor: CmsActor }) {
                 <div className={styles.fieldLabelRow}>使命板块</div>
                 <div className={styles.itemStrip}>
                   {campaignEditor.value.tabs.map((tab, idx) => (
-                    <button
+                    <Button
                       key={tab.id}
-                      type="button"
+                      type="default"
                       className={`${styles.itemPill} ${
                         idx === activeTabIdx ? styles.itemPillActive : ""
                       }`}
@@ -295,7 +299,7 @@ export function CampaignPartnersStudio({ actor }: { actor: CmsActor }) {
                         referrerPolicy="no-referrer"
                       />
                       <span>{tab.label}</span>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -385,20 +389,20 @@ export function CampaignPartnersStudio({ actor }: { actor: CmsActor }) {
                   </div>
                 </>
               )}
-            </div>
+            </Card>
 
             <div className={styles.previewCol}>
               <div className={styles.previewHeader}>
                 <span className={styles.previewTitle}>实时预览</span>
                 <Tooltip title="刷新预览">
-                  <button
-                    type="button"
+                  <Button
+                    type="text"
                     className={styles.iconGhostBtn}
                     onClick={campaignEditor.bumpPreview}
                     aria-label="刷新预览"
                   >
                     <RefreshIcon size={15} />
-                  </button>
+                  </Button>
                 </Tooltip>
               </div>
               <div className={styles.previewStage}>
@@ -415,7 +419,7 @@ export function CampaignPartnersStudio({ actor }: { actor: CmsActor }) {
         )
       ) : (
         <div className={styles.directorySplit}>
-          <div className={styles.listPanel}>
+          <Card size="small" className={styles.listPanel}>
             <div className={styles.listToolbar} style={{ justifyContent: "space-between" }}>
               <span style={{ fontSize: 13, fontWeight: 500, color: "#5b6472" }}>
                 共 {partners.length} 家
@@ -424,7 +428,7 @@ export function CampaignPartnersStudio({ actor }: { actor: CmsActor }) {
                 size="small"
                 type="primary"
                 icon={<PlusIcon size={14} />}
-                onClick={() => setCreateOpen(true)}
+                onClick={() => { if (confirmLeave()) setCreateOpen(true); }}
               >
                 新增
               </Button>
@@ -439,13 +443,13 @@ export function CampaignPartnersStudio({ actor }: { actor: CmsActor }) {
             ) : (
               <div className={styles.listScroll}>
                 {partners.map((p) => (
-                  <button
+                  <Button
                     key={p.docKey}
-                    type="button"
+                    type="text"
                     className={`${styles.listRow} ${
                       p.docKey === selectedPartnerKey ? styles.listRowActive : ""
                     }`}
-                    onClick={() => setSelectedPartnerKey(p.docKey)}
+                    onClick={() => { if (p.docKey !== selectedPartnerKey && confirmLeave()) setSelectedPartnerKey(p.docKey); }}
                   >
                     <div className={styles.listRowTitle}>{p.title}</div>
                     <div className={styles.listRowMeta}>
@@ -458,13 +462,13 @@ export function CampaignPartnersStudio({ actor }: { actor: CmsActor }) {
                       />
                       <span>{p.workflow === "approved" ? (p.listed ? "已上线" : "已下架") : "草稿"}</span>
                     </div>
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}
-          </div>
+          </Card>
 
-          <div className={styles.surface}>
+          <Card size="small" className={styles.surface}>
             {partnerEditor.loading ||
             !partnerEditor.doc ||
             !partnerEditor.value ? (
@@ -651,7 +655,7 @@ export function CampaignPartnersStudio({ actor }: { actor: CmsActor }) {
                 </div>
               </>
             )}
-          </div>
+          </Card>
         </div>
       )}
 

@@ -1,5 +1,5 @@
 import localFont from "next/font/local";
-import Link from "next/link";
+import { Alert, Button, Flex, Tag } from "antd";
 import { getCmsActor } from "@/lib/cms/auth";
 import { getCmsPreviewState, themeToCssVars } from "@/lib/cms/loader";
 import { normalizeSiteLocale } from "@/lib/cms/locales";
@@ -8,6 +8,7 @@ import { ContentHighlights } from "@/app/new/components/content-highlights";
 import { NewFreshFooter } from "@/app/new/components/footer";
 import { NewFreshHeader } from "@/app/new/components/header";
 import { NewFreshHero } from "@/app/new/components/hero";
+import { FeaturedProducts } from "@/app/new/components/featured-products";
 import { IndustriesCarousel } from "@/app/new/components/industries-carousel";
 import { NewsGrid } from "@/app/new/components/news-grid";
 import { StoriesGrid } from "@/app/new/components/stories-grid";
@@ -37,10 +38,7 @@ export default async function CmsDraftPreviewPage({
   const actor = await getCmsActor();
   if (!actor) {
     return (
-      <div style={{ padding: 40, fontFamily: "system-ui, sans-serif" }}>
-        <h2>未授权访问草稿预览</h2>
-        <p>请先登录 HSM 管理工作台后再打开实时预览。</p>
-      </div>
+      <Alert type="warning" showIcon title="未授权访问草稿预览" description="请先登录管理后台，再打开实时预览。" />
     );
   }
 
@@ -57,30 +55,10 @@ export default async function CmsDraftPreviewPage({
         className={styles.nfRoot}
         style={themeToCssVars(preview.chrome.theme)}
       >
-        <div
-          style={{
-            position: "sticky",
-            top: 0,
-            zIndex: 9999,
-            background: "rgba(17, 24, 39, 0.92)",
-            backdropFilter: "blur(6px)",
-            color: "#f3f4f6",
-            padding: "6px 16px",
-            fontSize: 12,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <span>实时预览 · {locale.toUpperCase()}</span>
-          <Link
-            href={locale === "en" ? "/new" : `/new?lang=${locale}`}
-            target="_blank"
-            style={{ color: "#93c5fd", textDecoration: "none", fontWeight: 500 }}
-          >
-            打开线上 /new ↗
-          </Link>
-        </div>
+        <Flex align="center" justify="space-between" className="sticky top-0 z-[9999] border-b border-slate-200 bg-white px-4 py-1">
+          <Tag color="blue">实时预览 · {locale.toUpperCase()}</Tag>
+          <Button type="link" size="small" href={locale === "en" ? "/new" : `/new?lang=${locale}`} target="_blank" rel="noreferrer">打开新版官网</Button>
+        </Flex>
 
         <NewFreshHeader data={preview.chrome.header} />
 
@@ -219,6 +197,7 @@ export default async function CmsDraftPreviewPage({
         ) : (
           <>
             {!hidden.has("hero") && <NewFreshHero data={preview.home.hero} />}
+            <FeaturedProducts home={preview.home} locale={locale} />
             {!hidden.has("industries") && (
               <IndustriesCarousel data={preview.home.industries} />
             )}

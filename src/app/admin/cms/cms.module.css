@@ -4,7 +4,7 @@
    (14px surfaces / 10px controls / 8px chips), zero nested boxes.
    ========================================================================== */
 
-.shell {
+.shell:global(.ant-layout) {
   --cms-ground: #f7f8fa;
   --cms-rail: #ffffff;
   --cms-surface: #ffffff;
@@ -13,7 +13,7 @@
   --cms-border-strong: #d0d7e2;
   --cms-ink: #111827;
   --cms-ink-2: #5b6472;
-  --cms-ink-3: #8590a2;
+  --cms-ink-3: #677486;
   --cms-accent: #0062ff;
   --cms-accent-soft: #edf4ff;
   --cms-ok: #16a34a;
@@ -87,88 +87,21 @@
   z-index: 30;
 }
 
-.railBrand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 4px 10px;
+.railTrack { position:relative; isolation:isolate; }
+.railIndicator {
+  position:absolute;
+  inset:0 4px auto;
+  z-index:-1;
+  border-radius:8px;
+  pointer-events:none;
+  background:var(--cms-accent-soft);
 }
-
-.railMark {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: var(--cms-accent);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: -0.02em;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+@media (prefers-reduced-motion: no-preference) {
+  .railIndicator { transition:transform 255ms cubic-bezier(.22,.75,.2,1); }
 }
-
-.railTitle {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--cms-ink);
-  line-height: 1.2;
-}
-
-.railNavScroll {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.railNavGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.railGroupLabel {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--cms-ink-3);
-  padding: 4px 10px 6px;
-}
-
-.railItem {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  height: 38px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--r-control);
-  background: transparent;
-  color: var(--cms-ink-2);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  text-align: left;
-  transition: background 140ms ease, color 140ms ease;
-}
-
-.railItem:hover {
-  background: var(--cms-subtle);
-  color: var(--cms-ink);
-}
-
-.railItemActive {
-  background: var(--cms-accent-soft);
-  color: var(--cms-accent);
-  font-weight: 600;
-}
-
-.railItemActive:hover {
-  background: var(--cms-accent-soft);
-  color: var(--cms-accent);
-}
+.rail .railMenu:global(.ant-menu) { border-inline-end:0; background:transparent; }
+.rail .railMenu :global(.ant-menu-item-selected) { background:transparent; font-weight:600; }
+.mobileSections { display:none; }
 
 .railFooter {
   margin-top: auto;
@@ -177,55 +110,6 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-
-.railQuickLinks {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 4px;
-}
-
-.railQuickLink {
-  flex: 1;
-  height: 32px;
-  border-radius: var(--r-chip);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--cms-ink-2);
-  text-decoration: none;
-  transition: background 140ms ease, color 140ms ease;
-}
-
-.railQuickLink:hover {
-  background: var(--cms-subtle);
-  color: var(--cms-ink);
-}
-
-.healthBtn {
-  width: 100%;
-  height: 36px;
-  padding: 0 10px;
-  border: 1px solid var(--cms-border);
-  border-radius: var(--r-control);
-  background: var(--cms-surface);
-  color: var(--cms-ink-2);
-  font-size: 12.5px;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  cursor: pointer;
-  transition: border-color 140ms ease, background 140ms ease;
-}
-
-.healthBtn:hover {
-  border-color: var(--cms-border-strong);
-  background: var(--cms-subtle);
 }
 
 .statusDot {
@@ -279,7 +163,7 @@
   min-width: 0;
 }
 
-.pageTitle {
+.topHeadingWrap .pageTitle {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
@@ -303,41 +187,6 @@
   flex-shrink: 0;
 }
 
-.topActionBtn {
-  height: 36px;
-  padding: 0 13px;
-  border: 1px solid var(--cms-border);
-  border-radius: var(--r-control);
-  background: var(--cms-surface);
-  color: var(--cms-ink);
-  font-size: 13.5px;
-  font-weight: 500;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  cursor: pointer;
-  text-decoration: none;
-  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
-}
-
-.topActionBtn:hover {
-  border-color: var(--cms-border-strong);
-  background: var(--cms-subtle);
-  color: var(--cms-ink);
-}
-
-.topActionBtnAccent {
-  border-color: rgba(0, 98, 255, 0.22);
-  background: var(--cms-accent-soft);
-  color: var(--cms-accent);
-}
-
-.topActionBtnAccent:hover {
-  border-color: rgba(0, 98, 255, 0.4);
-  background: #e1ecff;
-  color: var(--cms-accent);
-}
-
 .main {
   flex: 1;
   padding: 28px 32px 48px;
@@ -350,9 +199,10 @@
    Surfaces & Split Layouts (Max 1 container depth, generous air)
    -------------------------------------------------------------------------- */
 .surface {
-  background: var(--cms-surface);
-  border: 1px solid var(--cms-border);
-  border-radius: var(--r-surface);
+  min-width: 0;
+}
+
+.surface > :global(.ant-card-body) {
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -361,7 +211,7 @@
 
 .splitGrid {
   display: grid;
-  grid-template-columns: minmax(420px, 45%) minmax(460px, 55%);
+  grid-template-columns: minmax(420px, 45fr) minmax(460px, 55fr);
   gap: 24px;
   align-items: start;
 }
@@ -375,7 +225,7 @@
 
 .damGrid {
   display: grid;
-  grid-template-columns: minmax(320px, 42%) minmax(0, 58%);
+  grid-template-columns: minmax(320px, 42fr) minmax(0, 58fr);
   gap: 24px;
   align-items: start;
 }
@@ -422,9 +272,10 @@
   border-radius: var(--r-chip);
 }
 
-.viewportBtn {
+.viewportBtn:global(.ant-btn) {
   width: 30px;
   height: 26px;
+  padding: 0;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -492,10 +343,12 @@
   flex-wrap: wrap;
 }
 
-.iconGhostBtn {
+.iconGhostBtn:global(.ant-btn) {
   position: relative;
   width: 34px;
   height: 34px;
+  padding: 0;
+  flex-shrink: 0;
   border: 1px solid transparent;
   border-radius: var(--r-chip);
   background: transparent;
@@ -654,9 +507,10 @@
   opacity: 0.52;
 }
 
-.eyeToggleMini {
+.eyeToggleMini:global(.ant-btn) {
   width: 22px;
   height: 22px;
+  padding: 0;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -775,7 +629,7 @@
   font-weight: 500;
 }
 
-.mediaSlotOverlayBtn {
+.mediaSlotCard .mediaSlotOverlayBtn {
   position: absolute;
   right: 10px;
   bottom: 10px;
@@ -795,7 +649,7 @@
   transition: background 140ms ease, transform 140ms ease;
 }
 
-.mediaSlotOverlayBtn:hover {
+.mediaSlotCard .mediaSlotOverlayBtn:hover {
   background: rgba(17, 24, 39, 0.92);
   transform: translateY(-1px);
 }
@@ -804,9 +658,10 @@
    Clean Flat Directory List Rows (Newsroom / Industries / Products / Locales)
    -------------------------------------------------------------------------- */
 .listPanel {
-  background: var(--cms-surface);
-  border: 1px solid var(--cms-border);
-  border-radius: var(--r-surface);
+  min-width: 0;
+}
+
+.listPanel > :global(.ant-card-body) {
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -829,29 +684,35 @@
   padding: 0 6px;
 }
 
-.listRow {
+.listScroll .listRow:global(.ant-btn) {
+  flex: 0 0 auto;
+  display: block;
   width: 100%;
+  height: auto;
+  align-items: stretch;
+  white-space: normal;
   border: 0;
   border-radius: var(--r-control);
   background: transparent;
   padding: 11px 12px;
   text-align: left;
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
   transition: background 140ms ease;
 }
 
-.listRow:hover {
+.listRow :global(.ant-btn-content) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  gap: 4px;
+}
+
+.listScroll .listRow:global(.ant-btn):hover {
   background: var(--cms-subtle);
 }
 
-.listRowActive {
-  background: var(--cms-accent-soft);
-}
-
-.listRowActive:hover {
+.listScroll .listRow.listRowActive:global(.ant-btn),
+.listScroll .listRow.listRowActive:global(.ant-btn):hover {
   background: var(--cms-accent-soft);
 }
 
@@ -860,10 +721,8 @@
   font-weight: 500;
   color: var(--cms-ink);
   line-height: 1.4;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  display: block;
+  overflow-wrap: anywhere;
 }
 
 .listRowActive .listRowTitle {
@@ -873,6 +732,8 @@
 
 .listRowMeta {
   display: flex;
+  flex-wrap: wrap;
+  line-height: 1.55;
   align-items: center;
   gap: 8px;
   font-size: 12px;
@@ -1036,7 +897,10 @@
   gap: 12px;
 }
 
-.assetTile {
+.assetTile:global(.ant-btn) {
+  display: block;
+  height: auto;
+  min-width: 0;
   border: 1.5px solid var(--cms-border);
   border-radius: var(--r-control);
   overflow: hidden;
@@ -1222,12 +1086,13 @@
 /* --------------------------------------------------------------------------
    Responsive Breakpoints (Clean mobile collapse, zero overflow at 390px)
    -------------------------------------------------------------------------- */
-@media (max-width: 1180px) {
+@media (max-width: 1190px) {
   .splitGrid,
   .damGrid,
   .directorySplit {
     grid-template-columns: 1fr;
   }
+  .listScroll { max-height: min(38dvh, 320px); }
   .previewCol {
     position: static;
     height: 620px;
@@ -1235,7 +1100,7 @@
 }
 
 @media (max-width: 900px) {
-  .shell {
+  .shell:global(.ant-layout) {
     grid-template-columns: 1fr;
   }
   .rail {
@@ -1247,30 +1112,11 @@
     gap: 10px;
     overflow: hidden;
   }
-  .railNavScroll {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    gap: 6px;
-    padding-bottom: 2px;
-  }
-  .railNavGroup {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    gap: 6px;
-    flex-shrink: 0;
-  }
-  .railGroupLabel {
-    display: none;
-  }
-  .railItem {
-    width: auto;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
   .railFooter {
     display: none;
   }
+  .railTrack { display: none; }
+  .mobileSections { display: block; }
   .topBar {
     padding: 0 16px;
     height: 56px;
@@ -1281,7 +1127,7 @@
   .main {
     padding: 16px 16px 32px;
   }
-  .surface {
+  .surface > :global(.ant-card-body) {
     padding: 18px;
   }
   .twoCol,

@@ -1,14 +1,16 @@
 'use client';
 
-import { Alert, Button, Checkbox, Input, Spin } from 'antd';
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { Alert, Button, Checkbox, Input, Segmented, Select, Spin, Tooltip } from 'antd';
+import { useEffect, useId, useRef, useState, type ComponentRef, type FormEvent } from 'react';
 import { AI_ATTACHMENT_TYPES, AI_MAX_ATTACHMENT_BYTES, AI_MAX_FILES, AI_MAX_FILE_BYTES, AI_MAX_HISTORY, AI_MAX_MESSAGE, AI_PROTOCOL_INFO, AI_PROTOCOLS, DEFAULT_AI_PROTOCOL, type AssistantProtocol, type AssistantReply, type AssistantSettings, type AssistantTurn } from '@/lib/catalogue/assistant-types';
 import type { CatalogueState } from '@/lib/catalogue/types';
+import type { CmsAssistantTarget } from '@/components/admin-workspace';
+import { CmsAssistantPanel } from './cms-assistant-panel';
 import styles from './assistant-drawer.module.css';
 
 const endpoint = '/admin/catalogue/assistant';
 type Mode = 'edit' | 'create';
-type Target = { sku: string; model: string; head: string; blockedReason: string };
+export type ProductAssistantTarget = { sku: string; model: string; head: string; blockedReason: string };
 type Entry = AssistantTurn & { version: string; files?: string[]; result?: Omit<AssistantReply, 'state'> };
 type Thread = { messages: Entry[]; text: string; files: File[]; useImage: boolean; error: string; created: boolean };
 type RequestContext = { key: string; mode: Mode; label: string; entry: Entry };
@@ -17,22 +19,36 @@ const emptyThread: Thread = { messages: [], text: '', files: [], useImage: false
 const emptyFields: ConfigFields = { protocol: DEFAULT_AI_PROTOCOL, baseUrl: '', model: '', apiKey: '' };
 const defaultUrl = (protocol: AssistantProtocol) => AI_PROTOCOL_INFO[protocol].origin + (protocol === DEFAULT_AI_PROTOCOL ? '' : '/v1');
 
-function Icon({ kind }: { kind: 'attach' | 'settings' | 'robot' | 'close' }) {
-  return <svg aria-hidden="true" width={kind === 'robot' ? 25 : 17} height={kind === 'robot' ? 25 : 17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-    {kind === 'robot' ? <>
-      <rect x="4.5" y="7" width="15" height="12.5" rx="3" />
-      <path d="M12 7V3.5M2.5 11.5v4m19-4v4M9.5 13v1m5-1v1" />
-    </> : kind === 'close' ? <path d="m6 6 12 12M18 6 6 18" /> : kind === 'attach' ? <path d="m21 10-9.2 9.2a5 5 0 0 1-7.1-7.1L14 2.9a3 3 0 0 1 4.2 4.2l-9.2 9.2a1 1 0 0 1-1.4-1.4L16 6.5" /> : <>
+function Robot() {
+  return <svg aria-hidden="true" viewBox="0 0 48 48" width="42" height="42" className={styles.robot}>
+    <path d="M24 13 29 6" stroke="white" strokeWidth="2.4" strokeLinecap="round" />
+    <circle cx="30" cy="5" r="3.3" fill="#82f6d4" />
+    <rect x="2" y="21" width="44" height="11" rx="4" fill="#92c7ff" />
+    <rect x="6" y="11" width="36" height="30" rx="13" fill="#fff" />
+    <rect x="10" y="17" width="28" height="18" rx="8" fill="#102e56" />
+    <g className={styles.eyes} fill="#85f5e4">
+      <rect x="15" y="21" width="4.5" height="7" rx="2.25" />
+      <rect x="28.5" y="21" width="4.5" height="7" rx="2.25" />
+    </g>
+    <path d="M21 29q3 3 6 0" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+  </svg>;
+}
+
+function Icon({ kind }: { kind: 'attach' | 'settings' | 'close' }) {
+  return <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    {kind === 'close' ? <path d="m6 6 12 12M18 6 6 18" /> : kind === 'attach' ? <path d="m21 10-9.2 9.2a5 5 0 0 1-7.1-7.1L14 2.9a3 3 0 0 1 4.2 4.2l-9.2 9.2a1 1 0 0 1-1.4-1.4L16 6.5" /> : <>
       <path d="m10 2-.6 2.4a8 8 0 0 0-1.7.9l-2.4-.7-2 3.4 1.8 1.7a8 8 0 0 0 0 2.6l-1.8 1.7 2 3.4 2.4-.7c.5.4 1.1.7 1.7.9l.6 2.4h4l.6-2.4c.6-.2 1.2-.5 1.7-.9l2.4.7 2-3.4-1.8-1.7a8 8 0 0 0 0-2.6l1.8-1.7-2-3.4-2.4.7a8 8 0 0 0-1.7-.9L14 2z" transform="translate(0 1)" />
       <circle cx="12" cy="12" r="3" />
     </>}
   </svg>;
 }
 
-export function AssistantDrawer({ publisher, target, onSaved, onUncertain }: {
-  publisher: boolean; target?: Target; onSaved: (sku: string, state?: CatalogueState) => void; onUncertain: (sku?: string) => void;
+export function AssistantDrawer({ publisher, target, cmsTargets, onSaved, onUncertain }: {
+  publisher: boolean; target?: ProductAssistantTarget; cmsTargets: CmsAssistantTarget[]; onSaved: (sku: string, state?: CatalogueState) => void; onUncertain: (sku?: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [cms, setCms] = useState(false);
+  const [cmsBusy, setCmsBusy] = useState(false);
   const [mode, setMode] = useState<Mode>('edit');
   const [creation, setCreation] = useState(0);
   const [threads, setThreads] = useState<Record<string, Thread>>({});
@@ -49,7 +65,10 @@ export function AssistantDrawer({ publisher, target, onSaved, onUncertain }: {
   const [dragging, setDragging] = useState(false);
   const [connectionLoading, setConnectionLoading] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
-  const launcher = useRef<HTMLButtonElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
+  const gesture = useRef<{ pointer: number; startX: number; startY: number; top: number } | null>(null);
+  const moved = useRef(false);
+  const launcher = useRef<ComponentRef<typeof Button>>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const settingsHeading = useRef<HTMLHeadingElement>(null);
   const log = useRef<HTMLDivElement>(null);
@@ -114,7 +133,7 @@ export function AssistantDrawer({ publisher, target, onSaved, onUncertain }: {
   }
 
   function showSettings() {
-    if (!connection || busy.current) return;
+    if (!connection || busy.current || cmsBusy) return;
     setConfig({ protocol: connection.protocol, baseUrl: connection.baseUrl, model: connection.model, apiKey: '' });
     setConfigError('');
     setSettings(true);
@@ -172,7 +191,7 @@ export function AssistantDrawer({ publisher, target, onSaved, onUncertain }: {
     event.preventDefault();
     const message = thread.text.trim();
     const version = connection?.version;
-    if (busy.current || !ready || !version || (!message && !thread.files.length)) return;
+    if (busy.current || cmsBusy || !ready || !version || (!message && !thread.files.length)) return;
     // Capture the catalogue identity before awaiting the model: the workbench can now keep navigating.
     const editTarget = mode === 'edit' ? target : undefined;
     if (mode === 'edit' && !editTarget) return;
@@ -223,22 +242,61 @@ export function AssistantDrawer({ publisher, target, onSaved, onUncertain }: {
   const displayMode = inspected?.mode ?? mode;
   const displayLabel = inspected?.label ?? (mode === 'edit' ? target?.model : '新建产品');
 
-  return <div className={styles.float} onKeyDown={event => {
+  function positionLauncher(top: number) {
+    dock.current?.style.setProperty('--launcher-top', Math.max(0, Math.min(window.innerHeight, top)) + 'px');
+  }
+
+  return <div ref={dock} className={styles.float} onKeyDown={event => {
     if (open && event.key === 'Escape' && !event.defaultPrevented) { event.stopPropagation(); close(); }
   }}>
-    <button type="button" ref={launcher} className={styles.launcher} aria-label={open ? '收起产品助手' : '打开产品助手'} title="产品助手"
+    <Button type="primary" shape="circle" icon={<Robot />} ref={launcher} className={styles.launcher} aria-label={open ? '收起管理助手' : '打开管理助手'} title="管理助手 · 按住上下拖动，或使用上下方向键移动"
       aria-controls={open ? `${id}-panel` : undefined} aria-expanded={open} aria-haspopup="dialog"
-      onClick={() => { if (open) close(); else setOpen(true); }}><Icon kind="robot" /></button>
-    <div className={styles.launcherStatus} role="status">{pending && <><Spin size="small" aria-hidden="true" />助手正在回答</>}</div>
-    {open && <section className={styles.popover} id={`${id}-panel`} role="dialog" aria-labelledby={`${id}-title`}>
+      onPointerDown={event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        moved.current = false;
+        gesture.current = { pointer: event.pointerId, startX: event.clientX, startY: event.clientY, top: event.currentTarget.getBoundingClientRect().top };
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={event => {
+        const start = gesture.current;
+        if (!start || start.pointer !== event.pointerId) return;
+        const delta = event.clientY - start.startY;
+        if (!moved.current && Math.hypot(event.clientX - start.startX, delta) < 5) return;
+        moved.current = true;
+        positionLauncher(start.top + delta);
+      }}
+      onLostPointerCapture={event => {
+        if (gesture.current?.pointer === event.pointerId) gesture.current = null;
+      }}
+      onKeyDown={event => {
+        if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+        event.preventDefault();
+        positionLauncher(event.currentTarget.getBoundingClientRect().top + (event.key === 'ArrowUp' ? -32 : 32));
+      }}
+      onClick={event => {
+        if (event.detail && moved.current) return;
+        if (open) close(); else setOpen(true);
+      }} />
+    <div className={styles.launcherStatus} role="status">{(pending || cmsBusy) && <><Spin size="small" aria-hidden="true" />助手正在回答</>}</div>
+    <section hidden={!open} className={styles.popover} id={`${id}-panel`} role="dialog" aria-labelledby={`${id}-title`}>
       <header className={styles.header}>
-        <h2 id={`${id}-title`}>产品助手</h2>
+        <h2 id={`${id}-title`}><Robot />管理助手</h2>
         <div className={styles.headerActions}>
           {publisher && !settings && <Button aria-label="AI 连接设置" title="AI 连接设置" type="text" icon={<Icon kind="settings" />} onClick={showSettings}
-            disabled={!connection || connectionLoading || !!pending || connecting} />}
-          <Button ref={closeButton} aria-label="关闭产品助手" title="关闭产品助手" type="text" icon={<Icon kind="close" />} onClick={close} />
+            disabled={!connection || connectionLoading || !!pending || cmsBusy || connecting} />}
+          <Button ref={closeButton} aria-label="关闭管理助手" title="关闭管理助手" type="text" icon={<Icon kind="close" />} onClick={close} />
         </div>
       </header>
+      {!settings && <div className={styles.scopeControls}>
+        <Segmented block aria-label="助手操作对象" value={cms ? 'cms' : displayMode}
+          options={[{ value: 'edit', label: '当前产品' }, { value: 'create', label: '新建产品' }, { value: 'cms', label: '网站文案' }]}
+          onChange={value => {
+            setCms(value === 'cms');
+            if (value === 'edit' || value === 'create') selectMode(value);
+          }} />
+      </div>}
+      <CmsAssistantPanel visible={open && cms && !settings} targets={cmsTargets} version={connection?.configured ? connection.version ?? undefined : undefined}
+        address={connection?.baseUrl} busy={cmsBusy || Boolean(pending) || connecting} setBusy={setCmsBusy} />
       {settings ? <form className={styles.settings} onSubmit={saveSettings}>
         <h3 ref={settingsHeading} tabIndex={-1}>AI 连接设置</h3>
         <p>按服务商提供的接口选择协议。保存后，编辑与管理员共用这套连接。</p>
@@ -246,14 +304,12 @@ export function AssistantDrawer({ publisher, target, onSaved, onUncertain }: {
         {configError && <Alert type="error" showIcon title={configError} />}
         <div className={styles.settingField}>
           <label htmlFor={`${id}-protocol`}>API 协议</label>
-          <select id={`${id}-protocol`} aria-describedby={`${id}-protocol-path`} value={config.protocol} disabled={connecting} onChange={event => {
-            const protocol = AI_PROTOCOLS.find(value => value === event.target.value);
-            if (!protocol) return;
+          <Select<AssistantProtocol> id={`${id}-protocol`} aria-describedby={`${id}-protocol-path`} value={config.protocol} disabled={connecting} onChange={protocol => {
             const useDefault = !config.baseUrl || config.baseUrl === defaultUrl(config.protocol);
             setConfig({ ...config, protocol, apiKey: '', baseUrl: useDefault ? defaultUrl(protocol) : config.baseUrl,
               model: config.model === connection?.model && useDefault ? '' : config.model });
             setConfigError('');
-          }}>{AI_PROTOCOLS.map(protocol => <option key={protocol} value={protocol}>{AI_PROTOCOL_INFO[protocol].label}</option>)}</select>
+          }} options={AI_PROTOCOLS.map(protocol => ({ value: protocol, label: AI_PROTOCOL_INFO[protocol].label }))} />
           <span className={styles.fieldHelp} id={`${id}-protocol-path`}>接口：<code>/v1{AI_PROTOCOL_INFO[config.protocol].endpoint}</code></span>
         </div>
         <label>API 地址<Input value={config.baseUrl} onChange={event => setConfig({ ...config, baseUrl: event.target.value, apiKey: '' })} maxLength={250} required disabled={connecting} /></label>
@@ -265,25 +321,20 @@ export function AssistantDrawer({ publisher, target, onSaved, onUncertain }: {
           <Button onClick={() => { setSettings(false); setConfig(emptyFields); }} disabled={connecting}>返回对话</Button>
           <Button htmlType="submit" type="primary" loading={connecting} disabled={!connection?.canConfigure}>测试并保存</Button>
         </div>
-      </form> : <div className={styles.chat}>
-        <div className={styles.scope}>
-          <div className={styles.scopeControls} role="group" aria-label="操作对象">
-            <Button size="small" aria-pressed={displayMode === 'edit' && !inspected} onClick={() => selectMode('edit')}>当前产品</Button>
-            <Button size="small" aria-pressed={displayMode === 'create' && !inspected} onClick={() => selectMode('create')}>新建产品</Button>
-          </div>
-          <p className={styles.scopeLabel}>{inspected ? '查看对话：' : mode === 'edit' && displayLabel ? '编辑对象：' : ''}
-            <strong>{displayLabel ?? '未选择产品'}</strong></p>
-        </div>
+      </form> : !cms && <div className={styles.chat}>
+        {(inspected || (mode === 'edit' && displayLabel)) && <p className={styles.scopeLabel}>
+          {inspected ? '查看对话' : '正在编辑'} · <strong>{displayLabel}</strong>
+        </p>}
         {otherRequest && <div className={styles.activity}>
           <span><strong>{otherRequest.label}</strong> · {pending ? '正在回答' : '上次请求'}</span>
           <Button type="link" size="small" onClick={() => setInspected(otherRequest)}>{pending ? '查看进度' : '查看结果'}</Button>
         </div>}
         <div className={styles.log} ref={log} role="log" aria-label="对话记录" aria-live="polite">
           {thread.messages.length === 0 && !activePending && !inspected && <section className={styles.welcome}>
-            <h3>{mode === 'create' ? '从资料创建产品草稿' : '用资料编辑产品草稿'}</h3>
+            <h3>{mode === 'create' ? '把产品资料整理成草稿' : target ? '想修改哪些内容？' : '先在产品库中选择型号'}</h3>
             <p>{mode === 'create'
-              ? '上传产品资料，或输入型号、名称和技术参数。助手会告诉你还缺哪些资料。'
-              : '说明要改哪些内容，也可以附上 PDF 或图片。助手只保存草稿，不会送审或发布。'}</p>
+              ? '上传规格书或图片，也可以直接填写型号和参数。缺少的资料会单独列出。'
+              : target ? '可以直接描述改动，或附上 PDF 和图片。助手只保存草稿，不会送审或发布。' : '也可以切换到「新建产品」或「网站文案」。'}</p>
           </section>}
           {[...thread.messages, ...(activePending ? [activePending.entry] : [])].map((entry, i) => <article key={i} className={entry.role === 'user' ? styles.user : styles.assistant}
             aria-label={entry.role === 'user' ? '你发送的消息' : undefined}>
@@ -316,23 +367,18 @@ export function AssistantDrawer({ publisher, target, onSaved, onUncertain }: {
           {!connectionLoading && !connectionError && !connection?.configured && <Alert showIcon type="info" title={publisher ? '请先配置 AI 连接。' : '请联系管理员配置 AI 连接。'}
             action={publisher && connection ? <Button size="small" disabled={connecting || !!pending} onClick={showSettings}>配置连接</Button> : undefined} />}
           {!connectionLoading && connection?.configured && <p className={styles.destination}>发送时，{mode === 'edit' ? '当前草稿、' : ''}本次消息、附件和最近对话将通过 <strong>{AI_PROTOCOL_INFO[connection.protocol].label}</strong> 发往 <strong>{connection.baseUrl}</strong>。</p>}
-          {blockedReason && <Alert type="warning" showIcon title={blockedReason} />}
+          {blockedReason && target && <Alert type="warning" showIcon title={blockedReason} />}
           {thread.error && <Alert type="error" showIcon title={thread.error} />}
           <div className={dragging && !disabled ? `${styles.drop} ${styles.dragging}` : styles.drop}
             onDragOver={event => { if (Array.from(event.dataTransfer.types).includes('Files')) { event.preventDefault(); setDragging(!disabled); } }}
             onDragLeave={event => { if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDragging(false); }}
             onDrop={event => { event.preventDefault(); setDragging(false); addFiles(event.dataTransfer.files); }}>
-            <label htmlFor={`${id}-message`}>给产品助手发消息</label>
-            <Input.TextArea id={`${id}-message`} rows={3} maxLength={AI_MAX_MESSAGE} value={thread.text} onChange={event => updateThread(threadKey, { text: event.target.value })}
+            <Input.TextArea variant="borderless" aria-label="给产品助手发消息" id={`${id}-message`} rows={3} maxLength={AI_MAX_MESSAGE} value={thread.text} onChange={event => updateThread(threadKey, { text: event.target.value })}
               placeholder={mode === 'edit' ? '例如：将「安装」改为「安装方式」，参数值不变。' : '例如：根据产品资料整理型号和技术参数。'} disabled={disabled} />
             <input type="file" ref={fileInput} hidden multiple accept={AI_ATTACHMENT_TYPES.join(',')} onChange={event => {
               if (event.target.files) addFiles(event.target.files);
               event.target.value = '';
             }} />
-            <div className={styles.attach}>
-              <Button onClick={() => fileInput.current?.click()} disabled={disabled} icon={<Icon kind="attach" />}>选择附件</Button>
-              <span>也可拖入 PDF、JPG、PNG、WebP<br />最多 {AI_MAX_FILES} 个，单个 ≤ 2 MB，合计 ≤ 4 MB</span>
-            </div>
             {!!thread.files.length && <ul className={styles.fileList} aria-label="待发送附件">{thread.files.map((file, i) => <li key={`${file.name}-${i}`}>
               <span title={file.name}>{file.name}</span><Button type="text" size="small" disabled={!!activePending} aria-label={`移除 ${file.name}`} onClick={() => {
                 const files = thread.files.filter((_, index) => index !== i);
@@ -342,12 +388,15 @@ export function AssistantDrawer({ publisher, target, onSaved, onUncertain }: {
             {hasImage && <Checkbox checked={thread.useImage} disabled={disabled} onChange={event => updateThread(threadKey, { useImage: event.target.checked })}>
               {mode === 'edit' ? '允许使用本次图片更换草稿主图' : '允许使用本次图片作为草稿主图'}
             </Checkbox>}
-          </div>
-          <div className={styles.actions}>
-            <Button htmlType="submit" type="primary" loading={!!activePending} disabled={disabled || !!pending || connecting || (!thread.text.trim() && !thread.files.length)}>发送给助手</Button>
+            <div className={styles.attach}>
+              <Tooltip title={`可拖入 PDF、JPG、PNG、WebP。最多 ${AI_MAX_FILES} 个，单个 ≤ 2 MB，合计 ≤ 4 MB。`}>
+                <span><Button type="text" onClick={() => fileInput.current?.click()} disabled={disabled} icon={<Icon kind="attach" />}>添加附件</Button></span>
+              </Tooltip>
+              <Button htmlType="submit" type="primary" loading={!!activePending} disabled={disabled || !!pending || cmsBusy || connecting || (!thread.text.trim() && !thread.files.length)}>发送</Button>
+            </div>
           </div>
         </form>}
       </div>}
-    </section>}
+    </section>
   </div>;
 }

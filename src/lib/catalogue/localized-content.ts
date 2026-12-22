@@ -28,7 +28,7 @@ export function catalogueForEditing(state: CatalogueState): CatalogueState {
   const localize = (revision: CatalogueRevision) => ({
     ...revision, actor: localizeActor(revision.actor), content: {
       ...withCatalogueSpecIds(chineseCatalogueContent(revision.content)),
-      ...(!state.imported && revision.content.english && { english: revision.content.english }),
+      ...((state.imported || revision.content.english) && { english: catalogueEnglishSource(revision.content) }),
     },
   });
   return {

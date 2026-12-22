@@ -16,19 +16,20 @@ function keySpecs(product: Product) {
   return Array.from(new Set([...wanted.flatMap(pattern => rows.find(row => pattern.test(row.label)) ?? []), ...rows])).slice(0, 3);
 }
 
-export async function ProductDetail({ product: p, category, related = [], locale }: { product: Product; category: Category; related?: readonly Product[]; locale?: Locale }) {
-  if (p.category === 'level' && p.slug === flagshipSlug) return <Hws10Flagship product={p} category={category} related={related} locale={locale} />;
+export async function ProductDetail({ product: p, category, related = [], locale, newSite }: { product: Product; category: Category; related?: readonly Product[]; locale?: Locale; newSite?: boolean }) {
+  if (p.category === 'level' && p.slug === flagshipSlug) return <Hws10Flagship product={p} category={category} related={related} locale={locale} newSite={newSite} />;
   const { t } = await getI18n(locale);
   const media = p.category === 'level' ? getProductMedia(p.slug) : undefined;
   const hasWorkingPrinciple = !!(p.intro || p.highlights.length || media?.view);
   const images = [...new Set([p.image, ...(p.gallery ?? [])])];
-  const quote = `/contact?intent=quote&model=${encodeURIComponent(p.model)}#enquiry`;
+  const quote = `${newSite ? '/new/contact' : '/contact'}?intent=quote&model=${encodeURIComponent(p.model)}${newSite ? '' : '#enquiry'}`;
+  const catalogueHref = newSite ? '/new/products' : '/products';
   const specs = keySpecs(p);
   const longModel = p.model.length > 12;
   return <article className={s.sheet} data-product-detail={p.slug}>
     <div className={s.wrap}>
       <nav className={s.crumb} aria-label={t('Breadcrumb')}>
-        <Link href="/products">{t('Products')}</Link><span aria-hidden="true">/</span><Link href={`/products/${category.slug}`}>{t(category.shortName)}</Link>
+        <Link href={catalogueHref}>{t('Products')}</Link><span aria-hidden="true">/</span><Link href={newSite ? `/new/products?category=${category.slug}#catalogue-66` : `/products/${category.slug}`}>{t(category.shortName)}</Link>
         <span aria-hidden="true">/</span><span aria-current="page">{p.model}</span>
       </nav>
       <section className={s.hero} aria-labelledby="product-heading">
@@ -54,16 +55,16 @@ export async function ProductDetail({ product: p, category, related = [], locale
         {media?.view && <div className={s.demo}><ProductViewer model={p.model} view={media.view} /></div>}
       </div>
     </section>}
-    <TechnicalData product={p} title={t('{model} technical data', { model: p.model })} locale={locale} />
+    <TechnicalData product={p} title={t('{model} technical data', { model: p.model })} locale={locale} newSite={newSite} />
     {!!p.applications?.length && <section id="applications" className={`${s.wrap} ${s.spread}`}><h2>{t('Typical applications')}</h2><ul className={s.notes}>{p.applications.map((text, i) => <li key={i}>{t(text)}</li>)}</ul></section>}
     {media?.film && <section id="film" className={`${s.wrap} ${s.spread}`}><div><h2>{t('Video')}</h2><p lang={media.film.language}>{media.film.title}</p></div><FilmPlayer film={media.film} locale={locale} /></section>}
     <section id="ordering" className={s.order}><div className={`${s.wrap} ${s.spread}`}>
       <h2>{t('Not certain {model} is the right unit?', { model: p.model })}</h2>
       <div><p>{t('Send the medium, range, process connection and the signal your control system accepts. We will confirm the model — or tell you which one fits better — before you commit to an order.')}</p>
         {!!p.notes?.length && <><h3>{t('Ordering notes')}</h3><ul className={s.notes}>{p.notes.map((text, i) => <li key={i}>{t(text)}</li>)}</ul></>}
-        <div className={s.actions}><Link className={s.primary} href={quote}>{t('Request a quote')}</Link><Link className={s.orderLink} href="/custom">{t('Custom engineering')}</Link></div>
+        <div className={s.actions}><Link className={s.primary} href={quote}>{t('Request a quote')}</Link><Link className={s.orderLink} href={newSite ? `/new/contact?intent=custom&model=${encodeURIComponent(p.model)}` : '/custom'}>{t('Custom engineering')}</Link></div>
       </div>
     </div></section>
-    <RelatedProducts category={category} products={related} />
+    <RelatedProducts category={category} products={related} locale={locale} newSite={newSite} />
   </article>;
 }

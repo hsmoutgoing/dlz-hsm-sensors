@@ -1,6 +1,6 @@
 "use client";
 
-import { Input, Tooltip } from "antd";
+import { Button, Input, Tooltip } from "antd";
 import { useState } from "react";
 import type { CmsAssetKind } from "@/lib/cms/types";
 import styles from "../cms.module.css";
@@ -31,6 +31,7 @@ export function MediaSlotPicker({
   onPickFromLibrary,
 }: MediaSlotPickerProps) {
   const [urlOpen, setUrlOpen] = useState(false);
+  const [failedUrl, setFailedUrl] = useState<string>();
 
   const isVideo = kind === "video";
   const isLogo = aspect === "logo";
@@ -41,14 +42,14 @@ export function MediaSlotPicker({
         <span>{label}</span>
         <div className={styles.inlineMetaActions}>
           <Tooltip title={urlOpen ? "收起手动链接" : "手动粘贴链接"}>
-            <button
-              type="button"
+            <Button
+              type="text"
               className={`${styles.iconGhostBtn} ${urlOpen ? styles.iconGhostBtnActive : ""}`}
               onClick={() => setUrlOpen((v) => !v)}
               aria-label="手动输入链接"
             >
               <LinkIcon size={14} />
-            </button>
+            </Button>
           </Tooltip>
         </div>
       </div>
@@ -68,8 +69,11 @@ export function MediaSlotPicker({
               <VideoIcon size={20} />
               <span>已关联背景视频</span>
             </div>
+          ) : failedUrl === value ? (
+            <div className={styles.mediaSlotEmpty}><ImageIcon size={20} />图片暂时无法预览</div>
           ) : (
             <img
+              onError={() => setFailedUrl(value)}
               src={value}
               alt={label}
               className={isLogo ? styles.mediaSlotImgLogo : styles.mediaSlotImg}
@@ -84,14 +88,14 @@ export function MediaSlotPicker({
         )}
 
         {!disabled && (
-          <button
-            type="button"
+          <Button
+            type="default"
             className={styles.mediaSlotOverlayBtn}
             onClick={onPickFromLibrary}
           >
             {isVideo ? <VideoIcon size={14} /> : <ImageIcon size={14} />}
             <span>{value ? (isVideo ? "更换视频" : "更换图片") : isVideo ? "选择视频" : "选择图片"}</span>
-          </button>
+          </Button>
         )}
       </div>
 

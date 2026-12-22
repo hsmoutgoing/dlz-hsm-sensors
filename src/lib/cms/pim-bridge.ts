@@ -1,5 +1,8 @@
 import "server-only";
-import { getPublicProducts, productPath } from "@/lib/catalogue/published";
+import { getPublicProducts } from "@/lib/catalogue/published";
+import type { CategorySlug } from "@/lib/content-types";
+import { newModelPath } from "@/lib/new-fresh/product-path";
+import { confirmedSeriesLinks } from "./series-links";
 import zhMessages from "@/lib/i18n/messages/zh.json";
 import { createTranslator, type Locale } from "@/lib/i18n/shared";
 import type {
@@ -15,7 +18,7 @@ function toLinkedModel(
     slug: string;
     model: string;
     name: string;
-    category: string;
+    category: CategorySlug;
     summary: string;
     image: string;
     specs: readonly {
@@ -33,7 +36,7 @@ function toLinkedModel(
     category: p.category,
     summary: tx(p.summary),
     image: p.image,
-    href: productPath({ category: p.category as never, slug: p.slug }),
+    href: newModelPath(p),
     specGroups: p.specs.map((g) => ({
       title: tx(g.title),
       rows: g.rows.map((r) => ({ label: tx(r.label), value: tx(r.value) })),
@@ -58,7 +61,7 @@ export async function hydrateProductLineWithCatalogue(
   productLine: CmsProductLinePayload,
   locale: Locale = "en",
 ): Promise<HydratedProductLineData> {
-  const skus = productLine.linkedCatalogueSkus ?? [];
+  const skus = confirmedSeriesLinks(productLine.slug, productLine.linkedCatalogueSkus, productLine.catalogueLinksConfirmed);
   if (skus.length === 0) {
     return { ...productLine, linkedModels: [] };
   }

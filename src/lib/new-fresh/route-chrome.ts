@@ -155,6 +155,14 @@ export function resolveNewFreshChrome(
     };
   }
 
+  if (clean.startsWith("/new/products/models/")) {
+    const label = routes?.[clean];
+    if (!label) return {};
+    return { subNav: makeGlobalSubNav("products"), breadcrumbs: [
+      { label: ui.home, href: "/new" }, { label: ui.products, href: "/new/products" }, { label },
+    ] };
+  }
+
   if (clean.startsWith("/new/products/")) {
     const slug = clean.slice("/new/products/".length);
     const product = getProductLine(slug);
@@ -236,6 +244,10 @@ export function resolveNewFreshChrome(
         { label: ui.whereToBuy },
       ],
     };
+  }
+
+  if (clean === "/new/search") {
+    return { breadcrumbs: [{ label: ui.home, href: "/new" }, { label: isZh ? "站内搜索" : "Site search" }] };
   }
 
   if (clean === "/new/contact") {

@@ -11,6 +11,7 @@ import { IndustriesCarousel } from "./components/industries-carousel";
 import { NewsGrid } from "./components/news-grid";
 import { StoriesGrid } from "./components/stories-grid";
 import { TechShowcase } from "./components/tech-showcase";
+import { FeaturedProducts } from "./components/featured-products";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,7 @@ export default async function NewFreshPage({
   return (
     <>
       {!hidden.has("hero") && <NewFreshHero data={data.hero} />}
+      <FeaturedProducts home={data} locale={locale} />
       {!hidden.has("industries") && (
         <IndustriesCarousel data={data.industries} />
       )}

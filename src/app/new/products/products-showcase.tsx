@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CmsLinkedCatalogueModel, CmsSiteLocale } from "@/lib/cms/types";
+import type { CatalogueCategoryDisplay } from "@/lib/cms/featured";
+import { modelKey, searchText } from "@/lib/new-fresh/search-ranking";
 import styles from "../new-fresh.module.css";
 import subStyles from "../subpages.module.css";
 import { ArrowRightIcon, CloseIcon, ExternalLinkIcon, SearchIcon } from "../components/icons";
@@ -38,13 +40,23 @@ const CATEGORY_LABELS: Record<string, { en: string; zh: string }> = {
 export function ProductsCatalogueShowcase({
   models,
   locale = "en",
+  initialCategory,
+  categoryDisplay,
 }: {
   models: readonly CmsLinkedCatalogueModel[];
   locale?: CmsSiteLocale;
+  initialCategory?: string;
+  categoryDisplay?: CatalogueCategoryDisplay[];
 }) {
   const isZh = locale === "zh";
-  const [activeCategory, setActiveCategory] = useState<string>("all");
+  const categoryOrder = [...new Set(["all", ...categoryDisplay?.map(item => item.slug) ?? [], ...CATEGORY_ORDER])];
+  const categoryLabels = useMemo(() => ({ ...CATEGORY_LABELS, ...Object.fromEntries((categoryDisplay ?? []).map(row => [row.slug, { zh: row.labelZh, en: row.labelEn }])) }), [categoryDisplay]);
+  const [activeCategory, setActiveCategory] = useState(() => models.some(model => model.category === initialCategory) ? initialCategory! : "all");
   const [query, setQuery] = useState("");
+  const [spec, setSpec] = useState("");
+  const [specValue, setSpecValue] = useState("");
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
   const [selectedSku, setSelectedSku] = useState<CmsLinkedCatalogueModel | null>(null);
 
   const counts = useMemo(() => {
@@ -55,27 +67,48 @@ export function ProductsCatalogueShowcase({
     return map;
   }, [models]);
 
+  const inCategory = useMemo(() => models.filter(model => activeCategory === "all" || model.category === activeCategory), [models, activeCategory]);
+  const facets = useMemo(() => {
+    const fields = new Map<string, Set<string>>();
+    if (activeCategory === "all") return fields;
+    for (const model of inCategory) for (const group of model.specGroups) for (const row of group.rows) {
+      if (!row.value.trim()) continue;
+      if (!fields.has(row.label)) fields.set(row.label, new Set());
+      fields.get(row.label)!.add(row.value);
+    }
+    return fields;
+  }, [activeCategory, inCategory]);
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return models.filter((m) => {
-      if (activeCategory !== "all" && m.category !== activeCategory) {
-        return false;
-      }
+    const q = searchText(query);
+    return inCategory.filter((m) => {
+      if (specValue && !m.specGroups.some(group => group.rows.some(row => row.label === spec && row.value === specValue))) return false;
       if (!q) return true;
       const hay = [
         m.model,
         m.name,
         m.summary,
         m.category,
-        CATEGORY_LABELS[m.category]?.zh ?? "",
-        CATEGORY_LABELS[m.category]?.en ?? "",
+        categoryLabels[m.category]?.zh ?? "",
+        categoryLabels[m.category]?.en ?? "",
         ...m.specGroups.flatMap((g) => g.rows.map((r) => `${r.label} ${r.value}`)),
       ]
         .join(" ")
-        .toLowerCase();
-      return hay.includes(q);
+        .normalize("NFKC").toLowerCase();
+      return (modelKey(q) && modelKey(m.model).includes(modelKey(q))) || q.split(/\s+/).every(token => hay.includes(token));
     });
-  }, [activeCategory, models, query]);
+  }, [categoryLabels, inCategory, query, spec, specValue]);
+
+  const compared = chosen.flatMap(key => models.find(model => model.sku === key) ?? []);
+  const compareRows = [...new Set(compared.flatMap(model => model.specGroups.flatMap(group => group.rows.map(row => JSON.stringify([group.title, row.label])))))];
+  const quote = new URLSearchParams({ intent: "quote", lang: locale });
+  if (compared[0]) quote.set("model", compared[0].model);
+  for (const model of compared.slice(1)) quote.append("compare", model.model);
+
+  function chooseCategory(category: string) {
+    setActiveCategory(category);
+    setSpec("");
+    setSpecValue("");
+  }
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -96,7 +129,7 @@ export function ProductsCatalogueShowcase({
   }, [selectedSku]);
 
   const catLabel = (key: string) =>
-    (isZh ? CATEGORY_LABELS[key]?.zh : CATEGORY_LABELS[key]?.en) ?? key;
+    (isZh ? categoryLabels[key]?.zh : categoryLabels[key]?.en) ?? key;
 
   return (
     <section
@@ -150,7 +183,7 @@ export function ProductsCatalogueShowcase({
             role="tablist"
             aria-label={isZh ? "产品分类筛选" : "Filter products by category"}
           >
-            {CATEGORY_ORDER.filter((k) => k === "all" || (counts[k] ?? 0) > 0).map(
+            {categoryOrder.filter((k) => k === "all" || (counts[k] ?? 0) > 0).map(
               (cat) => {
                 const active = activeCategory === cat;
                 return (
@@ -162,7 +195,7 @@ export function ProductsCatalogueShowcase({
                     className={`${subStyles.cataloguePill} ${
                       active ? subStyles.cataloguePillActive : ""
                     }`}
-                    onClick={() => setActiveCategory(cat)}
+                    onClick={() => chooseCategory(cat)}
                   >
                     <span>{catLabel(cat)}</span>
                     <span style={{ opacity: 0.78 }}>({counts[cat] ?? 0})</span>
@@ -171,6 +204,33 @@ export function ProductsCatalogueShowcase({
               },
             )}
           </div>
+          {facets.size > 0 && <div className={subStyles.selectionTools}>
+            <select className={subStyles.wtbSelect} value={spec} aria-label={isZh ? "技术参数" : "Technical parameter"} onChange={event => { setSpec(event.target.value); setSpecValue(""); }}>
+              <option value="">{isZh ? "按技术参数筛选" : "Filter by specification"}</option>
+              {[...facets.keys()].sort().map(label => <option key={label}>{label}</option>)}
+            </select>
+            {spec && <select className={subStyles.wtbSelect} value={specValue} aria-label={isZh ? "参数值" : "Parameter value"} onChange={event => setSpecValue(event.target.value)}>
+              <option value="">{isZh ? "全部参数值" : "All values"}</option>
+              {[...facets.get(spec) ?? []].sort().map(value => <option key={value}>{value}</option>)}
+            </select>}
+          </div>}
+          {compared.length > 0 && <div className={subStyles.selectionTools}>
+            <span role="status">{isZh ? "同类型号对比（最多 4 款）" : "Compare up to 4 models in one category"}</span>
+            {compared.map(model => <button key={model.sku} type="button" className={subStyles.cataloguePill} onClick={() => setChosen(previous => previous.filter(key => key !== model.sku))}>{model.model} ×</button>)}
+            <button type="button" disabled={compared.length < 2} className={subStyles.cataloguePill} aria-expanded={compareOpen && compared.length > 1} onClick={() => setCompareOpen(!compareOpen)}>{isZh ? "对比参数" : "Compare specifications"}</button>
+          </div>}
+          {compareOpen && compared.length > 1 && <div>
+            <div className={subStyles.specTableWrap} tabIndex={0} aria-label={isZh ? "型号参数对比表" : "Model comparison table"}>
+              <table className={subStyles.specTable}>
+                <thead><tr><th scope="col">{isZh ? "技术参数" : "Specification"}</th>{compared.map(model => <th key={model.sku} scope="col"><Link href={model.href + "?lang=" + locale}>{model.model}</Link></th>)}</tr></thead>
+                <tbody>{compareRows.map(key => {
+                  const [group, label] = JSON.parse(key) as [string, string];
+                  return <tr key={key}><th scope="row">{group} · {label}</th>{compared.map(model => <td key={model.sku}>{model.specGroups.find(item => item.title === group)?.rows.find(row => row.label === label)?.value || "—"}</td>)}</tr>;
+                })}</tbody>
+              </table>
+            </div>
+            <Link className={styles.pillPrimary} href={"/new/contact?" + quote}>{isZh ? "询价所选型号" : "Request a quote for these models"}</Link>
+          </div>}
         </div>
 
         {filtered.length === 0 ? (
@@ -185,7 +245,7 @@ export function ProductsCatalogueShowcase({
               className={styles.pillOutlineLight}
               style={{ marginTop: 16 }}
               onClick={() => {
-                setActiveCategory("all");
+                chooseCategory("all");
                 setQuery("");
               }}
             >
@@ -195,8 +255,8 @@ export function ProductsCatalogueShowcase({
         ) : (
           <div className={subStyles.catalogueGrid}>
             {filtered.map((sku, idx) => (
+              <div key={sku.sku} className={subStyles.comparableCard}>
               <button
-                key={sku.sku}
                 type="button"
                 className={subStyles.skuCard}
                 aria-haspopup="dialog"
@@ -234,6 +294,13 @@ export function ProductsCatalogueShowcase({
                   ) : null}
                 </div>
               </button>
+              <label className={subStyles.compareToggle}>
+                <input type="checkbox" checked={chosen.includes(sku.sku)}
+                  disabled={!chosen.includes(sku.sku) && (chosen.length >= 4 || Boolean(compared[0] && compared[0].category !== sku.category))}
+                  onChange={event => setChosen(previous => event.target.checked ? [...previous, sku.sku] : previous.filter(key => key !== sku.sku))} />
+                {isZh ? "对比 " : "Compare "}{sku.model}
+              </label>
+              </div>
             ))}
           </div>
         )}
@@ -284,7 +351,7 @@ export function ProductsCatalogueShowcase({
                     <span>{isZh ? "预约选型与询价" : "Request Quote / Sample"}</span>
                     <ArrowRightIcon size={16} />
                   </Link>
-                  <Link href={selectedSku.href} className={styles.pillOutlineLight}>
+                  <Link href={selectedSku.href + "?lang=" + locale} className={styles.pillOutlineLight}>
                     <span>{isZh ? "查看完整技术规格页" : "Full Spec Sheet"}</span>
                     <ExternalLinkIcon size={15} />
                   </Link>

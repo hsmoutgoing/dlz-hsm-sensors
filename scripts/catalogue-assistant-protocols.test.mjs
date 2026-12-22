@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { createJiti } from 'jiti';
 
 const jiti = createJiti(import.meta.url, { alias: { 'server-only': fileURLToPath(import.meta.resolve('server-only')) } });
-const { requestAssistant, testAssistantProvider } = await jiti.import('../src/lib/catalogue/assistant-provider.ts');
+const { requestAssistant, requestCmsAssistant, testAssistantProvider } = await jiti.import('../src/lib/catalogue/assistant-provider.ts');
 const { assistantContext, assistantResult, numberedValueResult } = await jiti.import('../src/lib/catalogue/assistant-patch.ts');
 const signal = new AbortController().signal;
 const key = 'fixture-no-network';
@@ -84,6 +84,20 @@ for (const [protocol, suffix, wrap] of [
       await assert.rejects(requestAssistant(connection, input, signal, async () => { calls++; return response; }));
     }
     assert.equal(calls, 4);
+  });
+
+  test(protocol + ': CMS suggestions send only requested copy and accept no action fields', async () => {
+    const connection = { protocol, baseUrl: 'https://gateway.example.org/v1', model: 'cms-fixture', apiKey: key };
+    const document = { text: '缩短标题', fields: [{ path: 'hero.headline', sourceText: 'Synthetic test headline' }] };
+    const proposal = { reply: '已提出建议', edits: [{ field: 0, text: 'Short title' }] };
+    assert.deepEqual(await requestCmsAssistant(connection, document, signal, async (url, request) => {
+      assert.equal(String(url), connection.baseUrl + suffix);
+      const body = JSON.parse(request.body);
+      const text = protocol === 'openai-responses' ? body.input[0].content[0].text : body.messages[1].content;
+      assert.deepEqual(JSON.parse(text), { currentUserRequest: document.text, fields: [{ index: 0, ...document.fields[0] }] });
+      return Response.json(wrap(JSON.stringify(proposal)));
+    }), proposal);
+    await assert.rejects(requestCmsAssistant(connection, document, signal, async () => Response.json(wrap(JSON.stringify({ ...proposal, action: 'publish' })))));
   });
 }
 

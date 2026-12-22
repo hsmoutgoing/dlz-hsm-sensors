@@ -8,9 +8,11 @@ import { CmsWorkbench } from "./components/cms-workbench";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminCmsPage() {
+export default async function AdminCmsPage({ searchParams }: { searchParams: Promise<{ tab?: string; doc?: string }> }) {
   const actor = await getCmsActor();
   if (!actor) redirect("/admin/catalogue/account?next=cms");
+  const { tab, doc } = await searchParams;
+  const initialKey = typeof doc === "string" && /^[a-z0-9_:-]{1,180}$/.test(doc) ? doc : undefined;
   const initialHomeDoc = await getCmsDocument("page:home").catch(() => null);
   const cloudflare = getCloudflareStackStatus(getCmsDatabaseMode(), Boolean(initialHomeDoc));
   const working = initialHomeDoc?.submitted ?? initialHomeDoc?.draft ?? null;
@@ -21,6 +23,8 @@ export default async function AdminCmsPage() {
 
   return (
     <CmsWorkbench
+      key={(tab ?? "home") + ":" + initialKey}
+      initialKey={initialKey}
       initialActor={actor}
       initialCloudflare={cloudflare}
       initialHomeDoc={initialHomeDoc}

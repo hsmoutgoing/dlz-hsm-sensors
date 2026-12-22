@@ -106,7 +106,7 @@ test('discarding a never-approved draft sends it to the recycle bin and preserve
 
 test('validates roles, content, asset references and reason before changing state', async () => {
   const state = await readCatalogue();
-  const content = catalogueForEditing(state).published.content;
+  const { english: _english, ...content } = catalogueForEditing(state).published.content;
   await assert.rejects(change({ ...editor, role: 'viewer' }, state, { action: 'save', content }), code('forbidden'));
   await assert.rejects(change(editor, state, { action: 'rollback', revisionId: state.published.id }), code('forbidden'));
   await assert.rejects(change(editor, state, { action: 'submit' }), code('conflict'));
@@ -124,7 +124,8 @@ test('validates roles, content, asset references and reason before changing stat
 test('saves immutable drafts, serializes writes, rejects stale reviews, publishes and rolls back', async () => {
   const initial = await readCatalogue();
   const original = initial.published;
-  const content = { ...catalogueForEditing(initial).published.content, summary: '送审候选稿。😀' };
+  const { english: _english, ...current } = catalogueForEditing(initial).published.content;
+  const content = { ...current, summary: '送审候选稿。😀' };
   const first = await change(editor, initial, { action: 'save', content });
   assert.notEqual(first.head, initial.head);
   const saves = await Promise.allSettled([
@@ -197,7 +198,8 @@ test('validates and re-encodes uploads; opens anonymous access only for active r
   assert.equal(privateAsset.contentType, 'image/webp');
   assert.equal((await sharp(privateAsset.bytes).metadata()).width, 5);
   assert.equal((await readCatalogue()).events[0].assetId, uploaded.id);
-  const saved = await change(publisher, initial, { action: 'save', content: { ...catalogueForEditing(initial).published.content, image: uploaded.image } });
+  const { english: _english, ...content } = catalogueForEditing(initial).published.content;
+  const saved = await change(publisher, initial, { action: 'save', content: { ...content, image: uploaded.image } });
   assert.deepEqual(saved.draft.actor, publisher);
   assert.deepEqual(await readPublishedHws10(), initial.published.content);
   await assert.rejects(change(publisher, saved, { action: 'publish', expectedSubmission: saved.draft.id }), code('conflict'));
@@ -227,7 +229,7 @@ test('reopens persisted draft, published pointer and audit in a fresh process', 
       await (await getCatalogueDatabase()).close();
     `], { cwd: root, env: { ...process.env, HSM_CATALOGUE_LOCAL_DIR: fresh }, encoding: 'utf8', timeout: 15_000 }));
     const written = run(`const state = await readCatalogue();
-      const content = catalogueForEditing(state).published.content;
+      const { english: _english, ...content } = catalogueForEditing(state).published.content;
       content.summary = '服务重启后仍保留草稿。';
       content.specs[0].rows[0].label = '改名后的参数';
       const next = await catalogueCommand(${JSON.stringify(editor)}, { action: 'save', expectedHead: state.head, content });

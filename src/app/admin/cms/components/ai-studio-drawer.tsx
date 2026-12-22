@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Drawer, Input, InputNumber, Segmented, Select, Space, message } from "antd";
+import { App, Button, Drawer, Input, InputNumber, Segmented, Select, Space } from "antd";
 import { useEffect, useState } from "react";
 import type { CmsArticlePayload } from "@/lib/cms/types";
 import styles from "../cms.module.css";
@@ -17,6 +17,7 @@ export function AiStudioDrawer({
   onClose,
   onArticleCreated,
 }: AiStudioDrawerProps) {
+  const { message } = App.useApp();
   const [mode, setMode] = useState<"press" | "polish">("press");
   const [aiLabel, setAiLabel] = useState("");
   const [brief, setBrief] = useState("");

@@ -65,35 +65,6 @@ const seedActor: CmsActor = {
   source: "seed",
 };
 
-/** Default PIM SKU bindings connecting flagship /new product lines to real HSM 66-product catalogue SKUs. */
-const DEFAULT_PRODUCT_LINE_SKUS: Record<string, string[]> = {
-  gofa: [
-    "mps10-rod-displacement-transducer",
-    "mds10-draw-wire-transducer",
-    "mms10-magnetostrictive-displacement-transducer",
-  ],
-  "emax-3": [
-    "hws10-float-level-switch",
-    "hsm10-thermal-flow-switch",
-    "s400-flow-controller",
-  ],
-  genix: [
-    "dog200-dissolved-oxygen-meter",
-    "phg-2091pro-ph-orp-controller",
-    "hsm1000-long-range-methane-detector",
-  ],
-  azipod: [
-    "hsm20-thermal-flow-switch-dual",
-    "hsm30-thermal-flow-switch-digital",
-    "hws10-float-level-switch",
-  ],
-  "digital-powertrain": [
-    "hsm30-thermal-flow-switch-digital",
-    "er-displacement-sensor",
-    "esc-displacement-sensor",
-  ],
-};
-
 interface SeedDoc {
   docKey: string;
   docType: CmsDocType;
@@ -194,7 +165,7 @@ export function buildInitialSeedDocuments(): SeedDoc[] {
     const payload: CmsProductLinePayload = {
       ...product,
       downloads: [],
-      linkedCatalogueSkus: DEFAULT_PRODUCT_LINE_SKUS[product.slug] ?? [],
+      linkedCatalogueSkus: [],
       syncCatalogueSpecs: true,
     };
     docs.push({

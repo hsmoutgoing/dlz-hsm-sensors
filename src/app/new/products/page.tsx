@@ -15,6 +15,7 @@ import { NewFreshShell } from "../components/page-shell";
 import { Reveal } from "../components/reveal";
 import { SubHeroVideo } from "../components/sub-hero-video";
 import { ProductsCatalogueShowcase } from "./products-showcase";
+import { FeaturedProducts } from "../components/featured-products";
 
 export const dynamic = "force-dynamic";
 
@@ -160,7 +161,7 @@ const WIRELESS_MATRIX = {
 export default async function ProductsHubPage({
   searchParams,
 }: {
-  searchParams: Promise<{ lang?: string }>;
+  searchParams: Promise<{ lang?: string; category?: string }>;
 }) {
   const sp = await searchParams;
   const locale = await resolveNewFreshLocale(sp.lang);
@@ -360,7 +361,8 @@ export default async function ProductsHubPage({
         </div>
       </section>}
 
-      <ProductsCatalogueShowcase models={catalogueSkus} locale={locale} />
+      {homeData && <FeaturedProducts home={homeData} locale={locale} />}
+      <ProductsCatalogueShowcase models={catalogueSkus} locale={locale} initialCategory={sp.category} categoryDisplay={homeData?.catalogueCategories} />
 
       {/* 5. Direct Factory Contact Strip */}
       {homeData && !homeData.hiddenBlocks?.includes("contact") && <ContactCards data={homeData.contact} />}

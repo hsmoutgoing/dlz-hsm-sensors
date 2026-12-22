@@ -1,8 +1,9 @@
 "use client";
 
-import { Input, Segmented, Tooltip } from "antd";
-import { brandLabel, contactLabels, defaultContact, type ContactSettings } from "@/lib/cms/site-settings";
+import { Button, Card, ColorPicker, Input, Segmented, Select, Tooltip } from "antd";
+import { contactLabels, defaultContact, type ContactSettings } from "@/lib/cms/site-settings";
 import { useState } from "react";
+import { useAdminLeave } from "@/components/admin-workspace";
 import {
   DEFAULT_CMS_THEME,
   type CmsActor,
@@ -12,6 +13,7 @@ import {
   type CmsThemePayload,
 } from "@/lib/cms/types";
 import styles from "../cms.module.css";
+import desk from "../../desk.module.css";
 import { AssetPickerModal } from "./asset-picker-modal";
 import {
   ChevronDownIcon,
@@ -55,8 +57,9 @@ const THEME_PRESETS: { name: string; swatch: string; patch: Partial<CmsThemePayl
   },
 ];
 
-export function ChromeEditor({ actor }: { actor: CmsActor }) {
-  const [activeDoc, setActiveDoc] = useState<ChromeTab>("chrome:theme");
+export function ChromeEditor({ actor, initialKey }: { actor: CmsActor; initialKey?: string }) {
+  const confirmLeave = useAdminLeave();
+  const [activeDoc, setActiveDoc] = useState<ChromeTab>(initialKey === "chrome:header" || initialKey === "chrome:footer" ? initialKey : "chrome:theme");
   const [logoPickerOpen, setLogoPickerOpen] = useState(false);
   const [showAdvancedColors, setShowAdvancedColors] = useState(false);
   const [activeCatIdx, setActiveCatIdx] = useState(0);
@@ -89,11 +92,11 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
 
   return (
     <div className={styles.splitGrid}>
-      <div className={styles.surface}>
+      <Card key={activeDoc} size="small" className={`${styles.surface} ${desk.pageChange}`}>
         <Segmented
           block
           value={activeDoc}
-          onChange={(v) => setActiveDoc(v as ChromeTab)}
+          onChange={(v) => { if (v !== activeDoc && confirmLeave()) setActiveDoc(v as ChromeTab); }}
           options={[
             { label: "品牌与联系", value: "chrome:theme" },
             { label: "顶部导航", value: "chrome:header" },
@@ -186,7 +189,7 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                     marginBottom: 18,
                   }}
                 >
-                  <span>{brandLabel(themeHook.value.brandName)}</span>
+                  <span>{themeHook.value.brandName}</span>
                   <span style={{ fontSize: 12, opacity: 0.9 }}>全站主色预览</span>
                 </div>
 
@@ -194,9 +197,9 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                   <div className={styles.fieldLabelRow}>快速切换配色</div>
                   <div className={styles.swatchRow}>
                     {THEME_PRESETS.map((preset) => (
-                      <button
+                      <Button
                         key={preset.name}
-                        type="button"
+                        type="default"
                         disabled={locked}
                         className={styles.swatchChip}
                         onClick={() =>
@@ -208,19 +211,21 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                           style={{ background: preset.swatch }}
                         />
                         <span>{preset.name}</span>
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>
 
                 <div className={styles.fieldGroup}>
-                  <div className={styles.fieldLabelRow}>品牌名称</div>
+                  <label className={styles.fieldLabelRow} htmlFor="cms-brand-name">品牌名称</label>
                   <Input
+                    id="cms-brand-name"
                     disabled={locked}
-                    value={brandLabel(themeHook.value.brandName)}
-                    onChange={(e) =>
-                      themeHook.updateLocal((p) => ({ ...p, brandName: e.target.value }))
-                    }
+                    value={themeHook.value.brandName}
+                    onChange={(event) => {
+                      const brandName = event.target.value;
+                      themeHook.updateLocal((theme) => ({ ...theme, brandName }));
+                    }}
                   />
                 </div>
 
@@ -250,8 +255,8 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                     </label>
                   ))}
                 </div>
-                <button
-                  type="button"
+                <Button
+                  type="text"
                   className={styles.disclosureBtn}
                   onClick={() => setShowAdvancedColors((v) => !v)}
                 >
@@ -264,7 +269,7 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                       transition: "transform 160ms ease",
                     }}
                   />
-                </button>
+                </Button>
 
                 {showAdvancedColors && (
                   <div className={styles.disclosureBody}>
@@ -282,34 +287,20 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                         <div key={key} className={styles.fieldGroup}>
                           <div className={styles.fieldLabelRow}>{label}</div>
                           <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                            <input
-                              type="color"
+                            <ColorPicker
                               disabled={locked}
                               value={themeHook.value![key]}
-                              onChange={(e) =>
-                                themeHook.updateLocal((p) => ({
-                                  ...p,
-                                  [key]: e.target.value,
-                                }))
-                              }
-                              style={{
-                                width: 34,
-                                height: 34,
-                                border: "1px solid #e4e7ec",
-                                borderRadius: 8,
-                                padding: 2,
-                                cursor: "pointer",
-                                background: "#ffffff",
-                              }}
+                              onChange={(_, hex) => themeHook.updateLocal((theme) => ({ ...theme, [key]: hex }))}
+                              disabledAlpha
                             />
                             <Input
                               size="small"
                               disabled={locked}
                               value={themeHook.value![key]}
-                              onChange={(e) =>
+                              onChange={({ target: { value } }) =>
                                 themeHook.updateLocal((p) => ({
                                   ...p,
-                                  [key]: e.target.value,
+                                  [key]: value,
                                 }))
                               }
                             />
@@ -331,10 +322,10 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                     <Input
                       disabled={locked}
                       value={headerHook.value.exploreLabel}
-                      onChange={(e) =>
+                      onChange={({ target: { value } }) =>
                         headerHook.updateLocal((p) => ({
                           ...p,
-                          exploreLabel: e.target.value,
+                          exploreLabel: value,
                         }))
                       }
                     />
@@ -344,10 +335,10 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                     <Input
                       disabled={locked}
                       value={headerHook.value.search.placeholder}
-                      onChange={(e) =>
+                      onChange={({ target: { value } }) =>
                         headerHook.updateLocal((p) => ({
                           ...p,
-                          search: { ...p.search, placeholder: e.target.value },
+                          search: { ...p.search, placeholder: value },
                         }))
                       }
                     />
@@ -356,21 +347,17 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
 
                 <div className={styles.fieldGroup}>
                   <div className={styles.fieldLabelRow}>热门搜索词（逗号分隔）</div>
-                  <Input
+                  <Select
+                    mode="tags"
+                    aria-label="热门搜索词"
                     disabled={locked}
-                    value={headerHook.value.search.popularSearches.join(", ")}
-                    onChange={(e) =>
-                      headerHook.updateLocal((p) => ({
-                        ...p,
-                        search: {
-                          ...p.search,
-                          popularSearches: e.target.value
-                            .split(",")
-                            .map((s) => s.trim())
-                            .filter(Boolean),
-                        },
-                      }))
-                    }
+                    value={[...headerHook.value.search.popularSearches]}
+                    tokenSeparators={[",", "，"]}
+                    maxCount={12}
+                    style={{ width: "100%" }}
+                    onChange={(popularSearches: string[]) => headerHook.updateLocal((header) => ({
+                      ...header, search: { ...header.search, popularSearches },
+                    }))}
                   />
                 </div>
 
@@ -378,16 +365,16 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                   <div className={styles.fieldLabelRow}>展开菜单分组</div>
                   <div className={styles.itemStrip}>
                     {headerHook.value.megaMenuCategories.map((cat, idx) => (
-                      <button
+                      <Button
                         key={cat.id}
-                        type="button"
+                        type="default"
                         className={`${styles.itemPill} ${styles.itemPillNoThumb} ${
                           idx === activeCatIdx ? styles.itemPillActive : ""
                         }`}
                         onClick={() => setActiveCatIdx(idx)}
                       >
                         {cat.label}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>
@@ -399,12 +386,12 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                       <Input
                         disabled={locked}
                         value={headerHook.value.megaMenuCategories[activeCatIdx]!.label}
-                        onChange={(e) =>
+                        onChange={({ target: { value } }) =>
                           headerHook.updateLocal((p) => {
                             const next = [...p.megaMenuCategories];
                             next[activeCatIdx] = {
                               ...next[activeCatIdx]!,
-                              label: e.target.value,
+                              label: value,
                             };
                             return { ...p, megaMenuCategories: next };
                           })
@@ -417,12 +404,12 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                         rows={2}
                         disabled={locked}
                         value={headerHook.value.megaMenuCategories[activeCatIdx]!.lead}
-                        onChange={(e) =>
+                        onChange={({ target: { value } }) =>
                           headerHook.updateLocal((p) => {
                             const next = [...p.megaMenuCategories];
                             next[activeCatIdx] = {
                               ...next[activeCatIdx]!,
-                              lead: e.target.value,
+                              lead: value,
                             };
                             return { ...p, megaMenuCategories: next };
                           })
@@ -443,10 +430,10 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                     <Input
                       disabled={locked}
                       value={footerHook.value.sloganLines[0]}
-                      onChange={(e) =>
+                      onChange={({ target: { value } }) =>
                         footerHook.updateLocal((p) => ({
                           ...p,
-                          sloganLines: [e.target.value, p.sloganLines[1]],
+                          sloganLines: [value, p.sloganLines[1]],
                         }))
                       }
                     />
@@ -456,10 +443,10 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                     <Input
                       disabled={locked}
                       value={footerHook.value.sloganLines[1]}
-                      onChange={(e) =>
+                      onChange={({ target: { value } }) =>
                         footerHook.updateLocal((p) => ({
                           ...p,
-                          sloganLines: [p.sloganLines[0], e.target.value],
+                          sloganLines: [p.sloganLines[0], value],
                         }))
                       }
                     />
@@ -471,10 +458,10 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                   <Input
                     disabled={locked}
                     value={footerHook.value.copyright}
-                    onChange={(e) =>
+                    onChange={({ target: { value } }) =>
                       footerHook.updateLocal((p) => ({
                         ...p,
-                        copyright: e.target.value,
+                        copyright: value,
                       }))
                     }
                   />
@@ -499,28 +486,28 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
                   <div className={styles.fieldLabelRow}>页脚栏目名称</div>
                   <div className={styles.itemStrip}>
                     {footerHook.value.columns.map((col, idx) => (
-                      <button
+                      <Button
                         key={`${col.title}-${idx}`}
-                        type="button"
+                        type="default"
                         className={`${styles.itemPill} ${styles.itemPillNoThumb} ${
                           idx === activeColIdx ? styles.itemPillActive : ""
                         }`}
                         onClick={() => setActiveColIdx(idx)}
                       >
                         {col.title}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                   {footerHook.value.columns[activeColIdx] && (
                     <Input
                       disabled={locked}
                       value={footerHook.value.columns[activeColIdx]!.title}
-                      onChange={(e) =>
+                      onChange={({ target: { value } }) =>
                         footerHook.updateLocal((p) => {
                           const next = [...p.columns];
                           next[activeColIdx] = {
                             ...next[activeColIdx]!,
-                            title: e.target.value,
+                            title: value,
                           };
                           return { ...p, columns: next };
                         })
@@ -532,7 +519,7 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
             )}
           </>
         )}
-      </div>
+      </Card>
 
       {/* Right Live Preview */}
       <div className={styles.previewCol}>
@@ -540,14 +527,14 @@ export function ChromeEditor({ actor }: { actor: CmsActor }) {
           <span className={styles.previewTitle}>实时预览</span>
           <div style={{ display: "inline-flex", gap: 2 }}>
             <Tooltip title="刷新预览">
-              <button
-                type="button"
+              <Button
+                type="text"
                 className={styles.iconGhostBtn}
                 onClick={current.bumpPreview}
                 aria-label="刷新预览"
               >
                 <RefreshIcon size={15} />
-              </button>
+              </Button>
             </Tooltip>
             <Tooltip title="新窗口打开">
               <a

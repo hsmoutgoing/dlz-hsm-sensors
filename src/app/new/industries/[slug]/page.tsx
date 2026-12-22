@@ -16,6 +16,7 @@ import { Reveal } from "../../components/reveal";
 import { StoriesGrid } from "../../components/stories-grid";
 import { SubHeroVideo } from "../../components/sub-hero-video";
 import { IndustrySolutionsTabs } from "./industry-tabs";
+import { listAvailableCatalogueSkus } from "@/lib/cms/pim-bridge";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,7 @@ export default async function IndustryDetailPage({
     getPublishedHomeData(locale),
   ]);
   if (!data) notFound();
+  const linked = data.linkedCatalogueSkus?.length ? (await listAvailableCatalogueSkus(locale)).filter(model => data.linkedCatalogueSkus?.includes(model.sku)) : [];
 
   const industryStoriesBlock = data.featuredStories
     ? {
@@ -177,6 +179,12 @@ export default async function IndustryDetailPage({
 
       {/* Industry-Specific 1+2 Customer Success Stories (when available) */}
       {industryStoriesBlock && <StoriesGrid data={industryStoriesBlock} />}
+      {linked.length > 0 && <section className={subStyles.catalogueSection}>
+        <div className={styles.container}>
+          <h2 className={styles.sectionH2}>{locale === "zh" ? "相关型号" : "Related models"}</h2>
+          <ul className={subStyles.searchResults}>{linked.map(model => <li key={model.sku}><Link href={model.href + "?lang=" + locale}>{model.model} · {model.name}</Link></li>)}</ul>
+        </div>
+      </section>}
 
       {/* Global Get In Touch 3-Col Strip */}
       {homeData && !homeData.hiddenBlocks?.includes("contact") && <ContactCards data={homeData.contact} industry={data.slug} />}
