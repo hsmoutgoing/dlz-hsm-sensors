@@ -1,5 +1,7 @@
 "use client";
 
+import type { Locale } from '@/lib/i18n/shared';
+import { translate } from '@/lib/new-fresh/translate';
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { IndustriesCarouselBlock } from "@/lib/new-fresh/schema";
@@ -9,7 +11,7 @@ import { Reveal } from "./reveal";
 
 const CARD_STEP = 404 * 3; // 3 cards x (400px + 4px gap) — matches ABB's 1204px shift on 1440px
 
-export function IndustriesCarousel({ data }: { data: IndustriesCarouselBlock }) {
+export function IndustriesCarousel({ data, locale = 'en' }: { locale?: Locale; data: IndustriesCarouselBlock }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [offset, setOffset] = useState(0);
@@ -61,7 +63,7 @@ export function IndustriesCarousel({ data }: { data: IndustriesCarouselBlock }) 
           <button
             type="button"
             className={styles.carouselArrowBtn}
-            aria-label="Previous industries"
+            aria-label={translate(locale, "Previous industries")}
             disabled={!canPrev}
             onClick={() => slideBy(-1)}
           >
@@ -70,7 +72,7 @@ export function IndustriesCarousel({ data }: { data: IndustriesCarouselBlock }) 
           <button
             type="button"
             className={styles.carouselArrowBtn}
-            aria-label="Next industries"
+            aria-label={translate(locale, "Next industries")}
             disabled={!canNext}
             onClick={() => slideBy(1)}
           >

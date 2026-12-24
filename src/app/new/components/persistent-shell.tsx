@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, type CSSProperties, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { useMemo, type CSSProperties, type ReactNode } from "react";
 import type { CmsSiteLocale } from "@/lib/cms/types";
 import { newFreshPageData } from "@/lib/new-fresh/data";
 import { resolveNewFreshChrome } from "@/lib/new-fresh/route-chrome";
@@ -31,26 +31,6 @@ export function PersistentNewFreshChrome({
   locale?: CmsSiteLocale;
 }) {
   const pathname = usePathname() || "/new";
-  const router = useRouter();
-
-  // If visitor arrives via ?lang=zh or ?lang=en directly, persist cookie so persistent Chrome & all subpages align immediately
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    const qLang = params.get("lang")?.toLowerCase();
-    if ((qLang === "zh" || qLang === "en") && qLang !== locale) {
-      fetch("/api/locale", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ locale: qLang }),
-      })
-        .then((res) => {
-          if (res.ok) router.refresh();
-        })
-        .catch(() => undefined);
-    }
-  }, [locale, router]);
-
   const { subNav, breadcrumbs } = useMemo(
     () => resolveNewFreshChrome(pathname, locale, routes, headerData?.brandName),
     [pathname, locale, routes, headerData?.brandName],
@@ -70,6 +50,7 @@ export function PersistentNewFreshChrome({
       />
       {children}
       <NewFreshFooter
+        locale={locale}
         data={footerData ?? newFreshPageData.footer}
         breadcrumbs={breadcrumbs}
       />

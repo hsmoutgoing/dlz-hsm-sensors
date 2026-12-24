@@ -1,12 +1,14 @@
 "use client";
 
+import type { Locale } from '@/lib/i18n/shared';
+import { translate } from '@/lib/new-fresh/translate';
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { HeroPromoBlock } from "@/lib/new-fresh/schema";
 import styles from "../new-fresh.module.css";
 import { ArrowRightIcon, PauseIcon, PlayIcon } from "./icons";
 
-export function NewFreshHero({ data }: { data: HeroPromoBlock }) {
+export function NewFreshHero({ data, locale = 'en' }: { locale?: Locale; data: HeroPromoBlock }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(true);
 
@@ -38,7 +40,7 @@ export function NewFreshHero({ data }: { data: HeroPromoBlock }) {
   }
 
   return (
-    <section className={styles.hero} aria-label="Featured spotlight">
+    <section className={styles.hero} aria-label={translate(locale, "Featured spotlight")}>
       <video
         ref={videoRef}
         className={styles.heroVideo}
@@ -76,7 +78,7 @@ export function NewFreshHero({ data }: { data: HeroPromoBlock }) {
         type="button"
         className={styles.heroPlayToggle}
         onClick={togglePlayback}
-        aria-label={isPlaying ? "Pause background video" : "Play background video"}
+        aria-label={translate(locale, isPlaying ? "Pause background video" : "Play background video")}
         aria-pressed={!isPlaying}
       >
         {isPlaying ? <PauseIcon size={18} /> : <PlayIcon size={18} />}

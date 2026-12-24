@@ -1,10 +1,12 @@
 import "server-only";
+import { localizeContent } from '@/lib/new-fresh/content-translations';
+import { i18nForLocale } from '@/lib/i18n/server';
 import { cache } from "react";
 import { getPublicProducts } from "@/lib/catalogue/published";
 import { newModelPath } from "@/lib/new-fresh/product-path";
 import { buildInitialSeedDocuments, getCmsDatabase, getCmsDatabaseMode } from "./database";
 import { applyLocaleOverlay } from "./locales";
-import { brandLabel, defaultContact } from "./site-settings";
+import { brandLabel, defaultContact, normalizeContact } from "./site-settings";
 import type { CmsSiteLocale, CmsThemePayload } from "./types";
 
 type Payload = Record<string, unknown>;
@@ -37,13 +39,13 @@ export const getPublication = cache(async (locale: CmsSiteLocale) => {
   for (const row of rows) {
     const payload = typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload;
     const overlay = typeof row.translated_fields === "string" ? JSON.parse(row.translated_fields) : row.translated_fields;
-    documents.set(row.doc_key, applyLocaleOverlay(payload, overlay));
+    documents.set(row.doc_key, applyLocaleOverlay(localizeContent(payload, locale), overlay));
   }
   const theme = documents.get("chrome:theme") as unknown as CmsThemePayload | undefined;
-  const contact = theme?.contactSettings ?? defaultContact;
-  const brand = brandLabel(theme?.brandName ?? "HSM Sensor");
+  const contact = normalizeContact(theme?.contactSettings ?? defaultContact);
+  const brand = brandLabel(theme?.brandName ?? "HSM Sensors");
   const routes: Record<string, string> = {};
-  for (const product of products) routes[newModelPath(product)] = product.model + " · " + product.name;
+  for (const product of products) routes[newModelPath(product)] = product.model + " · " + i18nForLocale(locale).t(product.name);
   for (const [key, payload] of documents) {
     const index = key.lastIndexOf(":");
     const section = sections[key.slice(0, index)];
@@ -58,19 +60,21 @@ export const getPublication = cache(async (locale: CmsSiteLocale) => {
   function displayText(text: string) {
     return text
       .replaceAll("All 18 Industries", "All " + industryCount + " Industries")
+      .replace(/\bHSM Sensors?\b(?! Technology)/g, () => brand)
+      .replace(/\bHSM SENSORS?\b/g, () => brand.toUpperCase())
       .replaceAll("HSM Sensors Technology (Xiamen) Co., Ltd.", () => contact.legalName)
-      .replace(/\bHSM Sensors\b/g, () => brand)
-      .replace(/\bHSM SENSORS\b/g, () => brand.toUpperCase())
       .replace(/\b66(?=-SKU| (?:SKUs?\b|precision process|process (?:measurement|instruments|sensors)|proven industrial|interactive HSM)|\s*款)/gi, String(products.length))
       .replaceAll(defaultContact.primaryPhone, () => contact.primaryPhone)
       .replaceAll(defaultContact.secondaryPhone, () => contact.secondaryPhone)
       .replaceAll(defaultContact.email, () => contact.email)
       .replaceAll(defaultContact.primaryName, () => contact.primaryName)
       .replaceAll(defaultContact.secondaryName, () => contact.secondaryName)
-      .replace(/Unit 502, No\. 586 Hengtian Road, Jimei District, Xiamen(?:, Fujian, China)?/g, () => contact.addressEn);
+      .replace(/(?:Unit 502, No\. 586|No\. 582) Hengtian Road, Jimei District, Xiamen(?:, Fujian(?: 361000)?, China)?/g, () => contact.addressEn)
+      .replace(/珩田路586号(?:502单元)?/g, '珩田路582号');
   }
   function render(value: unknown, field = ""): unknown {
     if (typeof value === "string") {
+      if (field === "href" && (value === "/privacy" || value === "/terms")) return "/new" + value;
       if (field === "ctaHref" && !visible(value)) return "";
       if (field === "productLine" || field === "assetId" || field === "id" || field === "slug" || /^(?:https?:|\/|#)/.test(value)) return value;
       return displayText(value);

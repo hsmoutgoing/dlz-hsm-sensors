@@ -3,15 +3,14 @@ import { getPublicProducts } from "@/lib/catalogue/published";
 import type { CategorySlug } from "@/lib/content-types";
 import { newModelPath } from "@/lib/new-fresh/product-path";
 import { confirmedSeriesLinks } from "./series-links";
-import zhMessages from "@/lib/i18n/messages/zh.json";
-import { createTranslator, type Locale } from "@/lib/i18n/shared";
+import type { Locale } from '@/lib/i18n/shared';
+import { i18nForLocale } from '@/lib/i18n/server';
 import type {
   CmsLinkedCatalogueModel,
   CmsProductLinePayload,
   HydratedProductLineData,
 } from "./types";
 
-const translateZh = createTranslator(zhMessages);
 
 function toLinkedModel(
   p: {
@@ -28,7 +27,7 @@ function toLinkedModel(
   },
   locale: Locale = "en",
 ): CmsLinkedCatalogueModel {
-  const tx = (s: string) => (locale === "zh" ? translateZh(s) : s);
+  const { t: tx } = i18nForLocale(locale);
   return {
     sku: p.slug,
     model: p.model,

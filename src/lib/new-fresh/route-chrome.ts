@@ -1,3 +1,4 @@
+import { translate } from '@/lib/new-fresh/translate';
 import type { BreadcrumbItem } from "@/app/new/components/footer";
 import type { HeaderSubNavConfig } from "@/app/new/components/header";
 import type { CmsSiteLocale } from "@/lib/cms/types";
@@ -167,7 +168,7 @@ export function resolveNewFreshChrome(
     const slug = clean.slice("/new/products/".length);
     const product = getProductLine(slug);
     const areaSlug = product.areaHref.split("/").pop() ?? "electrification";
-    const areaLabel = isZh ? AREA_ZH_NAMES[areaSlug] ?? product.areaName : product.areaName;
+    const areaLabel = isZh ? AREA_ZH_NAMES[areaSlug] ?? product.areaName : translate(locale, product.areaName);
     const shortTitle = (isZh && PRODUCT_ZH_SHORT[slug]) || routes?.[clean] || product.shortTitle;
     return {
       subNav: {
@@ -231,7 +232,7 @@ export function resolveNewFreshChrome(
       subNav: makeGlobalSubNav("about"),
       breadcrumbs: [
         { label: ui.aboutUs, href: "/new/engineered-to-outrun" },
-        { label: isZh ? "精感智维 · 零非停运行" : "Sense Deeper. Run Longer." },
+        { label: isZh ? "精感智维 · 零非停运行" : translate(locale, "Sense Deeper. Run Longer.") },
       ],
     };
   }
@@ -247,7 +248,7 @@ export function resolveNewFreshChrome(
   }
 
   if (clean === "/new/search") {
-    return { breadcrumbs: [{ label: ui.home, href: "/new" }, { label: isZh ? "站内搜索" : "Site search" }] };
+    return { breadcrumbs: [{ label: ui.home, href: "/new" }, { label: isZh ? "站内搜索" : translate(locale, "Site search") }] };
   }
 
   if (clean === "/new/contact") {

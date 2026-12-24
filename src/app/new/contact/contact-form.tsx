@@ -1,5 +1,6 @@
 "use client";
 
+import { translate, translateLabels } from '@/lib/new-fresh/translate';
 import Link from "next/link";
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
@@ -64,7 +65,7 @@ export function ModernContactForm({
   const [temporary, setTemporary] = useState(false);
   const [regionIndex, setRegionIndex] = useState(0);
   const regions = isZh ? ["中国区", "东南亚", "欧洲", "中东与非洲", "美洲"]
-    : ["China / Asia-Pacific", "Southeast Asia", "Europe", "Middle East and Africa", "Americas"];
+    : translateLabels(["China / Asia-Pacific", "Southeast Asia", "Europe", "Middle East and Africa", "Americas"], locale);
   const sending = useRef(false);
   const attempt = useRef<InquiryAttempt | null>(null);
   const [fullName, setFullName] = useState("");
@@ -104,7 +105,7 @@ export function ModernContactForm({
     if (sending.current) return;
     if (fullName.trim().length < 2 || company.trim().length === 1 || message.trim().length < 10) {
       setErrorMsg(isZh ? "姓名和所填公司名称至少 2 个字符，需求描述至少 10 个字符。"
-        : "Use at least 2 characters for your name and company (if supplied), and 10 for your message.");
+        : translate(locale, "Use at least 2 characters for your name and company (if supplied), and 10 for your message."));
       return;
     }
     sending.current = true;
@@ -115,10 +116,10 @@ export function ModernContactForm({
       const fields = {
         name: fullName.trim(), company: company.trim() || "Individual / Direct Inquiry",
         email: email.trim(), country: regions[regionIndex], phone: phone.trim(),
-        intent: activeTopic.intent, locale: language,
+        intent: activeTopic.intent, locale,
         selection: subject ? { kind: subject.kind, key: subject.key } : undefined,
         compare: comparison.length ? comparison.map(item => item.key) : undefined,
-        quantity: quantity.trim(), message: `[${activeTopic[language]}] ${message.trim()}`,
+        quantity: quantity.trim(), message: `[${translate(locale, activeTopic[language])}] ${message.trim()}`,
         website: "",
       };
       attempt.current = inquiryAttempt(attempt.current, fields);
@@ -135,16 +136,16 @@ export function ModernContactForm({
       if (!receipt) {
         if (res.status === 422) {
           const errors = json?.fieldErrors;
-          if (errors?.selection) setErrorMsg(isZh ? "无法确认关联产品，请更换或移除后重试。" : "Please change or remove the selected item and retry.");
-          else if (errors?.email) setErrorMsg(isZh ? "请检查电子邮箱地址。" : "Check your email address.");
-          else if (errors?.message) setErrorMsg(isZh ? "请检查需求描述的长度。" : "Please check the length of your message.");
-          else setErrorMsg(isZh ? "请检查姓名、公司及联系方式后重试。" : "Check your name, company and contact details.");
+          if (errors?.selection) setErrorMsg(isZh ? "无法确认关联产品，请更换或移除后重试。" : translate(locale, "Please change or remove the selected item and retry."));
+          else if (errors?.email) setErrorMsg(isZh ? "请检查电子邮箱地址。" : translate(locale, "Check your email address."));
+          else if (errors?.message) setErrorMsg(isZh ? "请检查需求描述的长度。" : translate(locale, "Please check the length of your message."));
+          else setErrorMsg(isZh ? "请检查姓名、公司及联系方式后重试。" : translate(locale, "Check your name, company and contact details."));
         } else if (res.status === 403) {
-          setErrorMsg(isZh ? "请重新完成人机验证再提交。" : "Complete the security check and retry.");
+          setErrorMsg(isZh ? "请重新完成人机验证再提交。" : translate(locale, "Complete the security check and retry."));
         } else if (res.status === 429) {
-          setErrorMsg(isZh ? "提交过快或次数过多，请稍后重试。" : "Please wait before trying again.");
+          setErrorMsg(isZh ? "提交过快或次数过多，请稍后重试。" : translate(locale, "Please wait before trying again."));
         } else {
-          setErrorMsg(isZh ? "暂时无法确认提交，填写内容已保留。请重试或发邮件联系我们。" : "We could not confirm receipt. Your entries are still here. Retry or email us.");
+          setErrorMsg(isZh ? "暂时无法确认提交，填写内容已保留。请重试或发邮件联系我们。" : translate(locale, "We could not confirm receipt. Your entries are still here. Retry or email us."));
         }
         return;
       }
@@ -154,7 +155,7 @@ export function ModernContactForm({
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
       setErrorMsg(isZh ? "网络异常，未能确认提交。请检查连接后重试或发邮件联系我们。"
-        : "Could not confirm receipt. Check your connection and retry, or email us.");
+        : translate(locale, "Could not confirm receipt. Check your connection and retry, or email us."));
     } finally {
       sending.current = false;
       setSubmitting(false);
@@ -182,9 +183,9 @@ export function ModernContactForm({
         >
           <CheckIcon size={20} />
         </div>
-        <h2 className={styles.cardH3}>{temporary ? (isZh ? "本地测试记录已暂存" : "Saved in local test memory") : ui.contactSuccessTitle}</h2>
+        <h2 className={styles.cardH3}>{temporary ? (isZh ? "本地测试记录已暂存" : translate(locale, "Saved in local test memory")) : ui.contactSuccessTitle}</h2>
         <p className={styles.sectionLead} style={{ marginTop: 0 }}>
-          {temporary ? (isZh ? "仅供本地验收，重启后清除。" : "Test only. Cleared on restart.") : ui.contactSuccessBody} ({activeTopic[language]} · {fullName} ·{" "}
+          {temporary ? (isZh ? "仅供本地验收，重启后清除。" : translate(locale, "Test only. Cleared on restart.")) : ui.contactSuccessBody} ({translate(locale, activeTopic[language])} · {fullName} ·{" "}
           <code>{submittedRef}</code>)
         </p>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 8 }}>
@@ -211,7 +212,7 @@ export function ModernContactForm({
             <span>{ui.contactAnotherCta}</span>
           </button>
           <Link href="/new/products" className={styles.pillOutlineLight}>
-            <span>{isZh ? "继续浏览产品" : "Browse products"}</span>
+            <span>{isZh ? "继续浏览产品" : translate(locale, "Browse products")}</span>
             <ArrowRightIcon size={18} />
           </Link>
         </div>
@@ -238,7 +239,7 @@ export function ModernContactForm({
         <div
           className={subStyles.inquiryTopicPills}
           role="group"
-          aria-label={isZh ? "咨询类型" : "Inquiry topic"}
+          aria-label={isZh ? "咨询类型" : translate(locale, "Inquiry topic")}
         >
           {topics.map((item) => {
             const active = item.id === topicId;
@@ -252,7 +253,7 @@ export function ModernContactForm({
                 }`}
                 onClick={() => setTopicId(item.id)}
               >
-                {item[language]}
+                {translate(locale, item[language])}
               </button>
             );
           })}
@@ -260,24 +261,24 @@ export function ModernContactForm({
 
         <div className={`${subStyles.wtbField} ${subStyles.formFieldFull}`}>
           <label htmlFor="nf-subject" className={subStyles.wtbLabel}>
-            {isZh ? "关联产品或解决方案" : "Product or solution"}
+            {isZh ? "关联产品或解决方案" : translate(locale, "Product or solution")}
           </label>
           <select id="nf-subject" className={subStyles.wtbSelect} value={selection}
             onChange={event => { setSelection(event.target.value); setComparison([]); }}>
-            <option value="">{isZh ? "不关联产品或方案" : "No product or solution selected"}</option>
+            <option value="">{isZh ? "不关联产品或方案" : translate(locale, "No product or solution selected")}</option>
             {options.map(item => {
               const id = `${item.kind}:${item.key}`;
               return <option key={id} value={id}>{item.kind === "model" ? `${item.key} · ` : ""}{item.name}</option>;
             })}
           </select>
-          {unavailable && <p role="status">{isZh ? "部分原关联项当前不可用，请核对本次询价型号。" : "Some of the original selections are unavailable. Please review the models included in your request."}</p>}
+          {unavailable && <p role="status">{isZh ? "部分原关联项当前不可用，请核对本次询价型号。" : translate(locale, "Some of the original selections are unavailable. Please review the models included in your request.")}</p>}
           {subject && <button className={subStyles.clearSubject} type="button" onClick={() => { setSelection(""); setComparison([]); }}>
-            {isZh ? "移除关联" : "Remove selection"}
+            {isZh ? "移除关联" : translate(locale, "Remove selection")}
           </button>}
           {comparison.length > 0 && <div className={subStyles.selectionTools}>
-            <span>{isZh ? "同批询价型号" : "Additional models"}</span>
+            <span>{isZh ? "同批询价型号" : translate(locale, "Additional models")}</span>
             {comparison.map(item => <button key={item.key} type="button" className={subStyles.cataloguePill}
-              aria-label={(isZh ? "移除 " : "Remove ") + item.key}
+              aria-label={(isZh ? "移除 " : translate(locale, "Remove ")) + item.key}
               onClick={() => setComparison(previous => previous.filter(model => model.key !== item.key))}>{item.key} ×</button>)}
           </div>}
         </div>
@@ -285,7 +286,7 @@ export function ModernContactForm({
         <div className={subStyles.formRowTwo}>
           <div className={subStyles.wtbField}>
             <label htmlFor="nf-name" className={subStyles.wtbLabel}>
-              {isZh ? "您的姓名 *" : "Full name *"}
+              {isZh ? "您的姓名 *" : translate(locale, "Full name *")}
             </label>
             <input
               id="nf-name" maxLength={80}
@@ -293,7 +294,7 @@ export function ModernContactForm({
               required
               minLength={2}
               className={subStyles.wtbInput}
-              placeholder={isZh ? "例如：张工" : "Alex Chen"}
+              placeholder={isZh ? "例如：张工" : translate(locale, "Alex Chen")}
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
             />
@@ -301,13 +302,13 @@ export function ModernContactForm({
 
           <div className={subStyles.wtbField}>
             <label htmlFor="nf-company" className={subStyles.wtbLabel}>
-              {isZh ? "单位 / 企业名称" : "Company / Organization"}
+              {isZh ? "单位 / 企业名称" : translate(locale, "Company / Organization")}
             </label>
             <input
               id="nf-company" maxLength={120}
               type="text"
               className={subStyles.wtbInput}
-              placeholder={isZh ? "例如：某化工/能源集团" : "Industrial Process Plant Ltd."}
+              placeholder={isZh ? "例如：某化工/能源集团" : translate(locale, "Industrial Process Plant Ltd.")}
               value={company}
               onChange={(e) => setCompany(e.target.value)}
             />
@@ -317,7 +318,7 @@ export function ModernContactForm({
         <div className={subStyles.formRowTwo}>
           <div className={subStyles.wtbField}>
             <label htmlFor="nf-email" className={subStyles.wtbLabel}>
-              {isZh ? "工作邮箱 *" : "Work email *"}
+              {isZh ? "工作邮箱 *" : translate(locale, "Work email *")}
             </label>
             <input
               id="nf-email" maxLength={160}
@@ -332,7 +333,7 @@ export function ModernContactForm({
 
           <div className={subStyles.wtbField}>
             <label htmlFor="nf-phone" className={subStyles.wtbLabel}>
-              {isZh ? "联系电话 / 微信" : "Telephone"}
+              {isZh ? "联系电话 / 微信" : translate(locale, "Telephone")}
             </label>
             <input
               id="nf-phone" maxLength={40}
@@ -347,14 +348,14 @@ export function ModernContactForm({
 
         <div className={subStyles.formRowTwo}>
           <div className={subStyles.wtbField}>
-            <label htmlFor="nf-region" className={subStyles.wtbLabel}>{isZh ? "所在大区 / 国家" : "Region"}</label>
+            <label htmlFor="nf-region" className={subStyles.wtbLabel}>{isZh ? "所在大区 / 国家" : translate(locale, "Region")}</label>
             <select id="nf-region" className={subStyles.wtbSelect} value={regionIndex}
               onChange={event => setRegionIndex(Number(event.target.value))}>
               {regions.map((region, i) => <option key={i} value={i}>{region}</option>)}
             </select>
           </div>
           <div className={subStyles.wtbField}>
-            <label htmlFor="nf-quantity" className={subStyles.wtbLabel}>{isZh ? "预计采购数量" : "Estimated quantity"}</label>
+            <label htmlFor="nf-quantity" className={subStyles.wtbLabel}>{isZh ? "预计采购数量" : translate(locale, "Estimated quantity")}</label>
             <input id="nf-quantity" className={subStyles.wtbInput} maxLength={60} value={quantity}
               onChange={event => setQuantity(event.target.value)} />
           </div>
@@ -365,7 +366,7 @@ export function ModernContactForm({
             <label htmlFor="nf-message" className={subStyles.wtbLabel}>
               {isZh
                 ? "监测设备类型、测点数、防爆区域或过程仪表选型需求 *"
-                : "Equipment list, monitoring points, Ex zone, or sensor specifications *"}
+                : translate(locale, "Equipment list, monitoring points, Ex zone, or sensor specifications *")}
             </label>
             <textarea
               id="nf-message" maxLength={3500}
@@ -375,7 +376,7 @@ export function ModernContactForm({
               placeholder={
                 isZh
                   ? "请填写设备类型（如化工机泵/风机/选煤筛）、预计测点数（如 8/15/30 点试点）、防爆等级或量程接口需求..."
-                  : "Tell us about your rotating machinery, explosion-proof zone (Zone 0/1/20), wireless protocol (4G CAT1 / LoRa), or process range..."
+                  : translate(locale, "Tell us about your rotating machinery, explosion-proof zone (Zone 0/1/20), wireless protocol (4G CAT1 / LoRa), or process range...")
               }
               value={message}
               onChange={(e) => setMessage(e.target.value)}
@@ -406,7 +407,7 @@ export function ModernContactForm({
       )}
 
       <button type="submit" className={styles.pillPrimary} disabled={submitting}>
-        <span>{submitting ? ui.contactSubmitting : errorMsg ? (isZh ? "重新提交" : "Retry") : ui.contactSubmit}</span>
+        <span>{submitting ? ui.contactSubmitting : errorMsg ? (isZh ? "重新提交" : translate(locale, "Retry")) : ui.contactSubmit}</span>
         <ArrowRightIcon size={18} />
       </button>
     </form>

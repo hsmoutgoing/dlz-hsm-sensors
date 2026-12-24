@@ -1,5 +1,6 @@
 "use client";
 
+import { translate } from '@/lib/new-fresh/translate';
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { CmsSiteLocale } from "@/lib/cms/types";
@@ -175,7 +176,7 @@ export function ChannelPartnerLocator({
     setLocationHint(
       isZh
         ? "已筛选厦门服务网点"
-        : "Showing service locations in Xiamen, China",
+        : translate(locale, "Showing service locations in Xiamen, China"),
     );
     setPage(1);
   }
@@ -239,7 +240,7 @@ export function ChannelPartnerLocator({
                 >
                   {partnerCountries.map((c) => (
                     <option key={c} value={c}>
-                      {labelOpt(c, isZh)}
+                      {translate(locale, labelOpt(c, isZh))}
                     </option>
                   ))}
                 </select>
@@ -335,7 +336,7 @@ export function ChannelPartnerLocator({
                           checked={draftTypes.includes(opt)}
                           onChange={() => toggleValue(draftTypes, opt, setDraftTypes)}
                         />
-                        <span>{labelOpt(opt, isZh)}</span>
+                        <span>{translate(locale, labelOpt(opt, isZh))}</span>
                       </label>
                     ))}
                   </div>
@@ -371,7 +372,7 @@ export function ChannelPartnerLocator({
                           checked={draftLines.includes(opt)}
                           onChange={() => toggleValue(draftLines, opt, setDraftLines)}
                         />
-                        <span>{labelOpt(opt, isZh)}</span>
+                        <span>{translate(locale, labelOpt(opt, isZh))}</span>
                       </label>
                     ))}
                   </div>
@@ -409,7 +410,7 @@ export function ChannelPartnerLocator({
                             toggleValue(draftExpertises, opt, setDraftExpertises)
                           }
                         />
-                        <span>{labelOpt(opt, isZh)}</span>
+                        <span>{translate(locale, labelOpt(opt, isZh))}</span>
                       </label>
                     ))}
                   </div>
@@ -502,14 +503,14 @@ export function ChannelPartnerLocator({
                           <h3 className={subStyles.partnerSubTitle}>{ui.wtbProducts}</h3>
                           <ul className={subStyles.partnerBullets}>
                             {partner.products.map((prod) => (
-                              <li key={prod}>{prod}</li>
+                              <li key={prod}>{translate(locale, labelOpt(prod, isZh))}</li>
                             ))}
                           </ul>
 
                           <h3 className={subStyles.partnerSubTitle}>{ui.wtbChannelType}</h3>
                           <ul className={subStyles.partnerBullets} style={{ marginBottom: 0 }}>
                             {partner.channelTypes.map((ct) => (
-                              <li key={ct}>{ct}</li>
+                              <li key={ct}>{translate(locale, labelOpt(ct, isZh))}</li>
                             ))}
                           </ul>
                         </div>
@@ -519,7 +520,7 @@ export function ChannelPartnerLocator({
                     {partner.valueProvider && (
                       <img
                         src={logo}
-                        alt={isZh ? "海思迈原厂授权服务网点" : "Authorized service location"}
+                        alt={isZh ? "海思迈原厂授权服务网点" : translate(locale, "Authorized service location")}
                         className={subStyles.vppBadgeImg}
                         referrerPolicy="no-referrer"
                         loading="lazy"

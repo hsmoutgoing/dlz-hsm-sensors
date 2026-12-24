@@ -11,8 +11,9 @@ export function createTranslator(messages: Messages) {
     if (/^[\d\s.,+−–—/%°±×x:;()]+$/.test(value) || /^(?:[A-Z]+[-/]?\d+[A-Z\d-]*|RS485|Modbus|316L|SUS 316L)$/i.test(value.trim())) return value;
     const translated = messages[value] || normalized.get(value.replace(/\s+/g, ' ').trim());
     const message = typeof translated === 'string' && translated ? translated : value;
-    return (params ? message.replace(/\{(\w+)\}/g, (placeholder: string, name: string) => (
+    const branded = message.replace(/\bHSM Sensor\b(?! Technology)/g, "HSM Sensors");
+    return (params ? branded.replace(/\{(\w+)\}/g, (placeholder: string, name: string) => (
       Object.hasOwn(params, name) ? String(params[name]) : placeholder
-    )) : message) as T;
+    )) : branded) as T;
   };
 }

@@ -2234,7 +2234,7 @@ export const storiesMap: Record<string, StoryArticleData> = {
       {
         heading: "INDEPENDENT R&D, PRECISION CALIBRATION AND VERIFIED COMPLIANCE",
         paragraphs: [
-          "Headquartered at Unit 502, No. 586 Hengtian Road, Jimei District, Xiamen, HSM Sensors Technology (Xiamen) Co., Ltd. integrates PCB/firmware engineering, precision SMT assembly, metrology calibration, and AI diagnostic modeling under one roof.",
+          "Headquartered at No. 582 Hengtian Road, Jimei District, Xiamen, HSM Sensors Technology (Xiamen) Co., Ltd. integrates PCB/firmware engineering, precision SMT assembly, metrology calibration, and AI diagnostic modeling under one roof.",
           "Every hardware platform is backed by third-party certifications — including CQC national explosion-proof approval (CQCIT26.0267X), EU CE conformity, ISO 9001 quality management, Xiamen Institute of Metrology calibration certificates, invention patents, and software copyrights.",
         ],
         imageSrc: `${R2_TIER1}/camp-xiamen-lab.jpg`,
@@ -2642,7 +2642,7 @@ export const pressReleases: readonly PressReleaseArticle[] = [
     imageSrc: `${R2_TIER1}/camp-xiamen-lab.jpg`,
     imageAlt: "HSM Xiamen Jimei SMT manufacturing and R&D facility",
     highlights: [
-      "Located at Unit 502, No. 586 Hengtian Road, Jimei District, Xiamen — integrating R&D, SMT lines, shaker calibration, and global fulfillment",
+      "Located at No. 582 Hengtian Road, Jimei District, Xiamen — integrating R&D, SMT lines, shaker calibration, and global fulfillment",
     ],
     paragraphs: [
       "Expanded automated SMT assembly and multi-axis vibration shaker calibration capacity in Xiamen ensures rapid lead times for both 6–30 point plant pilots and multi-thousand-sensor enterprise rollouts.",
@@ -2843,7 +2843,7 @@ export const outrunCampaignData = {
   },
   followSection: {
     heading: "CONNECT WITH HSM SENSORS",
-    body: "HSM Sensors Technology (Xiamen) Co., Ltd. · Unit 502, No. 586 Hengtian Road, Jimei District, Xiamen, Fujian, China. Explore our latest releases, field case studies, and 66-SKU catalogue.",
+    body: "HSM Sensors Technology (Xiamen) Co., Ltd. · No. 582 Hengtian Road, Jimei District, Xiamen, Fujian, China. Explore our latest releases, field case studies, and 66-SKU catalogue.",
     imageSrc: `${R2_TIER1}/home-story-2.jpg`,
     imageAlt: "HSM Sensors engineering and customer support team",
   },
@@ -2903,7 +2903,7 @@ export const channelPartners: readonly ChannelPartner[] = [
     country: "China",
     city: "Xiamen",
     addressLines: [
-      "Unit 502, No. 586 Hengtian Road, Jimei District",
+      "No. 582 Hengtian Road, Jimei District",
       "361000 Xiamen, Fujian · China",
       "Manager Wang: +86 183 5022 6317 · Manager Wu: +86 136 5500 0701",
     ],

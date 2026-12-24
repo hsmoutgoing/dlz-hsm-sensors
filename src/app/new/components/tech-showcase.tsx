@@ -1,5 +1,7 @@
 "use client";
 
+import type { Locale } from '@/lib/i18n/shared';
+import { translate } from '@/lib/new-fresh/translate';
 import Link from "next/link";
 import { useState, type KeyboardEvent } from "react";
 import type { TechShowcaseBlock } from "@/lib/new-fresh/schema";
@@ -7,7 +9,7 @@ import styles from "../new-fresh.module.css";
 import { ArrowRightIcon } from "./icons";
 import { Reveal } from "./reveal";
 
-export function TechShowcase({ data }: { data: TechShowcaseBlock }) {
+export function TechShowcase({ data, locale = 'en' }: { locale?: Locale; data: TechShowcaseBlock }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const activeItem = data.items[activeIndex] ?? data.items[0];
 
@@ -55,7 +57,7 @@ export function TechShowcase({ data }: { data: TechShowcaseBlock }) {
               className={styles.techTabList}
               role="tablist"
               aria-orientation="vertical"
-              aria-label="Flagship technologies"
+              aria-label={translate(locale, "Flagship technologies")}
             >
               {data.items.map((item, idx) => {
                 const isActive = idx === activeIndex;

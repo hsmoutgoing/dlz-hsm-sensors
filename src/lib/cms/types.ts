@@ -382,7 +382,7 @@ export type CmsCommand =
     };
 
 export const DEFAULT_CMS_THEME: CmsThemePayload = {
-  brandName: "HSM Sensor",
+  brandName: "HSM Sensors",
   logoSrc: "/brand/logo.png",
   accent: "#0062ff",
   accentHover: "#004ecc",

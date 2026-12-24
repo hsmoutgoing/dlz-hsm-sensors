@@ -50,7 +50,7 @@ export function resolveSiteUrl(): string {
 }
 
 export const site = {
-  name: "HSM Sensor",
+  name: "HSM Sensors",
   legalName: "HSM Sensor Technology (Xiamen) Co., Ltd.",
   chineseName: "海思迈（厦门）传感技术有限公司",
   tagline: "Industrial Sensors, Engineered and Built in Xiamen",

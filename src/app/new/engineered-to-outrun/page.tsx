@@ -28,7 +28,7 @@ export default async function EngineeredToOutrunPage({
   return (
     <NewFreshShell
       subNav={{
-        sectionTitle: "HSM Sensor",
+        sectionTitle: "HSM Sensors",
         sectionHref: "/new",
         links: globalSubNavLinks.map((item) => ({
           ...item,
@@ -36,7 +36,7 @@ export default async function EngineeredToOutrunPage({
         })),
       }}
       breadcrumbs={[
-        { label: "About HSM Sensor", href: "/new/engineered-to-outrun" },
+        { label: "About HSM Sensors", href: "/new/engineered-to-outrun" },
         { label: "Engineered to Sense Ahead" },
       ]}
     >

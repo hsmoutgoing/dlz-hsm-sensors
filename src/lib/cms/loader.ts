@@ -1,3 +1,4 @@
+import { translate } from '@/lib/new-fresh/translate';
 import "server-only";
 import { getPublication } from "./publication";
 import { publicDownloads } from "./documents";
@@ -145,11 +146,11 @@ export async function getPublishedHomeData(locale: CmsSiteLocale = "en") {
   if (!site.visible(visible.hero.cta.href)) visible.hero = { ...visible.hero, cta: { ...visible.hero.cta, href: "" } };
   const isZh = locale === "zh";
   visible.contact = { ...visible.contact, items: visible.contact.items.map(item => {
-    if (item.id !== "partner-network" || !item.title.startsWith("Download Ex ia certificates and ")) return item;
+    if (item.id !== "partner-network" || item.cta.href !== "/products") return item;
     return {
       ...item,
-      title: isZh ? "需要防爆证书或产品规格书？" : "Need Ex ia certificates or datasheets?",
-      cta: { label: isZh ? "申请产品资料" : "Request documentation", href: "/new/contact?intent=datasheet" },
+      title: isZh ? "需要防爆证书或产品规格书？" : translate(locale, "Need Ex ia certificates or datasheets?"),
+      cta: { label: isZh ? "申请产品资料" : translate(locale, "Request documentation"), href: "/new/contact?intent=datasheet" },
     };
   }) };
   return visible;
@@ -195,7 +196,7 @@ export async function getPublishedProductLine(slug: string, locale: CmsSiteLocal
 export async function getPublishedPartners(locale: CmsSiteLocale = "en") {
   const site = await getPublication(locale);
   const { contact } = site;
-  const address = locale === "zh" ? contact.addressZh : contact.addressEn;
+  const address = locale === "zh" ? contact.addressZh : translate(locale, contact.addressEn);
   return site.list<ChannelPartner>("partner:").map(partner => {
     if (partner.id !== "cp-1") return partner;
     return { ...partner, addressLines: [address, contact.primaryPhone, contact.secondaryPhone, contact.email] };
@@ -267,8 +268,8 @@ function articleToStoryDetail(
     category: a.categoryLabel,
     title: a.title,
     deck: a.excerpt,
-    kind: isZh ? "工程深度案例" : "Field Case Study",
-    readTime: a.readTime || (isZh ? "约 4 分钟阅读" : "4 min read"),
+    kind: isZh ? "工程深度案例" : translate(locale, "Field Case Study"),
+    readTime: a.readTime || (isZh ? "约 4 分钟阅读" : translate(locale, "4 min read")),
     dateIso: a.dateIso,
     heroImage: a.imageSrc,
     heroAlt: a.imageAlt,
@@ -276,17 +277,17 @@ function articleToStoryDetail(
     sections:
       sections.length > 0
         ? sections
-        : [{ heading: isZh ? "案例概览" : "OVERVIEW", paragraphs: [a.excerpt] }],
+        : [{ heading: isZh ? "案例概览" : translate(locale, "OVERVIEW"), paragraphs: [a.excerpt] }],
     secondaryBanner: {
       heading:
         a.pullQuote ||
         (isZh
           ? "探索海思迈传感如何守护工业关键设备零非停"
-          : "EXPLORE HOW HSM SENSORS ELIMINATES UNPLANNED DOWNTIME"),
+          : translate(locale, "EXPLORE HOW HSM SENSORS ELIMINATES UNPLANNED DOWNTIME")),
       body: isZh
         ? "联系海思迈厦门研发与工程团队，获取无线温振试点勘测、防爆选型建议及 HSM IEM-Cloud 平台演示。"
-        : "Connect with our Xiamen application engineers for Ex ia pilot surveys, wireless vibration-temperature sizing, and HSM IEM-Cloud live demos.",
-      ctaLabel: isZh ? "联系海思迈工程师" : "Contact our engineers",
+        : translate(locale, "Connect with our Xiamen application engineers for Ex ia pilot surveys, wireless vibration-temperature sizing, and HSM IEM-Cloud live demos."),
+      ctaLabel: isZh ? "联系海思迈工程师" : translate(locale, "Contact our engineers"),
       ctaHref: "/new/contact",
       imageSrc: a.careersBannerImage,
     },

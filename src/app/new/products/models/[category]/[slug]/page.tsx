@@ -1,3 +1,4 @@
+import { translate } from '@/lib/new-fresh/translate';
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -44,7 +45,7 @@ export default async function ModelPage({ params, searchParams }: ModelProps) {
   return <>
     <ProductDetail product={product} category={category} locale={locale} newSite related={products.filter(item => item.category === categorySlug && item.slug !== slug).slice(0, 4)} />
     {(series.length > 0 || industries.length > 0 || files.length > 0) && <section className={styles.container} style={{ paddingBlock: "32px 48px" }}>
-      <h2>{locale === "zh" ? "系列、应用与资料" : "Series, applications and resources"}</h2>
+      <h2>{locale === "zh" ? "系列、应用与资料" : translate(locale, "Series, applications and resources")}</h2>
       <ul>
         {series.map(item => <li key={item.slug}><Link href={`/new/products/${item.slug}`}>{item.shortTitle}</Link></li>)}
         {industries.map(item => <li key={item.slug}><Link href={`/new/industries/${item.slug}`}>{item.name}</Link></li>)}

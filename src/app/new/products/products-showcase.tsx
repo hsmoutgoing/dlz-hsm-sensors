@@ -1,5 +1,6 @@
 "use client";
 
+import { translate } from '@/lib/new-fresh/translate';
 import Link from "next/link";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CmsLinkedCatalogueModel, CmsSiteLocale } from "@/lib/cms/types";
@@ -129,7 +130,7 @@ export function ProductsCatalogueShowcase({
   }, [selectedSku]);
 
   const catLabel = (key: string) =>
-    (isZh ? categoryLabels[key]?.zh : categoryLabels[key]?.en) ?? key;
+    (isZh ? categoryLabels[key]?.zh : translate(locale, categoryLabels[key]?.en ?? key)) ?? key;
 
   return (
     <section
@@ -139,19 +140,19 @@ export function ProductsCatalogueShowcase({
     >
       <div className={styles.container}>
         <p className={styles.storyMeta}>
-          {isZh ? `${models.length}-SKU 实时同步产品库` : `LIVE ${models.length}-SKU INDUSTRIAL SENSOR CATALOGUE`}
+          {isZh ? `${models.length}-SKU 实时同步产品库` : translate(locale, "LIVE {0}-SKU INDUSTRIAL SENSOR CATALOGUE", models.length)}
         </p>
         <h2
           id="nf-products-catalogue-h2"
           className={styles.sectionH2}
           style={{ marginTop: 10 }}
         >
-          {isZh ? "工业过程传感与自动化产品全系陈列" : "COMPLETE INDUSTRIAL PROCESS SENSOR PORTFOLIO"}
+          {isZh ? "工业过程传感与自动化产品全系陈列" : translate(locale, "COMPLETE INDUSTRIAL PROCESS SENSOR PORTFOLIO")}
         </h2>
         <p className={styles.sectionLead}>
           {isZh
             ? "覆盖流量、液位、压力、温度、气体安全、水质分析、位移、超声波、工业物联网与运动控制十大门类，点击任意产品卡片即可查看核心技术参数或预约原厂选型报价。"
-            : `Browse all ${models.length} factory-direct instruments across flow, level, pressure, temperature, gas safety, water analysis, displacement, ultrasonic, IIoT, and motion sensing. Click any model card to inspect technical specifications.`}
+            : translate(locale, "Browse all {0} factory-direct instruments across flow, level, pressure, temperature, gas safety, water analysis, displacement, ultrasonic, IIoT, and motion sensing. Click any model card to inspect technical specifications.", models.length)}
         </p>
 
         <div className={subStyles.catalogueToolbar}>
@@ -164,7 +165,7 @@ export function ProductsCatalogueShowcase({
                 placeholder={
                   isZh
                     ? "按型号或关键词检索（如 HSM10 / HWS10 / PDD / 激光甲烷）..."
-                    : "Search by model or parameter (e.g. HSM10, HWS10, PDD, laser methane)..."
+                    : translate(locale, "Search by model or parameter (e.g. HSM10, HWS10, PDD, laser methane)...")
                 }
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -174,14 +175,14 @@ export function ProductsCatalogueShowcase({
             <span className={subStyles.catalogueCountText}>
               {isZh
                 ? `当前展示 ${filtered.length} / ${models.length} 款在售产品`
-                : `Showing ${filtered.length} of ${models.length} industrial models`}
+                : translate(locale, "Showing {0} of {1} industrial models", filtered.length, models.length)}
             </span>
           </div>
 
           <div
             className={subStyles.cataloguePills}
             role="tablist"
-            aria-label={isZh ? "产品分类筛选" : "Filter products by category"}
+            aria-label={isZh ? "产品分类筛选" : translate(locale, "Filter products by category")}
           >
             {categoryOrder.filter((k) => k === "all" || (counts[k] ?? 0) > 0).map(
               (cat) => {
@@ -205,31 +206,31 @@ export function ProductsCatalogueShowcase({
             )}
           </div>
           {facets.size > 0 && <div className={subStyles.selectionTools}>
-            <select className={subStyles.wtbSelect} value={spec} aria-label={isZh ? "技术参数" : "Technical parameter"} onChange={event => { setSpec(event.target.value); setSpecValue(""); }}>
-              <option value="">{isZh ? "按技术参数筛选" : "Filter by specification"}</option>
+            <select className={subStyles.wtbSelect} value={spec} aria-label={isZh ? "技术参数" : translate(locale, "Technical parameter")} onChange={event => { setSpec(event.target.value); setSpecValue(""); }}>
+              <option value="">{isZh ? "按技术参数筛选" : translate(locale, "Filter by specification")}</option>
               {[...facets.keys()].sort().map(label => <option key={label}>{label}</option>)}
             </select>
-            {spec && <select className={subStyles.wtbSelect} value={specValue} aria-label={isZh ? "参数值" : "Parameter value"} onChange={event => setSpecValue(event.target.value)}>
-              <option value="">{isZh ? "全部参数值" : "All values"}</option>
+            {spec && <select className={subStyles.wtbSelect} value={specValue} aria-label={isZh ? "参数值" : translate(locale, "Parameter value")} onChange={event => setSpecValue(event.target.value)}>
+              <option value="">{isZh ? "全部参数值" : translate(locale, "All values")}</option>
               {[...facets.get(spec) ?? []].sort().map(value => <option key={value}>{value}</option>)}
             </select>}
           </div>}
           {compared.length > 0 && <div className={subStyles.selectionTools}>
-            <span role="status">{isZh ? "同类型号对比（最多 4 款）" : "Compare up to 4 models in one category"}</span>
+            <span role="status">{isZh ? "同类型号对比（最多 4 款）" : translate(locale, "Compare up to 4 models in one category")}</span>
             {compared.map(model => <button key={model.sku} type="button" className={subStyles.cataloguePill} onClick={() => setChosen(previous => previous.filter(key => key !== model.sku))}>{model.model} ×</button>)}
-            <button type="button" disabled={compared.length < 2} className={subStyles.cataloguePill} aria-expanded={compareOpen && compared.length > 1} onClick={() => setCompareOpen(!compareOpen)}>{isZh ? "对比参数" : "Compare specifications"}</button>
+            <button type="button" disabled={compared.length < 2} className={subStyles.cataloguePill} aria-expanded={compareOpen && compared.length > 1} onClick={() => setCompareOpen(!compareOpen)}>{isZh ? "对比参数" : translate(locale, "Compare specifications")}</button>
           </div>}
           {compareOpen && compared.length > 1 && <div>
-            <div className={subStyles.specTableWrap} tabIndex={0} aria-label={isZh ? "型号参数对比表" : "Model comparison table"}>
+            <div className={subStyles.specTableWrap} tabIndex={0} aria-label={isZh ? "型号参数对比表" : translate(locale, "Model comparison table")}>
               <table className={subStyles.specTable}>
-                <thead><tr><th scope="col">{isZh ? "技术参数" : "Specification"}</th>{compared.map(model => <th key={model.sku} scope="col"><Link href={model.href + "?lang=" + locale}>{model.model}</Link></th>)}</tr></thead>
+                <thead><tr><th scope="col">{isZh ? "技术参数" : translate(locale, "Specification")}</th>{compared.map(model => <th key={model.sku} scope="col"><Link href={model.href + "?lang=" + locale}>{model.model}</Link></th>)}</tr></thead>
                 <tbody>{compareRows.map(key => {
                   const [group, label] = JSON.parse(key) as [string, string];
                   return <tr key={key}><th scope="row">{group} · {label}</th>{compared.map(model => <td key={model.sku}>{model.specGroups.find(item => item.title === group)?.rows.find(row => row.label === label)?.value || "—"}</td>)}</tr>;
                 })}</tbody>
               </table>
             </div>
-            <Link className={styles.pillPrimary} href={"/new/contact?" + quote}>{isZh ? "询价所选型号" : "Request a quote for these models"}</Link>
+            <Link className={styles.pillPrimary} href={"/new/contact?" + quote}>{isZh ? "询价所选型号" : translate(locale, "Request a quote for these models")}</Link>
           </div>}
         </div>
 
@@ -238,7 +239,7 @@ export function ProductsCatalogueShowcase({
             <p className={styles.sectionLead} style={{ marginInline: "auto" }}>
               {isZh
                 ? "未找到匹配的传感器型号，请尝试其他关键词或重置分类筛选。"
-                : "No sensor models matched your search. Try another keyword or reset the category filter."}
+                : translate(locale, "No sensor models matched your search. Try another keyword or reset the category filter.")}
             </p>
             <button
               type="button"
@@ -249,7 +250,7 @@ export function ProductsCatalogueShowcase({
                 setQuery("");
               }}
             >
-              <span>{isZh ? `显示全部 ${models.length} 款产品` : `Show all ${models.length} models`}</span>
+              <span>{isZh ? `显示全部 ${models.length} 款产品` : translate(locale, "Show all {0} models", models.length)}</span>
             </button>
           </div>
         ) : (
@@ -298,7 +299,7 @@ export function ProductsCatalogueShowcase({
                 <input type="checkbox" checked={chosen.includes(sku.sku)}
                   disabled={!chosen.includes(sku.sku) && (chosen.length >= 4 || Boolean(compared[0] && compared[0].category !== sku.category))}
                   onChange={event => setChosen(previous => event.target.checked ? [...previous, sku.sku] : previous.filter(key => key !== sku.sku))} />
-                {isZh ? "对比 " : "Compare "}{sku.model}
+                {isZh ? "对比 " : translate(locale, "Compare ")}{sku.model}
               </label>
               </div>
             ))}
@@ -321,7 +322,7 @@ export function ProductsCatalogueShowcase({
             <button
               type="button"
               className={subStyles.skuModalClose}
-              aria-label={isZh ? "关闭详情" : "Close specification"}
+              aria-label={isZh ? "关闭详情" : translate(locale, "Close specification")}
               onClick={() => setSelectedSku(null)}
             >
               <CloseIcon size={18} />
@@ -348,11 +349,11 @@ export function ProductsCatalogueShowcase({
                 </p>
                 <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
                   <Link href={`/new/contact?model=${encodeURIComponent(selectedSku.model)}&intent=quote`} className={styles.pillPrimary}>
-                    <span>{isZh ? "预约选型与询价" : "Request Quote / Sample"}</span>
+                    <span>{isZh ? "预约选型与询价" : translate(locale, "Request Quote / Sample")}</span>
                     <ArrowRightIcon size={16} />
                   </Link>
                   <Link href={selectedSku.href + "?lang=" + locale} className={styles.pillOutlineLight}>
-                    <span>{isZh ? "查看完整技术规格页" : "Full Spec Sheet"}</span>
+                    <span>{isZh ? "查看完整技术规格页" : translate(locale, "Full Spec Sheet")}</span>
                     <ExternalLinkIcon size={15} />
                   </Link>
                 </div>

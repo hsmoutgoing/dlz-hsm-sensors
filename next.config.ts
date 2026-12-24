@@ -65,6 +65,24 @@ const nextConfig: NextConfig = {
     return [
       { source: "/new-fresh", destination: "/new", permanent: true },
       { source: "/new-fresh/:path*", destination: "/new/:path*", permanent: true },
+      { source: "/", destination: "/new", permanent: true },
+      { source: "/products/:category/:slug", destination: "/new/products/models/:category/:slug", permanent: true },
+      { source: "/products/:category", destination: "/new/products?category=:category", permanent: true },
+      { source: "/industries/chemical", destination: "/new/industries/chemical", permanent: true },
+      { source: "/industries/oil-gas", destination: "/new/industries/oil-gas", permanent: true },
+      { source: "/industries/power", destination: "/new/industries/power-generation", permanent: true },
+      { source: "/industries/food", destination: "/new/industries/food-beverage", permanent: true },
+      { source: "/industries/pharma", destination: "/new/industries/life-sciences", permanent: true },
+      { source: "/industries/:industry", destination: "/new/industries", permanent: true },
+      { source: "/about", destination: "/new/engineered-to-outrun", permanent: true },
+      { source: "/custom", destination: "/new/contact?intent=custom", permanent: true },
+      { source: "/resources", destination: "/new/contact?intent=datasheet", permanent: true },
+      { source: "/blog/:path*", destination: "/new/media", permanent: true },
+      { source: "/products", destination: "/new/products", permanent: true },
+      { source: "/industries", destination: "/new/industries", permanent: true },
+      { source: "/contact", destination: "/new/contact", permanent: true },
+      { source: "/privacy", destination: "/new/privacy", permanent: true },
+      { source: "/terms", destination: "/new/terms", permanent: true },
       ...legacyCategoryRedirects,
       ...legacyRedirects,
     ];
@@ -94,10 +112,6 @@ const nextConfig: NextConfig = {
       {
         source: "/api/:path*",
         headers: [{ key: "Cache-Control", value: "no-store, max-age=0" }],
-      },
-      {
-        source: "/new/:path*",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
       {
         source: "/images/:path*",

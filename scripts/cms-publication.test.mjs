@@ -86,7 +86,7 @@ test('existing site settings accept bilingual contact data only after publicatio
   const key = 'chrome:theme';
   const contactSettings = { ...defaultContact, email: 'sales@example.test', addressZh: '测试地址' };
   await draft(key, { brandName: 'Test Instruments', contactSettings });
-  assert.equal((await cms.getPublishedChrome()).header.brandName, 'HSM Sensor');
+  assert.equal((await cms.getPublishedChrome()).header.brandName, 'HSM Sensors');
   await change(key, 'publish', { directFromDraft: true });
   const chrome = await cms.getPublishedChrome('zh');
   assert.equal(chrome.header.brandName, 'Test Instruments');

@@ -7,7 +7,7 @@ import { rankSearch, type SearchHit } from "./search-ranking";
 
 export async function searchPublished(query: string, locale: CmsSiteLocale, limit = 60) {
   if (!query.trim()) return [];
-  const other = locale === "zh" ? "en" : "zh";
+  const other = locale === "en" ? "zh" : "en";
   const [site, alternate, products, translated] = await Promise.all([
     getPublication(locale), getPublication(other), listAvailableCatalogueSkus(locale), listAvailableCatalogueSkus(other),
   ]);
