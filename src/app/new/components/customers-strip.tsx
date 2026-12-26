@@ -1,3 +1,4 @@
+import { translate } from '@/lib/new-fresh/translate';
 import type { CmsSiteLocale } from "@/lib/cms/types";
 import { getNewFreshUiDict } from "@/lib/new-fresh/ui-i18n";
 import styles from "../new-fresh.module.css";
@@ -58,7 +59,7 @@ export function EnterpriseCustomersStrip({
           {HSM_ENTERPRISE_CUSTOMERS.map((client) => (
             <div key={client.nameEn} className={styles.customerTile}>
               <span className={styles.customerSectorTag}>
-                {isZh ? client.sectorZh : client.sectorEn}
+                {isZh ? client.sectorZh : translate(locale, client.sectorEn)}
               </span>
               <span className={styles.customerName}>
                 {isZh ? client.nameZh : client.nameEn}

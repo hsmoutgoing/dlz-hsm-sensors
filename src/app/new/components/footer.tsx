@@ -1,3 +1,5 @@
+import type { Locale } from '@/lib/i18n/shared';
+import { translate } from '@/lib/new-fresh/translate';
 import Link from "next/link";
 import type { FooterData } from "@/lib/new-fresh/schema";
 import styles from "../new-fresh.module.css";
@@ -11,9 +13,11 @@ export interface BreadcrumbItem {
 }
 
 export function NewFreshFooter({
+  locale = 'en',
   data,
   breadcrumbs,
 }: {
+  locale?: Locale;
   data: FooterData;
   breadcrumbs?: readonly BreadcrumbItem[];
 }) {
@@ -22,7 +26,7 @@ export function NewFreshFooter({
       {breadcrumbs && breadcrumbs.length > 0 && (
         <div className={subStyles.footerBreadcrumbBar}>
           <div className={styles.container}>
-            <nav aria-label="Breadcrumb">
+            <nav aria-label={translate(locale, "Breadcrumb")}>
               <ol className={subStyles.footerBreadcrumbList}>
                 {breadcrumbs.map((crumb, index) => {
                   const isLast = index === breadcrumbs.length - 1;

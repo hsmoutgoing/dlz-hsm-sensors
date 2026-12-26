@@ -16,14 +16,6 @@ const normalize = (text) => text.replace(/&(#x[\da-f]+|#\d+|amp|quot|apos|lt|gt|
 }).replace(/\s+/g, ' ').trim();
 
 const cases = {
-  '/': ['Compare measuring principles, output signals and environmental ratings', 'Carousel controls', 'Play slideshow', 'carousel', 'HSM Sensor home'],
-  '/industries': ['Choose an industry to explore typical measurement tasks', 'HSM laser methane detector'],
-  '/industries/oil-gas': ['Leak detection on long lines', 'HSM laser methane detector'],
-  '/about': ['Factory tour and project documents', 'Our factory configures measuring ranges'],
-  '/resources': ['Industrial sensor output signals, their typical use', 'Request the datasheet, dimensioned drawing or certificates'],
-  '/custom': ['We recommend a model, identify any changes needed'],
-  '/products': ['The full catalogue'],
-  '/products/flow': ['What it measures', 'Available outputs'],
   '/products/flow/hsm20-thermal-flow-switch-dual': [
     'The HSM20 is the HSM10 with two set-points instead of one.',
     'Two independent set-points — warning and trip from one probe',
@@ -66,7 +58,7 @@ test('the language switch sets the locale used on the next page request', async 
   const cookie = response.headers.get('set-cookie')?.split(';', 1)[0];
   assert.ok(cookie);
   const page = await render('/', 'ja', cookie);
-  assert.ok(page.includes(dictionaries.ja['Request a quote']));
+  assert.ok(page.includes('高精度な計測で、長く安定した稼働を。'));
 });
 
 test('image surfaces omit captions in all supported languages', async () => {
@@ -85,41 +77,29 @@ test('image surfaces omit captions in all supported languages', async () => {
   }));
 });
 
-test('the homepage first slide links its bilingual product CTA to the HWS10 detail', async () => {
-  for (const [locale, label, tagline] of [
-    ['zh', '浏览产品', '一根导杆，最多四个液位点。'],
-    ['en', 'Browse product', 'One rod, up to four level points.'],
-  ]) {
-    const response = await fetch(new URL('/', origin), { headers: { Cookie: `hsm-locale=${locale}` }, signal: AbortSignal.timeout(30_000) });
-    assert.equal(response.status, 200);
-    const hero = (await response.text()).match(/<section class="p0-hero[^>]*>[\s\S]*?<\/section>/)?.[0];
-    assert.ok(hero?.includes(tagline));
-    assert.ok(hero?.includes(`href="/products/level/hws10-float-level-switch">${label}</a>`));
-    assert.match(hero, /hws10-sump-scene\.webp/);
-    assert.match(hero, /hws10-hero-cutout\.webp/);
-  }
-});
-
-test('contact and footer display the new brand and secondary dialing link in every locale', async () => {
-  for (const locale of ['en', ...locales]) {
-    const response = await fetch(new URL('/contact', origin), {
-      headers: { Cookie: `hsm-locale=${locale}` },
-      signal: AbortSignal.timeout(30_000),
-    });
-    assert.equal(response.status, 200, locale);
-    const html = await response.text();
-    assert.doesNotMatch(html, /HSM Sensors|189(?:\s*)0699(?:\s*)6842/, locale);
-    const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
-    const directContact = html.match(/<aside\b[^>]*\bid="direct-contact"[^>]*>[\s\S]*?<\/aside>/)?.[0];
-    const footer = html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0];
-    assert.match(header ?? '', />HSM Sensor</, locale);
-    assert.match(footer ?? '', />HSM Sensor</, locale);
-    for (const section of [directContact, footer]) {
-      assert.match(section ?? '', /href="tel:\+8613655000701"[^>]*>\+86 136 5500 0701<\/a>/, locale);
-      assert.match(section ?? '', /href="tel:\+8613003936813"/, locale);
+for (const locale of ['en', ...locales]) {
+  test(`new site preserves ${locale} and product context across redirects`, async () => {
+    const home = await fetch(new URL('/?lang=' + locale, origin));
+    assert.equal(new URL(home.url).pathname, '/new');
+    assert.equal(home.headers.get('x-robots-tag'), null);
+    const headline = 'SENSE DEEPER. RUN LONGER.';
+    const messages = locale === 'en' ? {} : JSON.parse(readFileSync(
+      new URL(`../src/lib/new-fresh/messages/interface/${locale}.json`, import.meta.url), 'utf8'));
+    const html = (await home.text()).replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
+    assert.ok(html.includes(messages[headline] ?? headline));
+    assert.ok(html.includes('HSM Sensors'));
+    const inquiry = await fetch(new URL('/contact?model=HWS10&intent=quote&lang=' + locale, origin));
+    const url = new URL(inquiry.url);
+    assert.equal(url.pathname, '/new/contact');
+    assert.equal(url.searchParams.get('model'), 'HWS10');
+    assert.equal(url.searchParams.get('intent'), 'quote');
+    const markup = (await inquiry.text()).replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
+    for (const value of ['tel:+8618350226317', 'tel:+8613655000701', 'mailto:157583564@qq.com', '582', 'HWS10', 'data-locale="' + locale + '"']) {
+      assert.ok(markup.includes(value), value);
     }
-  }
-});
+    assert.doesNotMatch(markup, /586 Hengtian|珩田路586/);
+  });
+}
 
 test('the Chinese HWS10 page uses the approved technical-data jump label', async () => {
   const page = await render('/products/level/hws10-float-level-switch', 'zh');

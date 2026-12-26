@@ -1,3 +1,4 @@
+import { translate } from "@/lib/new-fresh/translate";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
@@ -17,11 +18,11 @@ const monaSans = localFont({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { theme } = await getPublishedChrome(await resolveNewFreshLocale());
+  const locale = await resolveNewFreshLocale();
+  const { theme } = await getPublishedChrome(locale);
   return {
-    title: { absolute: theme.brandName + " | Precision Industrial Sensing & AI Predictive Maintenance" },
-    description: theme.brandName + " — Industrial sensing, Ex ia wireless vibration monitoring and predictive maintenance.",
-    robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
+    title: { absolute: theme.brandName + " | " + translate(locale, "Precision Industrial Sensing & AI Predictive Maintenance") },
+    description: theme.brandName + " — " + translate(locale, "Industrial sensing, Ex ia wireless vibration monitoring and predictive maintenance."),
   };
 }
 

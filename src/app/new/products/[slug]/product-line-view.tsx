@@ -1,5 +1,6 @@
 "use client";
 
+import { translate } from '@/lib/new-fresh/translate';
 import Link from "next/link";
 import {
   useCallback,
@@ -402,7 +403,7 @@ export function ProductLineView({
                     <button
                       key={photo.src}
                       type="button"
-                      aria-label={`View gallery image ${idx + 1}`}
+                      aria-label={translate(locale, "View gallery image {0}", idx + 1)}
                       className={`${subStyles.galleryThumbBtn} ${
                         idx === galleryIndex ? subStyles.galleryThumbBtnActive : ""
                       }`}
@@ -470,7 +471,7 @@ export function ProductLineView({
                           fontWeight: 600,
                         }}
                       >
-                        {`${ui.syncedCatalogueBadge} (${linkedModels.length} SKUs)`}
+                        {translate(locale, "{0} ({1} SKUs)", ui.syncedCatalogueBadge, linkedModels.length)}
                       </span>
                     </div>
 
@@ -729,7 +730,7 @@ export function ProductLineView({
 
                           <a href={doc.href} download className={subStyles.downloadAction}>
                             <DownloadIcon size={16} />
-                            <span>{locale === "zh" ? "下载 PDF" : "Download PDF"}</span>
+                            <span>{locale === "zh" ? "下载 PDF" : translate(locale, "Download PDF")}</span>
                           </a>
                         </div>
                       );
@@ -738,7 +739,7 @@ export function ProductLineView({
                 </div>}
                 <Link className={styles.pillOutlineLight} style={{ marginTop: 20 }}
                   href={"/new/contact?series=" + encodeURIComponent(product.slug) + "&intent=datasheet"}>
-                  {locale === "zh" ? "申请产品资料" : "Request documentation"}
+                  {locale === "zh" ? "申请产品资料" : translate(locale, "Request documentation")}
                 </Link>
               </div>
 

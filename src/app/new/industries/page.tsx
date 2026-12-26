@@ -1,3 +1,4 @@
+import { translateLabels } from '@/lib/new-fresh/translate';
 import { getPublication } from "@/lib/cms/publication";
 import Link from "next/link";
 import {
@@ -78,7 +79,7 @@ export default async function IndustriesHubPage({
             return zh ? { ...item, category: zh.category, title: zh.title } : item;
           }),
         }
-      : industriesHubData.news;
+      : translateLabels(industriesHubData.news, locale);
 
   return (
     <NewFreshShell

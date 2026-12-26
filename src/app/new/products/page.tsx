@@ -1,3 +1,4 @@
+import { translate, translateLabels } from '@/lib/new-fresh/translate';
 import Link from "next/link";
 import {
   getPublishedHomeData,
@@ -197,29 +198,29 @@ export default async function ProductsHubPage({
         <SubHeroVideo
           videoSrc="https://hsm-media.caraicrm.com/videos/vid-prod-showcase.mp4"
           posterSrc="https://hsm-media.caraicrm.com/tier1/home-tech-process.jpg"
-          alt={isZh ? "海思迈传感全栈工业产品矩阵" : "HSM Sensor full-stack industrial portfolio"}
+          alt={isZh ? "海思迈传感全栈工业产品矩阵" : translate(locale, "HSM Sensors full-stack industrial portfolio")}
         />
         <div className={subStyles.subHeroScrim} />
         <div className={subStyles.subHeroContent}>
           <div className={styles.heroEyebrowDash} aria-hidden="true" />
           <p className={styles.heroEyebrow}>
-            {isZh ? "产品陈列与选型中心" : "PRODUCTS & SYSTEMS"}
+            {isZh ? "产品陈列与选型中心" : translate(locale, "PRODUCTS & SYSTEMS")}
           </p>
           <h1 className={subStyles.subHeroTitle}>
-            {isZh ? "全栈工业传感与智维产品矩阵" : "FULL-STACK INDUSTRIAL SENSING PORTFOLIO"}
+            {isZh ? "全栈工业传感与智维产品矩阵" : translate(locale, "FULL-STACK INDUSTRIAL SENSING PORTFOLIO")}
           </h1>
           <p className={subStyles.subHeroSubtitle}>
             {isZh
               ? `${flagships.length} 大旗舰无线温振与 AI 诊断系统 · ${catalogueSkus.length} 款厦门原厂工业过程仪表 · CQC 气尘双本安防爆认证`
-              : `${flagships.length} Flagship Wireless PHM & AI Systems · ${catalogueSkus.length} Xiamen Factory Process Sensors · CQC Dual Gas & Dust Ex ia Certified`}
+              : translate(locale, "{0} Flagship Wireless PHM & AI Systems · {1} Xiamen Factory Process Sensors · CQC Dual Gas & Dust Ex ia Certified", flagships.length, catalogueSkus.length)}
           </p>
           <div className={subStyles.heroPillStrip}>
             {flagships.length > 0 && <a href="#flagship-systems" className={styles.pillPrimary}>
-              <span>{isZh ? `${flagships.length} 大旗舰无线与 AI 系统` : `${flagships.length} Flagship Systems`}</span>
+              <span>{isZh ? `${flagships.length} 大旗舰无线与 AI 系统` : translate(locale, "{0} Flagship Systems", flagships.length)}</span>
               <ArrowRightIcon size={18} />
             </a>}
             <a href="#catalogue-66" className={styles.pillOutlineDark}>
-              <span>{isZh ? `浏览 ${catalogueSkus.length} 款工业过程仪表` : `Browse ${catalogueSkus.length}-SKU Catalogue`}</span>
+              <span>{isZh ? `浏览 ${catalogueSkus.length} 款工业过程仪表` : translate(locale, "Browse {0}-SKU Catalogue", catalogueSkus.length)}</span>
               <ArrowRightIcon size={18} />
             </a>
             <Link href="/new/contact" className={styles.pillOutlineDark}>
@@ -238,19 +239,19 @@ export default async function ProductsHubPage({
         <div className={styles.container}>
           <Reveal>
             <p className={styles.storyMeta}>
-              {isZh ? "核心旗舰系列" : "FLAGSHIP PLATFORMS & WIRELESS HARDWARE"}
+              {isZh ? "核心旗舰系列" : translate(locale, "FLAGSHIP PLATFORMS & WIRELESS HARDWARE")}
             </p>
             <h2
               id="nf-flagship-systems-h2"
               className={styles.sectionH2}
               style={{ marginTop: 10 }}
             >
-              {isZh ? "旗舰产品系列" : "FLAGSHIP PRODUCT LINES"}
+              {isZh ? "旗舰产品系列" : translate(locale, "FLAGSHIP PRODUCT LINES")}
             </h2>
             <p className={styles.sectionLead}>
               {isZh
                 ? `从 24 kHz 宽频 4G CAT1 传感器、2 km 私有 LoRa 五合一节点、分体高振铠装探头，到 HSM IEM-Cloud 工业 AI 诊断平台与 ${catalogueSkus.length} 款成熟过程仪表，全链路自主研发与标定交付。`
-                : `From 24 kHz 4G CAT1 direct-to-cloud sensors, 2 km LoRa 5-in-1 kits, and armored split probes to HSM IEM-Cloud AI diagnostics and ${catalogueSkus.length} process instruments — engineered and calibrated in Xiamen.`}
+                : translate(locale, "From 24 kHz 4G CAT1 direct-to-cloud sensors, 2 km LoRa 5-in-1 kits, and armored split probes to HSM IEM-Cloud AI diagnostics and {0} process instruments — engineered and calibrated in Xiamen.", catalogueSkus.length)}
             </p>
           </Reveal>
 
@@ -259,7 +260,7 @@ export default async function ProductsHubPage({
               const badges =
                 (isZh
                   ? FLAGSHIP_BADGES[prod.slug]?.zh
-                  : FLAGSHIP_BADGES[prod.slug]?.en) ?? [];
+                  : translateLabels(FLAGSHIP_BADGES[prod.slug]?.en, locale)) ?? [];
               return (
                 <Link
                   key={prod.slug}
@@ -293,7 +294,7 @@ export default async function ProductsHubPage({
                       </div>
                     )}
                     <span className={subStyles.flagshipCardCta}>
-                      <span>{isZh ? "查看详细参数与认证" : "View technical details"}</span>
+                      <span>{isZh ? "查看详细参数与认证" : translate(locale, "View technical details")}</span>
                       <ArrowRightIcon size={16} />
                     </span>
                   </div>
@@ -312,14 +313,14 @@ export default async function ProductsHubPage({
         <div className={styles.container}>
           <Reveal>
             <p className={styles.storyMeta}>
-              {isZh ? "CQC 防爆认证型号速查（CQCIT26.0267X）" : "CQC EX IA CERTIFIED WIRELESS LINEUP (CQCIT26.0267X)"}
+              {isZh ? "CQC 防爆认证型号速查（CQCIT26.0267X）" : translate(locale, "CQC EX IA CERTIFIED WIRELESS LINEUP (CQCIT26.0267X)")}
             </p>
             <h2
               id="nf-model-matrix-h2"
               className={styles.sectionH2}
               style={{ marginTop: 10 }}
             >
-              {isZh ? "海思迈无线温振传感器选型对照表" : "WIRELESS VIBRATION-TEMPERATURE SELECTION MATRIX"}
+              {isZh ? "海思迈无线温振传感器选型对照表" : translate(locale, "WIRELESS VIBRATION-TEMPERATURE SELECTION MATRIX")}
             </h2>
           </Reveal>
 
@@ -327,7 +328,7 @@ export default async function ProductsHubPage({
             <table className={subStyles.specTable}>
               <thead>
                 <tr>
-                  {(isZh ? WIRELESS_MATRIX.headersZh : WIRELESS_MATRIX.headersEn).map(
+                  {(isZh ? WIRELESS_MATRIX.headersZh : translateLabels(WIRELESS_MATRIX.headersEn, locale)).map(
                     (h) => (
                       <th key={h} scope="col">
                         {h}
@@ -338,7 +339,7 @@ export default async function ProductsHubPage({
               </thead>
               <tbody>
                 {matrix.map((row) => {
-                  const cells = isZh ? row.zh : row.en;
+                  const cells = isZh ? row.zh : translateLabels(row.en, locale);
                   return (
                     <tr key={cells[0]}>
                       <th scope="row">

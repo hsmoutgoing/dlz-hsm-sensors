@@ -18,8 +18,8 @@ export const defaultContact: ContactSettings = {
   primaryName: "Manager Wang", primaryNameZh: "王经理", primaryPhone: "+86 183 5022 6317",
   secondaryName: "Manager Wu", secondaryNameZh: "吴经理", secondaryPhone: "+86 136 5500 0701",
   email: "157583564@qq.com",
-  addressEn: "Unit 502, No. 586 Hengtian Road, Jimei District, Xiamen, Fujian 361000, China",
-  addressZh: "福建省厦门市集美区珩田路586号502单元",
+  addressEn: "No. 582 Hengtian Road, Jimei District, Xiamen, Fujian 361000, China",
+  addressZh: "福建省厦门市集美区珩田路582号",
   hoursEn: "Mon–Fri, 08:30–18:00 (GMT+8)",
   hoursZh: "周一至周五 08:30–18:00（北京时间）",
 };
@@ -33,7 +33,15 @@ export const contactLabels: Record<keyof ContactSettings, string> = {
 };
 
 export function brandLabel(name: string) {
-  return name === "HSM Sensors" ? "HSM Sensor" : name;
+  return name.trim() === "HSM Sensor" ? "HSM Sensors" : name;
+}
+
+export function normalizeContact(contact: ContactSettings): ContactSettings {
+  return {
+    ...contact,
+    addressEn: /\b586\s+Hengtian Road\b/i.test(contact.addressEn) ? defaultContact.addressEn : contact.addressEn,
+    addressZh: contact.addressZh.includes('珩田路586') ? defaultContact.addressZh : contact.addressZh,
+  };
 }
 
 export function phoneHref(number: string) {

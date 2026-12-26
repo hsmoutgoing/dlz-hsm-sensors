@@ -1,3 +1,4 @@
+import { translate, translateLabels } from '@/lib/new-fresh/translate';
 import { getPublication } from "@/lib/cms/publication";
 import Link from "next/link";
 import {
@@ -43,8 +44,8 @@ export default async function MediaHubPage({
         body: `直接联系${contact.legalNameZh}，预约现场试点勘测、索取防爆合格证（${certification.certCode}）扫描件、定制量程或对接媒体采访。${contact.primaryNameZh}：${contact.primaryPhone} · ${contact.secondaryNameZh}：${contact.secondaryPhone}。`,
         ctaLabel: "联系厦门工程团队",
       }
-    : { ...mediaHubData.mediaContacts,
-        body: `Contact ${contact.legalName} for pilot surveys, certificates and media inquiries. ${contact.primaryName}: ${contact.primaryPhone} · ${contact.secondaryName}: ${contact.secondaryPhone}.`,
+    : { ...translateLabels(mediaHubData.mediaContacts, locale),
+        body: translate(locale, "Contact {0} for pilot surveys, certificates and media inquiries. {1}: {2} · {3}: {4}.", contact.legalName, contact.primaryName, contact.primaryPhone, contact.secondaryName, contact.secondaryPhone),
       };
 
   const complianceBlock = isZh
@@ -54,7 +55,7 @@ export default async function MediaHubPage({
         body: `海思迈传感严格执行国家与国际标准，拥有 CQC 气尘双本安防爆合格证（${certification.certCode}，${certification.exMarking}）、欧盟 CE 认证、ISO 9001 质量管理体系认证、厦门市计量检定测试院检定证书及多项发明专利与软件著作权。`,
         ctaLabel: "查看 CQC 本安防爆认证动态",
       }
-    : mediaHubData.annualReport;
+    : translateLabels(mediaHubData.annualReport, locale);
 
   return (
     <NewFreshShell

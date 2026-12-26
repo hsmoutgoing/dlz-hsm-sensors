@@ -1,3 +1,4 @@
+import { translate } from '@/lib/new-fresh/translate';
 import { getPublication } from "@/lib/cms/publication";
 import { phoneHref } from "@/lib/cms/site-settings";
 import Link from "next/link";
@@ -24,7 +25,7 @@ export default async function NewFreshContactPage({
   const { contact, brand } = await getPublication(locale);
   const ui = getNewFreshUiDict(locale);
   const isZh = locale === "zh";
-  const language = isZh ? "zh" : "en";
+  const language = locale;
   const kind = sp.model ? "model" : sp.series ? "series" : sp.industry ? "industry" : null;
   const parsed = kind && selectionSchema.safeParse({ kind, key: sp[kind] });
   const selection = parsed?.success ? parsed.data : null;
@@ -57,7 +58,7 @@ export default async function NewFreshContactPage({
               color: "var(--nf-ink)",
             }}
           >
-            {isZh ? ui.contactHeroTitle : "CONTACT " + brand.toUpperCase()}
+            {isZh ? ui.contactHeroTitle : brand === 'HSM Sensors' ? translate(locale, 'CONTACT HSM SENSORS') : translate(locale, 'CONTACT') + ' ' + brand}
           </h1>
           <p className={styles.sectionLead}>{ui.contactHeroSub}</p>
 
@@ -106,8 +107,8 @@ export default async function NewFreshContactPage({
                   </a>
                 </p>
                 <p className={subStyles.contactInfoLine}>
-                  {isZh ? "服务时间：" : "Hours: "}
-                  {isZh ? contact.hoursZh : contact.hoursEn}
+                  {isZh ? "服务时间：" : translate(locale, "Hours: ")}
+                  {isZh ? contact.hoursZh : translate(locale, contact.hoursEn)}
                 </p>
               </div>
 
@@ -119,23 +120,23 @@ export default async function NewFreshContactPage({
                   {isZh ? contact.legalNameZh : contact.legalName}
                 </p>
                 <p className={subStyles.contactInfoLine}>
-                  {isZh ? contact.addressZh : contact.addressEn}
+                  {isZh ? contact.addressZh : translate(locale, contact.addressEn)}
                 </p>
                 <p className={subStyles.contactInfoLine}>
                   {isZh
                     ? `CQC 防爆证号：${certification.certCode}（${certification.exMarking}）`
-                    : `CQC Cert: ${certification.certCode} (${certification.exMarking})`}
+                    : translate(locale, "CQC Cert: {0} ({1})", certification.certCode, certification.exMarking)}
                 </p>
               </div>
 
               <div className={subStyles.contactInfoBlock}>
                 <h2 className={subStyles.contactInfoTitle}>
-                  {isZh ? "寻找全国区域服务网点？" : "Looking for regional engineering support?"}
+                  {isZh ? "寻找全国区域服务网点？" : translate(locale, "Looking for regional engineering support?")}
                 </h2>
                 <p className={subStyles.contactInfoLine}>
                   {isZh
                     ? "查看海思迈厦门研发中心及全国六大工业区现场勘测与海外出口服务网点。"
-                    : "Locate our Xiamen headquarters, regional field-commissioning hubs across China, and export support desks."}
+                    : translate(locale, "Locate our Xiamen headquarters, regional field-commissioning hubs across China, and export support desks.")}
                 </p>
                 <div style={{ marginTop: 16 }}>
                   <Link href="/new/where-to-buy" className={styles.pillOutlineLight}>

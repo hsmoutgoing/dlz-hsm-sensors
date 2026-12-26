@@ -1,3 +1,4 @@
+import { translateLabels } from './translate';
 import type { CmsSiteLocale } from "@/lib/cms/types";
 
 export interface NewFreshUiDict {
@@ -20,8 +21,6 @@ export interface NewFreshUiDict {
   readonly selectRegionSub: string;
   readonly globalWebsite: string;
   readonly globalLabel: string;
-  readonly switchToLangLabel: string;
-  readonly switchTargetLocale: "zh" | "en";
   readonly popularSearches: string;
   readonly popularLinks: string;
   readonly searchPlaceholder: string;
@@ -156,15 +155,13 @@ const EN_DICT: NewFreshUiDict = {
   solutions: "Solutions",
   services: "Services",
   resources: "Resources",
-  brandShort: "HSM Sensor",
+  brandShort: "HSM Sensors",
   explore: "Explore HSM",
   close: "Close",
   selectRegionTitle: "SELECT LANGUAGE OR REGION",
-  selectRegionSub: "HSM Sensor supports industrial plants across China and global export markets",
-  globalWebsite: "HSM Sensor Global",
+  selectRegionSub: "HSM Sensors supports industrial plants across China and global export markets",
+  globalWebsite: "HSM Sensors Global",
   globalLabel: "Language",
-  switchToLangLabel: "中文",
-  switchTargetLocale: "zh",
   popularSearches: "Popular searches",
   popularLinks: "Popular destinations",
   searchPlaceholder: "Search HSM wireless sensors, IEM-Cloud, Ex ia, flow & level...",
@@ -178,7 +175,7 @@ const EN_DICT: NewFreshUiDict = {
   industryIntroBody:
     "Combining Ex ia intrinsically safe wireless vibration-temperature sensors, HSM IEM-Cloud AI diagnostics, and process measurement instruments, we help industrial plants eliminate unplanned stops and transition cleanly from reactive repairs to predictive maintenance.",
   industryGridH2: "OUR INDUSTRY EXPERTISE",
-  industryGridSub: "See HSM Sensor in your industry",
+  industryGridSub: "See HSM Sensors in your industry",
   industryGridLead:
     "Over 180,000 sensors deployed across 80,000+ rotating machines and process lines in 18 industrial sectors.",
   industryDetailEyebrow: "INDUSTRY SOLUTIONS",
@@ -208,7 +205,7 @@ const EN_DICT: NewFreshUiDict = {
   relatedOfferingH2: "RELATED SYSTEMS",
   videosH2: "SYSTEM VIDEO",
   downloadsH2: "DATASHEETS & CERTIFICATES",
-  connectedModelsTitle: "Connected HSM Sensor Models (Live Catalogue)",
+  connectedModelsTitle: "Connected HSM Sensors Models (Live Catalogue)",
   syncedCatalogueBadge: "Synced from HSM PIM",
   downloadFilterAll: "Show all",
   downloadFilterPopular: "Popular documents",
@@ -235,7 +232,7 @@ const EN_DICT: NewFreshUiDict = {
   annualReportCta: "Certifications & quality",
   subscribePressCta: "Request product catalogue",
   latestReleaseCta: "CQC Dual Ex ia Certification",
-  pressReleasesH2: "LATEST HSM SENSOR ANNOUNCEMENTS",
+  pressReleasesH2: "LATEST HSM SENSORS ANNOUNCEMENTS",
   pressTabs: {
     group: "Company",
     trade: "Products & Pilots",
@@ -252,7 +249,7 @@ const EN_DICT: NewFreshUiDict = {
   emailLabel: "Email",
   storiesHubH2: "DISCOVER MORE PREDICTIVE MAINTENANCE STORIES",
   storiesHubBody:
-    "See how leading chemical, coal, power, pharmaceutical, and metallurgy plants cut unplanned downtime with HSM Sensor and HSM IEM-Cloud.",
+    "See how leading chemical, coal, power, pharmaceutical, and metallurgy plants cut unplanned downtime with HSM Sensors and HSM IEM-Cloud.",
   storiesHubCta: "Explore News & Stories",
   wtbTitle: "SERVICE NETWORK & WHERE TO BUY",
   wtbLead:
@@ -277,7 +274,7 @@ const EN_DICT: NewFreshUiDict = {
   wtbProducts: "Supported Systems",
   wtbChannelType: "Service Scope",
   contactHeroEyebrow: "DIRECT ENGINEERING SUPPORT",
-  contactHeroTitle: "CONTACT HSM SENSOR",
+  contactHeroTitle: "CONTACT HSM SENSORS",
   contactHeroSub:
     "Direct factory engineering in Xiamen — request pilot surveys, CQC explosion-proof certificates, custom ranges, and datasheets.",
   contactFormTitle: "SUBMIT YOUR TECHNICAL INQUIRY",
@@ -321,8 +318,6 @@ const ZH_DICT: NewFreshUiDict = {
   selectRegionSub: "海思迈传感服务全国上千家工业企业及全球外贸客户",
   globalWebsite: "海思迈传感官网",
   globalLabel: "当前语言",
-  switchToLangLabel: "EN",
-  switchTargetLocale: "en",
   popularSearches: "热门搜索",
   popularLinks: "快捷直达",
   searchPlaceholder: "搜索无线温振、HSM IEM-Cloud、本安防爆、流量/液位传感器...",
@@ -460,5 +455,5 @@ const ZH_DICT: NewFreshUiDict = {
 };
 
 export function getNewFreshUiDict(locale: CmsSiteLocale): NewFreshUiDict {
-  return locale === "zh" ? ZH_DICT : EN_DICT;
+  return locale === "zh" ? ZH_DICT : translateLabels(EN_DICT, locale);
 }

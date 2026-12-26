@@ -1,3 +1,4 @@
+import { locales } from './i18n/shared';
 import { z } from "zod";
 
 /**
@@ -32,7 +33,7 @@ export const contactSchema = z.object({
   requestId: z.string().uuid().optional(),
   selection: selectionSchema.optional(),
   compare: z.array(z.string().trim().min(1).max(60)).max(3).optional(),
-  locale: z.enum(['zh', 'en']).optional(),
+  locale: z.enum(locales).optional(),
   name: z
     .string()
     .trim()

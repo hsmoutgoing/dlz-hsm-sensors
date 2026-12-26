@@ -28,17 +28,17 @@ export default async function NewFreshPage({
 
   return (
     <>
-      {!hidden.has("hero") && <NewFreshHero data={data.hero} />}
+      {!hidden.has("hero") && <NewFreshHero locale={locale} data={data.hero} />}
       <FeaturedProducts home={data} locale={locale} />
       {!hidden.has("industries") && (
-        <IndustriesCarousel data={data.industries} />
+        <IndustriesCarousel locale={locale} data={data.industries} />
       )}
       {!hidden.has("highlights") && (
         <ContentHighlights data={data.highlights} />
       )}
       {!hidden.has("stories") && <StoriesGrid data={data.stories} />}
       {!hidden.has("news") && <NewsGrid data={data.news} />}
-      {!hidden.has("technology") && <TechShowcase data={data.technology} />}
+      {!hidden.has("technology") && <TechShowcase locale={locale} data={data.technology} />}
       <EnterpriseCustomersStrip locale={locale} />
       {!hidden.has("contact") && <ContactCards data={data.contact} />}
     </>

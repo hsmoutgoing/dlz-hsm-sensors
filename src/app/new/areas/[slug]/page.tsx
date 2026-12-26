@@ -1,3 +1,4 @@
+import { translate } from '@/lib/new-fresh/translate';
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
@@ -142,7 +143,7 @@ export default async function BusinessAreaPage({
           <div className={styles.container}>
             <Reveal>
               <h2 className={styles.sectionH2}>
-                {area.pillarsHeading ?? `WHY ${area.name.toUpperCase()}`}
+                {area.pillarsHeading ?? translate(locale, "WHY {0}", area.name.toUpperCase())}
               </h2>
             </Reveal>
             <div className={subStyles.pillarsGrid}>
@@ -191,7 +192,7 @@ export default async function BusinessAreaPage({
         <div className={styles.container}>
           <Reveal>
             <h2 id="nf-area-offerings" className={styles.sectionH2}>
-              {area.offeringsHeading ?? `FEATURED ${area.name.toUpperCase()} OFFERINGS`}
+              {area.offeringsHeading ?? translate(locale, "FEATURED {0} OFFERINGS", area.name.toUpperCase())}
             </h2>
           </Reveal>
 

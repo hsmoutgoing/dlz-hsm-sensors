@@ -1,5 +1,7 @@
 "use client";
 
+import { translate } from '@/lib/new-fresh/translate';
+import { locales, localeNames, asLocale } from '@/lib/i18n/shared';
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -26,6 +28,14 @@ import {
   UserIcon,
 } from "./icons";
 import { SlidingTabs } from "./sliding-tabs";
+
+function regionLanguages(languages: readonly { label: string; href: string }[]) {
+  const region = languages[0]?.href.split('-')[1];
+  const code = region === 'jp' ? 'ja' : region;
+  const local = locales.find(value => value === code);
+  if (!local || languages.some(item => item.href.startsWith('#' + local + '-'))) return languages;
+  return [{ label: localeNames[local], href: '#' + local + '-' + region }, ...languages];
+}
 
 type ActiveOverlay = "none" | "mega" | "search" | "region";
 
@@ -60,25 +70,14 @@ export function NewFreshHeader({
       if (switchingLang) return;
       setSwitchingLang(true);
       try {
-        await fetch("/api/locale", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ locale: target }),
-        });
-        setOverlay("none");
-        // Navigate to clean pathname without stale ?lang= override and refresh Server Components
-        if (typeof window !== "undefined" && window.location.search.includes("lang=")) {
-          const params = new URLSearchParams(window.location.search);
-          params.delete("lang");
-          router.replace(`${pathname}${params.size ? `?${params}` : ""}${window.location.hash}`, { scroll: false });
-        } else {
-          router.refresh();
-        }
+        const url = new URL(window.location.href);
+        url.searchParams.set('lang', target);
+        window.location.replace(url);
       } finally {
         setSwitchingLang(false);
       }
     },
-    [pathname, router, switchingLang],
+    [switchingLang],
   );
   const [overlay, setOverlay] = useState<ActiveOverlay>("none");
   // Interruptible mount/open state for GPU curtain transitions on Mega-Menu & Search
@@ -300,7 +299,7 @@ export function NewFreshHeader({
               <Link
                 href="/new"
                 className={styles.brandLink}
-                aria-label={`${data.brandName} home`}
+                aria-label={translate(locale, "{0} home", data.brandName)}
                 onClick={() => openOverlay("none")}
               >
                 <img
@@ -313,7 +312,7 @@ export function NewFreshHeader({
               {!isSearchOpen && subNav && (
                 <nav
                   className={subStyles.subNavInline}
-                  aria-label={`${subNav.sectionTitle} navigation`}
+                  aria-label={translate(locale, "{0} navigation", subNav.sectionTitle)}
                 >
                   <Link
                     href={subNav.sectionHref}
@@ -383,7 +382,7 @@ export function NewFreshHeader({
                 <button
                   type="button"
                   className={styles.closeOverlayBtn}
-                  aria-label="Close search"
+                  aria-label={translate(locale, "Close search")}
                   onClick={() => openOverlay("none")}
                 >
                   <CloseIcon size={20} />
@@ -410,15 +409,11 @@ export function NewFreshHeader({
                 <button
                   type="button"
                   className={styles.langSwitchBtn}
-                  disabled={switchingLang}
-                  aria-label={
-                    locale === "zh"
-                      ? "Switch language to English"
-                      : "切换至简体中文"
-                  }
-                  onClick={() => switchLocale(ui.switchTargetLocale)}
+                  aria-label={ui.selectRegionTitle}
+                  aria-expanded={overlay === 'region'}
+                  onClick={() => openOverlay(overlay === 'region' ? 'none' : 'region')}
                 >
-                  {ui.switchToLangLabel}
+                  {locale.toUpperCase()}
                 </button>
 
                 <button
@@ -450,7 +445,7 @@ export function NewFreshHeader({
                 <Link
                   href={data.portalHref}
                   className={`${styles.iconBtn} ${styles.portalBtn} ${styles.desktopOnlyControl}`}
-                  aria-label={locale === "zh" ? "管理后台" : "Admin portal"}
+                  aria-label={locale === "zh" ? "管理后台" : translate(locale, "Admin portal")}
                 >
                   <UserIcon size={20} />
                 </Link>
@@ -458,7 +453,7 @@ export function NewFreshHeader({
                 <button
                   type="button"
                   className={`${styles.iconBtn} ${styles.mobileOnlyBtn}`}
-                  aria-label={locale === "zh" ? "打开导航菜单" : "Open navigation menu"}
+                  aria-label={locale === "zh" ? "打开导航菜单" : translate(locale, "Open navigation menu")}
                   aria-expanded={overlay === "mega"}
                   onClick={() => openOverlay("mega")}
                 >
@@ -655,7 +650,7 @@ export function NewFreshHeader({
             }`}
           >
             <div className={styles.searchPopularBox}>
-              <h2 className={styles.searchSectionTitle}>{locale === "zh" ? "热门搜索" : "POPULAR SEARCHES"}</h2>
+              <h2 className={styles.searchSectionTitle}>{locale === "zh" ? "热门搜索" : translate(locale, "POPULAR SEARCHES")}</h2>
               <ul className={styles.searchTermsList}>
                 {data.search.popularSearches.map((term, idx) => (
                   <li
@@ -678,8 +673,8 @@ export function NewFreshHeader({
             <div className={styles.searchLinksSection}>
               <h2 className={styles.searchSectionTitle}>
                 {query.trim()
-                  ? `RESULTS FOR "${query.trim().toUpperCase()}"`
-                  : "POPULAR LINKS"}
+                  ? translate(locale, "RESULTS FOR \"{0}\"", query.trim().toUpperCase())
+                  : translate(locale, "POPULAR LINKS")}
               </h2>
               <div className={styles.searchLinksGrid}>
                 {filteredLinks.length > 0 ? (
@@ -701,14 +696,14 @@ export function NewFreshHeader({
                   ))
                 ) : (
                   <p className={styles.searchLinkDesc} role="status">
-                    {!current ? (locale === "zh" ? "正在搜索…" : "Searching…")
-                      : current.hits === null ? (locale === "zh" ? "搜索暂不可用" : "Search unavailable")
-                      : (locale === "zh" ? "未找到匹配内容" : "No matches found")}
+                    {!current ? (locale === "zh" ? "正在搜索…" : translate(locale, "Searching…"))
+                      : current.hits === null ? (locale === "zh" ? "搜索暂不可用" : translate(locale, "Search unavailable"))
+                      : (locale === "zh" ? "未找到匹配内容" : translate(locale, "No matches found"))}
                   </p>
                 )}
               </div>
               {searchTerm && <Link href={searchUrl} onClick={() => openOverlay("none")}>
-                {locale === "zh" ? "查看完整搜索结果" : "View all results"}
+                {locale === "zh" ? "查看完整搜索结果" : translate(locale, "View all results")}
               </Link>}
             </div>
           </div>
@@ -721,7 +716,7 @@ export function NewFreshHeader({
           className={styles.regionBackdrop}
           role="dialog"
           aria-modal="true"
-          aria-label="Select country or region"
+          aria-label={ui.selectRegionTitle}
           onClick={(e) => {
             if (e.target === e.currentTarget) openOverlay("none");
           }}
@@ -730,7 +725,7 @@ export function NewFreshHeader({
             <button
               type="button"
               className={styles.regionCloseBtn}
-              aria-label="Close country selector"
+              aria-label={ui.close}
               onClick={() => openOverlay("none")}
             >
               <CloseIcon size={20} />
@@ -745,29 +740,15 @@ export function NewFreshHeader({
                 <span>{ui.globalWebsite}</span>
               </span>
               <span className={styles.regionGlobalSite}>{ui.globalLabel}</span>
-              <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-                <button
-                  type="button"
-                  className={styles.regionGlobalLang}
-                  style={{
-                    fontWeight: locale === "en" ? 700 : 400,
-                    textDecoration: locale === "en" ? "underline" : "none",
-                  }}
-                  onClick={() => switchLocale("en")}
-                >
-                  English
-                </button>
-                <button
-                  type="button"
-                  className={styles.regionGlobalLang}
-                  style={{
-                    fontWeight: locale === "zh" ? 700 : 400,
-                    textDecoration: locale === "zh" ? "underline" : "none",
-                  }}
-                  onClick={() => switchLocale("zh")}
-                >
-                  简体中文
-                </button>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center' }}>
+                {locales.map(code => (
+                  <button key={code} type="button" className={styles.regionGlobalLang} lang={code}
+                    disabled={switchingLang} aria-pressed={code === locale}
+                    style={{ fontWeight: code === locale ? 700 : 400, textDecoration: code === locale ? 'underline' : 'none' }}
+                    onClick={() => switchLocale(code)}>
+                    {localeNames[code]}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -797,19 +778,14 @@ export function NewFreshHeader({
                     <span className={styles.regionCountryName}>
                       {country.name}
                     </span>
-                    {country.languages.map((lang) => (
+                    {regionLanguages(country.languages).map((lang) => (
                       <a
                         key={`${country.name}-${lang.label}`}
                         href={lang.href}
                         className={styles.regionLangLink}
                         onClick={(e) => {
                           e.preventDefault();
-                          const href = lang.href.toLowerCase();
-                          if (href.includes("zh")) {
-                            switchLocale("zh");
-                          } else {
-                            switchLocale("en");
-                          }
+                          switchLocale(asLocale(lang.href.slice(1).split('-')[0]));
                         }}
                       >
                         {lang.label}

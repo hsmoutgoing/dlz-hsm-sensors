@@ -1,3 +1,4 @@
+import { translate } from '@/lib/new-fresh/translate';
 import Link from "next/link";
 import type { CmsHomePagePayload, CmsSiteLocale } from "@/lib/cms/types";
 import { featuredProducts } from "@/lib/new-fresh/featured-products";
@@ -10,7 +11,7 @@ export async function FeaturedProducts({ home, locale }: { home: CmsHomePagePayl
   const zh = locale === "zh";
   return <section className={subStyles.catalogueSection} aria-labelledby="featured-products-title">
     <div className={styles.container}>
-      <h2 className={styles.sectionH2} id="featured-products-title">{zh ? "主推产品" : "Featured products"}</h2>
+      <h2 className={styles.sectionH2} id="featured-products-title">{zh ? "主推产品" : translate(locale, "Featured products")}</h2>
       <div className={subStyles.flagshipCardsGrid}>
         {items.map(item => <article key={item.href} className={subStyles.flagshipCard}>
           <div className={subStyles.flagshipCardMedia}>
@@ -21,8 +22,8 @@ export async function FeaturedProducts({ home, locale }: { home: CmsHomePagePayl
             <h3 className={subStyles.flagshipCardTitle}>{item.title}</h3>
             <p className={subStyles.flagshipCardDesc}>{item.summary}</p>
             <div className={subStyles.selectionTools}>
-              <Link className={styles.pillPrimary} href={item.href + "?lang=" + locale}>{zh ? "查看详情" : "View details"}</Link>
-              <Link className={styles.pillOutlineLight} href={item.quote}>{zh ? "产品询价" : "Request a quote"}</Link>
+              <Link className={styles.pillPrimary} href={item.href + "?lang=" + locale}>{zh ? "查看详情" : translate(locale, "View details")}</Link>
+              <Link className={styles.pillOutlineLight} href={item.quote}>{zh ? "产品询价" : translate(locale, "Request a quote")}</Link>
             </div>
           </div>
         </article>)}

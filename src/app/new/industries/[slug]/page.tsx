@@ -1,3 +1,4 @@
+import { translate } from '@/lib/new-fresh/translate';
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
@@ -121,7 +122,7 @@ export default async function IndustryDetailPage({
           <div className={styles.container}>
             <Reveal>
               <h2 className={styles.sectionH2}>
-                {data.pillarsHeading ?? `YOUR SUCCESS IN ${data.name.toUpperCase()}`}
+                {data.pillarsHeading ?? translate(locale, "YOUR SUCCESS IN {0}", data.name.toUpperCase())}
               </h2>
             </Reveal>
             <div className={subStyles.pillarsGrid}>
@@ -145,7 +146,7 @@ export default async function IndustryDetailPage({
           <div className={styles.container}>
             <Reveal>
               <h2 className={styles.sectionH2}>
-                {data.solutionHeading ?? `${data.name.toUpperCase()} APPLICATIONS`}
+                {data.solutionHeading ?? translate(locale, "{0} APPLICATIONS", data.name.toUpperCase())}
               </h2>
             </Reveal>
             <div className={subStyles.areaOfferingsGrid}>
@@ -181,7 +182,7 @@ export default async function IndustryDetailPage({
       {industryStoriesBlock && <StoriesGrid data={industryStoriesBlock} />}
       {linked.length > 0 && <section className={subStyles.catalogueSection}>
         <div className={styles.container}>
-          <h2 className={styles.sectionH2}>{locale === "zh" ? "相关型号" : "Related models"}</h2>
+          <h2 className={styles.sectionH2}>{locale === "zh" ? "相关型号" : translate(locale, "Related models")}</h2>
           <ul className={subStyles.searchResults}>{linked.map(model => <li key={model.sku}><Link href={model.href + "?lang=" + locale}>{model.model} · {model.name}</Link></li>)}</ul>
         </div>
       </section>}
