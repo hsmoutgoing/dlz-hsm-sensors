@@ -1,3 +1,4 @@
+import { categories } from "@/lib/categories";
 import { contactSchema } from "./site-settings";
 import { z } from "zod";
 import type { CmsDocType } from "./types";
@@ -269,7 +270,7 @@ export const cmsHomePageSchema = z.object({
   }),
   hiddenBlocks: z.array(z.string().trim().min(1).max(40)).max(8).optional(),
   featuredProducts: z.array(featuredProductSchema).max(6).refine(items => uniqueBy(items, "target"), "主推项不能重复").optional(),
-  catalogueCategories: z.array(catalogueCategorySchema).max(10).refine(items => uniqueBy(items, "slug"), "分类不能重复").optional(),
+  catalogueCategories: z.array(catalogueCategorySchema).max(categories.length).refine(items => uniqueBy(items, "slug"), "分类不能重复").optional(),
 });
 
 export const cmsCampaignSchema = z.object({

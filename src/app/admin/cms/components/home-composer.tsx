@@ -41,10 +41,10 @@ type SectionKey =
 
 const SECTIONS: { key: SectionKey; label: string }[] = [
   { key: "hero", label: "顶部横幅" },
-  { key: "featuredProducts", label: "主推与分类" },
+  { key: "featuredProducts", label: "产品页 · 主推与分类" },
   { key: "industries", label: "行业轮播" },
   { key: "highlights", label: "核心业务" },
-  { key: "stories", label: "客户故事" },
+  { key: "stories", label: "产品页 · 工程案例" },
   { key: "news", label: "最新动态" },
   { key: "technology", label: "旗舰技术" },
   { key: "contact", label: "底部引导" },
@@ -123,7 +123,8 @@ export function HomeComposer({
   const hiddenSet = new Set(value.hiddenBlocks ?? []);
   const activePreviewRev =
     doc.submitted?.id ?? doc.draft?.id ?? doc.published?.id ?? "";
-  const previewSrc = `/admin/cms/preview?docKey=page:home&rev=${encodeURIComponent(activePreviewRev)}&v=${previewNonce}`;
+  const productPreview = section === 'featuredProducts' || section === 'stories';
+  const previewSrc = `/admin/cms/preview?docKey=page:home&rev=${encodeURIComponent(activePreviewRev)}&v=${previewNonce}${productPreview ? "&view=products" : ""}`;
 
   function toggleBlock(blockKey: string) {
     if (locked) return;
@@ -1061,7 +1062,7 @@ export function HomeComposer({
           <iframe
             key={previewSrc}
             src={previewSrc}
-            title="首页实时预览"
+            title={productPreview ? "产品页实时预览" : "首页实时预览"}
             className={styles.previewFrame}
             style={{ width: frameWidth }}
           />

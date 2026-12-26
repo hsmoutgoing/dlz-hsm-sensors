@@ -1,4 +1,5 @@
 import 'server-only';
+import { currentModel } from '../catalogue/range';
 import { getPublicProducts } from '@/lib/catalogue/published';
 import { getInquirySubject } from '@/lib/cms/loader';
 import type { Locale } from '@/lib/i18n/shared';
@@ -19,7 +20,7 @@ export async function inquiryModels(locale: Locale) {
 export async function resolveSubject(selection: InquirySelection, locale: Locale): Promise<Subject | null> {
   const { kind, key } = selection;
   if (kind === 'model') {
-    return (await inquiryModels(locale)).find(item => item.key.toLowerCase() === key.toLowerCase()) ?? null;
+    return (await inquiryModels(locale)).find(item => item.key.toLowerCase() === currentModel(key).toLowerCase()) ?? null;
   }
   const name = await getInquirySubject(kind, key, locale);
   if (!name) return null;

@@ -22,7 +22,7 @@ export const assistantResult = z.object({
 
 export const assistantCreateResult = assistantResult.extend({
   identity: z.object({ model: z.string().trim().max(60).regex(/^[A-Za-z0-9]+(?:[ ._/-][A-Za-z0-9]+)*$/),
-    category: z.enum(['flow', 'level', 'pressure', 'temperature', 'ultrasonic', 'gas', 'displacement', 'analytical', 'iot', 'motion']),
+    category: z.enum(['flow', 'level', 'pressure', 'temperature', 'ultrasonic', 'gas', 'displacement', 'analytical', 'vibration', 'iot', 'motion']),
   }).strict().nullable(),
   missing: z.array(text(100)).max(10),
 });

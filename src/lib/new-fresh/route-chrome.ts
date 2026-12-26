@@ -42,7 +42,6 @@ const AREA_ZH_NAMES: Record<string, string> = {
   automation: "HSM IEM-Cloud AI 诊断平台",
   motion: "流量与液位过程传感",
   "power-conversion-control": "压力与温度精密测量",
-  "renewable-power": "本安防爆与激光气体安全",
   robotics: "位移、光电与工业物联网",
 };
 
@@ -96,7 +95,7 @@ export function resolveNewFreshChrome(
   });
 
   if (clean === "/new") {
-    return {};
+    return { subNav: makeGlobalSubNav("") };
   }
 
   if (clean === "/new/industries") {

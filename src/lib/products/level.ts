@@ -70,9 +70,9 @@ export const levelProducts: readonly Product[] = [
     variant: "Extended body",
     category: "level",
     summary:
-      "The HWS20 shares the HWS10's reed-on-rod principle with a longer, heavier-duty body for deeper tanks and wider mounting spans. Same passive dry-contact output, 1–4 set-points, 6.3 MPa and 150 °C ratings.",
+      "The HWS20 uses a rod-mounted reed switch with a longer, heavier-duty body for deeper tanks and wider mounting spans. Same passive dry-contact output, 1–4 set-points, 6.3 MPa and 150 °C ratings.",
     intro:
-      "Where the HWS10 mounts close to the vessel, the HWS20 extends the rod and terminal arrangement for tanks with thick insulation or long nozzles. The sensing principle is unchanged: a magnetic float trips sealed reed elements inside a stainless rod, producing passive dry contacts with no supply wiring. Up to four points can be set to your drawing, each with a separate pair of wires, and the wetted parts are all stainless so the switch tolerates water, oil and mildly aggressive media.",
+      "The HWS20 extends the rod and terminal arrangement for tanks with thick insulation or long nozzles. The sensing principle is unchanged: a magnetic float trips sealed reed elements inside a stainless rod, producing passive dry contacts with no supply wiring. Up to four points can be set to your drawing, each with a separate pair of wires, and the wetted parts are all stainless so the switch tolerates water, oil and mildly aggressive media.",
     highlights: [
       "Longer body for insulated or deep tanks",
       "Passive dry contact, no power required",

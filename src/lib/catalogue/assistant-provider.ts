@@ -23,7 +23,7 @@ const editGuide = `${sharedGuide}
 用户明确指定某字段的新值就是编辑依据，不要求附件，也不要从旧值补造单位。例如第一行 number=1、名称为「测量范围」、值为「2」，收到「把参数1的数值修改成3」时，操作应为 {"op":"row","group":0,"row":0,"field":"value","text":"3"}，无需附件依据。原值有单位而用户只要求改数字时保留单位；原值有多个数字且无法确认改哪一个时，先问清楚。
 仅询问、指令不清、附件型号不同或所提供的资料有冲突时，不修改。用户只发附件可补充明确属于目标型号的资料。不修改时返回空 operations 和 null mainImage。`;
 const createGuide = `${sharedGuide}
-本次只整理一款新产品的未发布中文草稿，绝不能建议覆盖既有型号。只有资料或用户明确给出产品型号、且能判断分类时，才返回 identity；型号使用铭牌原文，不根据产品名称自造编号。分类：flow 流量、level 液位、pressure 压力、temperature 温度、ultrasonic 超声波、gas 气体、displacement 位移、analytical 分析、iot 工业物联网、motion 运动/光电/计量。
+本次只整理一款新产品的未发布中文草稿，绝不能建议覆盖既有型号。只有资料或用户明确给出产品型号、且能判断分类时，才返回 identity；型号使用铭牌原文，不根据产品名称自造编号。分类：flow 流量、level 液位、pressure 压力、temperature 温度、ultrasonic 超声波、gas 气体、displacement 位移、analytical 分析、vibration 温振传感、iot 工业物联网、motion 运动/光电/计量。
 找不到或无法确认型号或分类时，返回 identity:null、operations:[]、mainImage:null，并列出缺项。身份明确后，用 field 和 add-group 填写有依据的产品名称、简介及规格。未知信息留空并列入 missing，不要推测；不要生成英文翻译。`;
 
 function claude(connection: AssistantConnection, transport: typeof fetch) {
