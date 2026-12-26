@@ -1,3 +1,4 @@
+import { currentModel } from '@/lib/catalogue/range';
 import { translate } from '@/lib/new-fresh/translate';
 import { getPublication } from "@/lib/cms/publication";
 import { phoneHref } from "@/lib/cms/site-settings";
@@ -34,9 +35,9 @@ export default async function NewFreshContactPage({
     selection && selection.kind !== "model" ? resolveSubject(selection, language).catch(() => null) : null,
   ]);
   const options = subject ? [subject, ...models] : models;
-  const selected = selection && options.find(item => item.kind === selection.kind && item.key.toLowerCase() === selection.key.toLowerCase());
+  const selected = selection && options.find(item => item.kind === selection.kind && item.key.toLowerCase() === currentModel(selection.key).toLowerCase());
   const comparisonKeys = (Array.isArray(sp.compare) ? sp.compare : typeof sp.compare === "string" ? [sp.compare] : []).slice(0, 3);
-  const compared = selected?.kind === "model" ? models.filter(item => item.category === selected.category && item.key !== selected.key && comparisonKeys.some(key => key.toLowerCase() === item.key.toLowerCase())) : [];
+  const compared = selected?.kind === "model" ? models.filter(item => item.category === selected.category && item.key !== selected.key && comparisonKeys.some(key => currentModel(key).toLowerCase() === item.key.toLowerCase())) : [];
 
   return (
     <NewFreshShell

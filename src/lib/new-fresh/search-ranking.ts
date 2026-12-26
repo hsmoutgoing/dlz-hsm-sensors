@@ -1,3 +1,5 @@
+import { currentModel } from '../catalogue/range';
+
 export type SearchHit = {
   href: string;
   title: string;
@@ -8,7 +10,7 @@ export type SearchHit = {
 };
 
 export function searchText(value: string) {
-  return value.normalize("NFKC").trim().toLowerCase();
+  return currentModel(value.normalize("NFKC").trim()).toLowerCase();
 }
 
 export function modelKey(value: string) {

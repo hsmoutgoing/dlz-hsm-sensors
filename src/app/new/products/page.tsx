@@ -14,7 +14,7 @@ import { ContactCards } from "../components/contact-cards";
 import { ArrowRightIcon } from "../components/icons";
 import { NewFreshShell } from "../components/page-shell";
 import { Reveal } from "../components/reveal";
-import { SubHeroVideo } from "../components/sub-hero-video";
+import { StoriesGrid } from "../components/stories-grid";
 import { ProductsCatalogueShowcase } from "./products-showcase";
 import { FeaturedProducts } from "../components/featured-products";
 
@@ -38,8 +38,8 @@ const FLAGSHIP_BADGES: Record<string, { en: readonly string[]; zh: readonly stri
     zh: ["FFT / 包络谱", "APEF 自适应降噪", "AI 大模型诊断", "公有云 / 本地私有化"],
   },
   "digital-powertrain": {
-    en: ["100 kV Fiber Temp", "0.06s Laser CH4", "316L / PTFE"],
-    zh: ["100 kV 荧光光纤", "0.06s 激光甲烷", "316L / PTFE 定制"],
+    en: ["100 kV Fiber Temp", "HSMUF", "316L / PTFE"],
+    zh: ["100 kV 荧光光纤", "HSMUF", "316L / PTFE 定制"],
   },
 };
 
@@ -193,44 +193,17 @@ export default async function ProductsHubPage({
         { label: ui.products },
       ]}
     >
-      {/* 1. Cinema Video Hero Banner */}
-      <section className={`${subStyles.subHero} ${subStyles.subHeroTall}`}>
-        <SubHeroVideo
-          videoSrc="https://hsm-media.caraicrm.com/videos/vid-prod-showcase.mp4"
-          posterSrc="https://hsm-media.caraicrm.com/tier1/home-tech-process.jpg"
-          alt={isZh ? "海思迈传感全栈工业产品矩阵" : translate(locale, "HSM Sensors full-stack industrial portfolio")}
-        />
-        <div className={subStyles.subHeroScrim} />
-        <div className={subStyles.subHeroContent}>
-          <div className={styles.heroEyebrowDash} aria-hidden="true" />
-          <p className={styles.heroEyebrow}>
-            {isZh ? "产品陈列与选型中心" : translate(locale, "PRODUCTS & SYSTEMS")}
-          </p>
-          <h1 className={subStyles.subHeroTitle}>
-            {isZh ? "全栈工业传感与智维产品矩阵" : translate(locale, "FULL-STACK INDUSTRIAL SENSING PORTFOLIO")}
-          </h1>
-          <p className={subStyles.subHeroSubtitle}>
-            {isZh
-              ? `${flagships.length} 大旗舰无线温振与 AI 诊断系统 · ${catalogueSkus.length} 款厦门原厂工业过程仪表 · CQC 气尘双本安防爆认证`
-              : translate(locale, "{0} Flagship Wireless PHM & AI Systems · {1} Xiamen Factory Process Sensors · CQC Dual Gas & Dust Ex ia Certified", flagships.length, catalogueSkus.length)}
-          </p>
-          <div className={subStyles.heroPillStrip}>
-            {flagships.length > 0 && <a href="#flagship-systems" className={styles.pillPrimary}>
-              <span>{isZh ? `${flagships.length} 大旗舰无线与 AI 系统` : translate(locale, "{0} Flagship Systems", flagships.length)}</span>
-              <ArrowRightIcon size={18} />
-            </a>}
-            <a href="#catalogue-66" className={styles.pillOutlineDark}>
-              <span>{isZh ? `浏览 ${catalogueSkus.length} 款工业过程仪表` : translate(locale, "Browse {0}-SKU Catalogue", catalogueSkus.length)}</span>
-              <ArrowRightIcon size={18} />
-            </a>
-            <Link href="/new/contact" className={styles.pillOutlineDark}>
-              <span>{ui.contactExpertCta}</span>
-              <ArrowRightIcon size={18} />
-            </Link>
-          </div>
+      <div className={styles.container}>
+        <div className={subStyles.productIntro}>
+          <h1 className={styles.sectionH2}>{ui.products}</h1>
+          <a href="#catalogue-66" className={styles.pillPrimary}>
+            {translate(locale, "All models ({0})", catalogueSkus.length)}
+            <ArrowRightIcon size={18} />
+          </a>
         </div>
-      </section>
-
+      </div>
+      {homeData && <FeaturedProducts home={homeData} locale={locale} />}
+      {homeData && !homeData.hiddenBlocks?.includes("stories") && <StoriesGrid data={homeData.stories} />}
       {flagships.length > 0 && <section
         id="flagship-systems"
         className={subStyles.flagshipHubSection}
@@ -239,14 +212,14 @@ export default async function ProductsHubPage({
         <div className={styles.container}>
           <Reveal>
             <p className={styles.storyMeta}>
-              {isZh ? "核心旗舰系列" : translate(locale, "FLAGSHIP PLATFORMS & WIRELESS HARDWARE")}
+              {isZh ? "系统方案" : translate(locale, "Solutions")}
             </p>
             <h2
               id="nf-flagship-systems-h2"
               className={styles.sectionH2}
               style={{ marginTop: 10 }}
             >
-              {isZh ? "旗舰产品系列" : translate(locale, "FLAGSHIP PRODUCT LINES")}
+              {isZh ? "产品与系统" : translate(locale, "Products and systems")}
             </h2>
             <p className={styles.sectionLead}>
               {isZh
@@ -362,8 +335,7 @@ export default async function ProductsHubPage({
         </div>
       </section>}
 
-      {homeData && <FeaturedProducts home={homeData} locale={locale} />}
-      <ProductsCatalogueShowcase models={catalogueSkus} locale={locale} initialCategory={sp.category} categoryDisplay={homeData?.catalogueCategories} />
+      <ProductsCatalogueShowcase key={sp.category ?? 'all'} models={catalogueSkus} locale={locale} initialCategory={sp.category} categoryDisplay={homeData?.catalogueCategories} />
 
       {/* 5. Direct Factory Contact Strip */}
       {homeData && !homeData.hiddenBlocks?.includes("contact") && <ContactCards data={homeData.contact} />}

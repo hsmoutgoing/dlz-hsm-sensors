@@ -95,11 +95,11 @@ test('existing site settings accept bilingual contact data only after publicatio
 });
 
 test('withdrawn models and empty CMS collections stay absent from public views', async () => {
-  await catalogue.query('UPDATE catalogue_p0.products SET listed = false WHERE model = $1', ['HWS10']);
+  await catalogue.query('UPDATE catalogue_p0.products SET listed = false WHERE model = $1', ['HWS20']);
   const line = await cms.getPublishedProductLine('emax-3');
-  assert.ok(!line.linkedModels.some(item => item.model === 'HWS10'));
+  assert.ok(!line.linkedModels.some(item => item.model === 'HWS20'));
   const chrome = await cms.getPublishedChrome();
-  assert.match(JSON.stringify(chrome.header), /65-SKU/);
+  assert.match(JSON.stringify(chrome.header), /50-SKU/);
   await db.query("UPDATE cms_p0.documents SET listed = false WHERE doc_type IN ('industry','article','partner','area','page_campaign')");
   assert.deepEqual(await cms.getPublishedPartners(), []);
   assert.deepEqual(await cms.getPublishedIndustryDirectory(), []);

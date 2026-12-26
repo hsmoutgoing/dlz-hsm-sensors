@@ -8,7 +8,8 @@ import { generatedProductImage } from '@/lib/generated-product-images';
 import { products as staticProducts } from '@/lib/products';
 import { catalogueContentForLocale } from './localized-content';
 import { readPublicCatalogue } from './store';
-import { HWS10_DEFAULT_SUMMARY, type CatalogueContent } from './types';
+import type { CatalogueContent } from './types';
+import { currentModel, withdrawnModels } from './range';
 import { withoutCatalogueSpecIds } from './spec-identities';
 
 export function applyCatalogueContent(product: Omit<Product, keyof CatalogueContent>, content: CatalogueContent): Product {
@@ -25,14 +26,20 @@ const readSnapshot = cache(readPublicCatalogue);
 
 export async function getPublicProducts(locale?: Locale): Promise<readonly PublicProduct[]> {
   const rows = await readSnapshot();
-  if (rows === null) return staticProducts.map(product => product.category === 'level' && product.slug === 'hws10-float-level-switch'
-    ? { ...product, summary: HWS10_DEFAULT_SUMMARY }
-    : product);
+  if (rows === null) return staticProducts.filter(product => !withdrawnModels.has(product.model));
 
   const language = locale ?? (await getI18n()).locale;
   return rows.map(({ sku, category, model, content, modifiedAt }) => {
     const match = staticByPath.get(`${category}/${sku}`);
     const selected = catalogueContentForLocale(content, language);
+    if (model === 'HWS20') {
+      selected.summary = selected.summary.replace("The HWS20 shares the HWS10's reed-on-rod principle", 'The HWS20 uses a rod-mounted reed switch')
+        .replace('HWS20采用与HWS10相同的', 'HWS20采用');
+    }
+    if (category === 'ultrasonic') {
+      selected.summary = currentModel(selected.summary);
+      selected.imageAlt = currentModel(selected.imageAlt);
+    }
     // The pilot's helper uses HWS10 as alt text for a newly uploaded image.
     // In any other locale the model code is a language-neutral fallback.
     const localized = language !== 'zh' && content.english && content.image !== content.english.image

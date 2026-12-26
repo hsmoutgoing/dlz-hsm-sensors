@@ -88,22 +88,48 @@ for (const locale of ['en', ...locales]) {
     const html = (await home.text()).replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
     assert.ok(html.includes(messages[headline] ?? headline));
     assert.ok(html.includes('HSM Sensors'));
-    const inquiry = await fetch(new URL('/contact?model=HWS10&intent=quote&lang=' + locale, origin));
+    assert.ok(html.includes('href="/new/products?lang=' + locale + '"'));
+    assert.doesNotMatch(html, /id="(?:nf-stories-h2|featured-products-title)"/);
+    const inquiry = await fetch(new URL('/contact?model=HWS20&intent=quote&lang=' + locale, origin));
     const url = new URL(inquiry.url);
     assert.equal(url.pathname, '/new/contact');
-    assert.equal(url.searchParams.get('model'), 'HWS10');
+    assert.equal(url.searchParams.get('model'), 'HWS20');
     assert.equal(url.searchParams.get('intent'), 'quote');
     const markup = (await inquiry.text()).replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
-    for (const value of ['tel:+8618350226317', 'tel:+8613655000701', 'mailto:157583564@qq.com', '582', 'HWS10', 'data-locale="' + locale + '"']) {
+    for (const value of ['tel:+8618350226317', 'tel:+8613655000701', 'mailto:157583564@qq.com', '582', 'HWS20', 'data-locale="' + locale + '"']) {
       assert.ok(markup.includes(value), value);
     }
     assert.doesNotMatch(markup, /586 Hengtian|珩田路586/);
   });
 }
 
-test('the Chinese HWS10 page uses the approved technical-data jump label', async () => {
-  const page = await render('/products/level/hws10-float-level-switch', 'zh');
-  assert.ok(page.includes('更多技术数据'));
+test('retired models and methane promotion are unavailable; the HSMUF family and vibration model are visible', async () => {
+  for (const path of ['/products/level/hws10-float-level-switch', '/new/areas/renewable-power', '/new/products/models/gas/hsm300-wearable-methane-detector']) {
+    const response = await fetch(new URL(path, origin));
+    assert.equal(response.status, 404, path);
+  }
+  for (const locale of ['en', ...locales]) {
+    const home = await render('/', locale);
+    assert.doesNotMatch(home, /HSMWZ-121|HSMUF300-18GM45/);
+    const products = await render('/new/products', locale);
+    assert.match(products, /HSMWZ-121/);
+    assert.match(products, /HSMWZ-211/);
+    const wired = await render('/new/products/models/iot/hsmwz-121', locale);
+    const wireless = await render('/new/products/models/vibration/hsmwz-211', locale);
+    assert.match(wired, /9600 bps/);
+    assert.doesNotMatch(wired, /ER34615|470–510 MHz|225 μA/);
+    assert.match(wireless, /ER34615/);
+    assert.match(wireless, /FanMesh/);
+    for (const page of [wired, wireless]) {
+      assert.match(page, /±16 g/);
+      assert.match(page, /IP67/);
+    }
+    assert.match(products, /HSMUF300-18GM45/);
+    const catalogue = await render('/new/products?category=ultrasonic', locale);
+    for (const code of [120, 200, 300, 500, 1000, 2000, 4000]) assert.ok(catalogue.includes('HSMUF' + code + '-'));
+    assert.doesNotMatch(home + catalogue, /TDLAS|甲烷|methane|méthane|metano|メタン|HSM-PTZ-M|UB300-/i);
+    assert.match(await render('/products/ultrasonic/ub300-ultrasonic-sensor', locale), /HSMUF300-18GM45/);
+  }
 });
 
 test('Japanese product copy orders the model and category naturally', async () => {

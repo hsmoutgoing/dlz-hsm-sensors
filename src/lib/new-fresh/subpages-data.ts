@@ -225,12 +225,6 @@ const detailedIndustriesMap: Record<string, IndustryDetailData> = {
         href: "/new/products/emax-3",
       },
       {
-        title: "Corrosive media & safety gas",
-        subtitle: "316L/PTFE flow switches, pressure controllers, and 0.06 s TDLAS laser methane detection",
-        imageSrc: `${R2_TIER1}/home-area-exgas.jpg`,
-        href: "/new/areas/renewable-power",
-      },
-      {
         title: "HSM IEM-Cloud diagnostic cockpit",
         subtitle: "Multi-dimensional health scoring, FFT/envelope spectra, acoustic mel-maps & AI Copilot",
         imageSrc: `${R2_TIER1}/prod-iemcloud-dashboard.jpg`,
@@ -260,7 +254,7 @@ const detailedIndustriesMap: Record<string, IndustryDetailData> = {
         id: "process-instr",
         label: "Process Flow, Level & Gas",
         title: "Complete factory-direct process sensing portfolio",
-        body: "Pair rotating-asset PHM with HSM 316L thermal flow switches, magnetic level transmitters, differential pressure controllers, and laser methane detectors.",
+        body: "Flow, level, pressure, temperature and ultrasonic measurement.",
         imageSrc: `${R2_TIER1}/home-area-flowlevel.jpg`,
         ctaLabel: "Explore Process Suite",
         ctaHref: "/new/products/digital-powertrain",
@@ -272,12 +266,12 @@ const detailedIndustriesMap: Record<string, IndustryDetailData> = {
     slug: "oil-gas",
     name: "Petrochemical & Oil/Gas",
     heroSubtitle:
-      "Intrinsically safe wireless condition monitoring and laser methane safety across refineries, LNG and tank farms",
+      "Monitor bearing vibration and temperature on rotating machinery.",
     heroImage: `${R2_TIER2}/ind-oilgas-hero.jpg`,
     heroVideo: `${R2_VIDEOS}/vid-ind-oilgas.mp4`,
     introHeading: "PETROCHEMICAL PUMP-GROUP HEALTH PILOT FOR LONG-CYCLE REFINERY OPERATION",
     introBody:
-      "Refineries and petrochemical complexes combine corrosive atmospheres, dense pipe racks, and Zone 0/1 explosion hazards where wired vibration retrofits cost a fortune in hot-work permits and cable trays. HSM Sensors provides CQC Ex ia IIC T4 Ga wireless vibration-temperature-acoustic monitoring alongside long-range TDLAS laser methane detection and wireless wellhead pressure/level telemetry.",
+      "Monitor bearing vibration and temperature on rotating machinery.",
     pillarsHeading: "BUILT FOR HAZARDOUS PETROCHEMICAL ENVIRONMENTS",
     pillars: [
       {
@@ -295,7 +289,6 @@ const detailedIndustriesMap: Record<string, IndustryDetailData> = {
     ],
     stats: [
       { value: "Ex ia IIC", label: "Highest gas-group intrinsic safety rating (T4 Ga) plus IP68 environmental sealing" },
-      { value: "0.06 s", label: "TDLAS laser methane leak detection response time across pipelines and tank farms" },
       { value: "8/15/30", label: "Modular pump-farm pilot packages scaling cleanly across full refinery units" },
     ],
     solutionTabs: [
@@ -307,15 +300,6 @@ const detailedIndustriesMap: Record<string, IndustryDetailData> = {
         imageSrc: `${R2_TIER1}/camp-bento-petro.jpg`,
         ctaLabel: "Explore HSM-WZ Ultra",
         ctaHref: "/new/products/gofa",
-      },
-      {
-        id: "methane-safety",
-        label: "Laser Methane & Field IIoT",
-        title: "Remote TDLAS methane telemetry and unmanned pipeline sensing",
-        body: "Detect fugitive methane leaks from tens of meters away with wearable, handheld, and explosion-proof pan-tilt TDLAS heads plus 4G/LoRa pressure transmitters.",
-        imageSrc: `${R2_TIER1}/home-area-exgas.jpg`,
-        ctaLabel: "Explore Ex ia & Gas Safety",
-        ctaHref: "/new/areas/renewable-power",
       },
       {
         id: "ai-closure",
@@ -468,9 +452,9 @@ const detailedIndustriesMap: Record<string, IndustryDetailData> = {
       },
       {
         id: "grinding",
-        label: "Crushers, Hoists & Gas Safety",
-        title: "Connected diagnostics plus laser methane leak monitoring",
-        body: "Combine continuous bearing health tracking in HSM IEM-Cloud with TDLAS laser methane detection across coal bunkers and underground ventilation.",
+        label: "Crushers & Hoists",
+        title: "HSM IEM-Cloud Diagnostics",
+        body: "Monitor bearing vibration and temperature on rotating machinery.",
         imageSrc:
           `${R2_TIER2}/ind-mining-tab2.jpg`,
         ctaLabel: "Explore HSM IEM-Cloud",
@@ -611,7 +595,7 @@ const detailedIndustriesMap: Record<string, IndustryDetailData> = {
         id: "line-sensing",
         label: "Line Position & Optics",
         title: "Ultrasonic, laser displacement and load-cell feedback",
-        body: "HSM UB ultrasonic sensors, HSM41 laser displacement heads, and HS101 load cells ensure repeatable stamping and assembly quality.",
+        body: "HSMUF ultrasonic sensors, HSM41 laser displacement heads, and HS101 load cells ensure repeatable stamping and assembly quality.",
         imageSrc: `${R2_TIER2}/ind-auto-tab1.jpg`,
         ctaLabel: "Explore Displacement & Optics",
         ctaHref: "/new/areas/robotics",
@@ -1068,7 +1052,7 @@ const detailedIndustriesMap: Record<string, IndustryDetailData> = {
       "Print quality and packaging throughput depend on smooth roller bearings, accurate web tension, and synchronized drives. HSM Sensors supplies wireless vibration sensors for main drive motors and vacuum blowers alongside ultrasonic web-loop distance sensors, laser displacement heads, and 2048 PPR incremental encoders.",
     stats: [
       { value: "2048 PPR", label: "Hollow-shaft incremental encoders for crisp roller speed and registration feedback" },
-      { value: "120–4000 mm", label: "UB ultrasonic sensing unaffected by glossy film, foil or transparent packaging" },
+      { value: "120–4000 mm", label: "HSMUF ultrasonic sensing unaffected by glossy film, foil or transparent packaging" },
       { value: "24 kHz", label: "High-frequency vibration capture identifying roller bearing wear before print chatter" },
     ],
     solutionTabs: [
@@ -1076,7 +1060,7 @@ const detailedIndustriesMap: Record<string, IndustryDetailData> = {
         id: "web-optics",
         label: "Web Ultrasonic & Encoders",
         title: "Accurate roll diameter, loop control and shaft speed feedback",
-        body: "Acoustic UB ultrasonic barrels measure glossy film and clear substrates cleanly while HSM encoders lock axis speed.",
+        body: "Acoustic HSMUF ultrasonic barrels measure glossy film and clear substrates cleanly while HSM encoders lock axis speed.",
         imageSrc: `${R2_TIER2}/ind-printing-tab0.jpg`,
         ctaLabel: "Explore Displacement & Optics",
         ctaHref: "/new/areas/robotics",
@@ -1458,67 +1442,6 @@ export const businessAreasMap: Record<string, BusinessAreaData> = {
     ],
   },
 
-  "renewable-power": {
-    slug: "renewable-power",
-    name: "Ex ia Safety & Laser Gas",
-    heroSubtitle:
-      "CQC Dual Gas & Dust Ex ia wireless condition monitoring paired with 0.06 s TDLAS laser methane leak detection",
-    heroImage: `${R2_TIER1}/home-area-exgas.jpg`,
-    heroVideo: `${R2_VIDEOS}/vid-ind-oilgas.mp4`,
-    challengeHeading: "PROACTIVE PROTECTION FOR HAZARDOUS GAS AND COMBUSTIBLE DUST ZONES",
-    challengeBody:
-      "Petrochemical tank farms, gas pipelines, coal washeries, and solvent rooms demand intrinsic safety and zero-delay leak warning. HSM Sensors unites CQC certified Ex ia IIC T4 Ga / Ex ia IIIC T200 130°C Da wireless condition monitoring with line-of-sight tunable diode laser absorption spectroscopy (TDLAS) methane detectors.",
-    videoPoster: `${R2_TIER1}/camp-bento-petro.jpg`,
-    subNavLinks: [
-      { label: "HSM-WZ Ultra Ex", href: "/new/products/gofa" },
-      { label: "Gas Catalogue", href: "/products/gas" },
-      { label: "Ex Certification", href: "/new/news/news-1" },
-      { label: "Contact", href: "/new/contact" },
-    ],
-    pillarsHeading: "CERTIFIED INTRINSIC SAFETY & REMOTE DETECTION",
-    pillars: [
-      {
-        title: "CQCIT26.0267X Dual Ex ia",
-        body: "Certified to GB/T 3836.1-2021 & GB/T 3836.4-2021 for both Zone 0 explosive gas (IIC T4 Ga) and Zone 20 dust (IIIC T200 130°C Da).",
-      },
-      {
-        title: "0.06 s TDLAS Laser Methane",
-        body: "Detects path-integrated methane leaks tens of meters away without operators walking into toxic or explosive plumes.",
-      },
-      {
-        title: "Wearable, Handheld & Fixed Pan-Tilt",
-        body: "Helmet-mounted patrol units, long-range handhelds, and explosion-proof scanning pan-tilt heads for unmanned tank farms.",
-      },
-    ],
-    offeringsHeading: "SAFETY & GAS DETECTION SYSTEMS",
-    offerings: [
-      {
-        title: "HSM-WZ221-Ex / 222-Ex Wireless",
-        subtitle: "Intrinsically safe CAT1 triaxial vibration-temperature-acoustic monitoring",
-        href: "/new/products/gofa",
-        imageSrc: `${R2_TIER1}/prod-wz-ultra-studio.jpg`,
-      },
-      {
-        title: "LoRa Explosion-Proof Base Station",
-        subtitle: "HSM-GW-Ex flameproof wireless collector covering up to 200 Ex ia field nodes",
-        href: "/new/products/emax-3",
-        imageSrc: `${R2_TIER1}/prod-lr01-gateway.jpg`,
-      },
-      {
-        title: "HSM1000 TDLAS Laser Methane",
-        subtitle: "0.06 s remote methane leak localization via wearable, handheld & fixed pan-tilt heads",
-        href: "/products/gas",
-        imageSrc: `${R2_TIER1}/home-area-exgas.jpg`,
-      },
-      {
-        title: "DOG200 & PHG-2091Pro Analytical",
-        subtitle: "Process water, wastewater and fermentation dissolved oxygen & pH monitoring",
-        href: "/products/analytical",
-        imageSrc: `${R2_TIER1}/home-ind-biopharma.jpg`,
-      },
-    ],
-  },
-
   robotics: {
     slug: "robotics",
     name: "Displacement, Optics & IIoT",
@@ -1546,7 +1469,7 @@ export const businessAreasMap: Record<string, BusinessAreaData> = {
       },
       {
         title: "Acoustic & Laser Non-Contact",
-        body: "UB ultrasonic barrels (120 mm–4 m, immune to color/gloss) and HSM41 laser displacement & 4 m infrared TOF sensors.",
+        body: "HSMUF ultrasonic barrels (120 mm–4 m, immune to color/gloss) and HSM41 laser displacement & 4 m infrared TOF sensors.",
         imageSrc: `${R2_TIER1}/home-tech-process.jpg`,
         href: "/products/ultrasonic",
       },
@@ -1566,7 +1489,7 @@ export const businessAreasMap: Record<string, BusinessAreaData> = {
         imageSrc: `${R2_TIER1}/home-area-iot.jpg`,
       },
       {
-        title: "UB Ultrasonic Proximity Series",
+        title: "HSMUF Ultrasonic Proximity Series",
         subtitle: "M12/M18/M30 non-contact detection for glass, liquids, conveyors and AGVs",
         href: "/products/ultrasonic",
         imageSrc: `${R2_TIER1}/prod-process-studio.jpg`,
@@ -2020,10 +1943,10 @@ export const productLinesMap: Record<string, ProductLineData> = {
     shortTitle: "HSM Process Suite",
     heroTitle: "HSM PROCESS SUITE (66 SKUS)",
     heroTagline:
-      "Factory-direct Xiamen industrial sensors across flow, level, pressure, temperature, HV fiber-optics, laser methane, displacement, and analytical measurement",
+      "Flow, level, pressure, temperature and ultrasonic measurement.",
     videoSrc: `${R2_VIDEOS}/vid-prod-process.mp4`,
     heroPoster: `${R2_TIER1}/home-tech-process.jpg`,
-    overviewHeading: "SIXTY-SIX PROVEN PROCESS INSTRUMENTS. ENGINEERED AND CALIBRATED IN XIAMEN.",
+    overviewHeading: "Process Instrumentation",
     overviewParagraphs: [
       "Beyond wireless predictive maintenance, HSM Sensors Technology (Xiamen) Co., Ltd. manufactures and calibrates a complete 66-SKU catalogue of industrial process and machine sensors — built to national and international standards with custom insertion lengths, process threads, wetted materials, and output ranges.",
       "Every model below syncs live with our HSM Product Catalogue PIM database, offering standard 4–20 mA, RS485 Modbus RTU, relay, PNP/NPN, and 4G/LoRa/NB-IoT telemetry alongside factory-direct pricing and evaluation sample units.",
@@ -2031,13 +1954,13 @@ export const productLinesMap: Record<string, ProductLineData> = {
     overviewImage: `${R2_TIER1}/prod-process-studio.jpg`,
     overviewImageAlt: "HSM 316L stainless steel industrial flow, level, pressure and temperature sensor family",
     secondaryHighlight: {
-      heading: "100 KV FLUORESCENT FIBER-OPTIC TEMPERATURE & 0.06 S LASER METHANE",
-      body: "Alongside everyday flow, level, and pressure measurement, HSM delivers specialist high-value instrumentation: purely dielectric fluorescent fiber-optic temperature monitoring rated to 100 kV for energized switchgear, and 0.06-second TDLAS laser methane leak detectors for hazardous gas lines.",
+      heading: "100 kV Fiber Temp",
+      body: "100 kV dielectric fiber-optic temperature monitoring for substations & data centers",
       imageSrc: `${R2_TIER1}/prod-process-fiber.jpg`,
       imageAlt: "HSM fluorescent fiber-optic temperature sensing inside high-voltage switchgear bay",
     },
     benefits: [
-      { title: "10 Complete Measurement Categories", body: "Flow, Level, Pressure, Temperature, Ultrasonic, Laser Gas, Linear Displacement, DO/pH Analytical, Industrial IoT, and Motion/Optics." },
+      { title: "Process Instrumentation", body: "Flow, level, pressure, temperature and ultrasonic measurement." },
       { title: "Factory-Direct Xiamen Calibration", body: "Every instrument is assembled, pressure/temperature tested, and verified in Xiamen with traceable metrology certificates." },
       { title: "Custom Lengths, Threads & Materials", body: "Order custom probe lengths, G1/2 / M20×1.5 / flange mounts, SUS 316L / PTFE wetted parts, and tailored measuring spans." },
       { title: "Rapid Evaluation Samples & Global Export", body: "Standard catalogue SKUs ship rapidly as evaluation samples with English documentation and CE-compliant designs." },
@@ -2046,14 +1969,14 @@ export const productLinesMap: Record<string, ProductLineData> = {
       { src: `${R2_TIER1}/prod-process-studio.jpg`, alt: "HSM 316L process sensor lineup", caption: "Thermal flow switch, differential pressure transmitter, Pt100 probe and linear transducer" },
       { src: `${R2_TIER1}/home-tech-process.jpg`, alt: "HSM industrial sensor calibration bench", caption: "Precision 316L wetted instrumentation assembled and tested in Xiamen" },
       { src: `${R2_TIER1}/prod-process-fiber.jpg`, alt: "100 kV fluorescent fiber-optic temperature", caption: "Dielectric fiber-optic hotspot sensing rated to 100 kV in HV switchgear" },
-      { src: `${R2_TIER1}/home-area-iot.jpg`, alt: "Linear displacement and IIoT gateways", caption: "MPS/MDS/MMS linear transducers, UB ultrasonics and industrial wireless gateways" },
+      { src: `${R2_TIER1}/home-area-iot.jpg`, alt: "Linear displacement and IIoT gateways", caption: "MPS/MDS/MMS linear transducers, HSMUF ultrasonics and industrial wireless gateways" },
     ],
     specHeaders: ["Category", "Flagship HSM Models", "Key Range / Performance", "Outputs"],
     specRows: [
       { label: "Flow Sensing", values: ["HSM10 / HSM20 / HSM30 / S400", "Zero moving parts · SUS 316L · IP67", "Relay, PNP/NPN, 4–20 mA"] },
-      { label: "Level Measurement", values: ["HWS10 / Magnetic / Magnetostrictive", "Up to 5 m continuous · Microwave non-contact", "Dry contact, 4–20 mA, RS485"] },
+      { label: "Level Measurement", values: ["HWS20 / Magnetic / Magnetostrictive", "Up to 5 m continuous · Microwave non-contact", "Dry contact, 4–20 mA, RS485"] },
       { label: "Pressure & Temp", values: ["PDD / PCD / TPS / TPT / HV Fiber", "±100 Pa–40 MPa · −200~600 °C · 100 kV Fiber", "4–20 mA, 4–5 Relays, RS485"] },
-      { label: "Gas, Optics & Motion", values: ["HSM1000 TDLAS / UB / MPS / DOG200", "0.06 s Methane · 0.002% FS · 130 °C SIP DO", "4–20 mA, RS485, 4G/LoRa"] },
+      { label: "Ultrasonic", values: ["HSMUF300-18GM45", "30–300 mm · 22 ms", "PNP / NPN"] },
     ],
     relatedContent: [
       { title: "Browse all 66 interactive HSM sensor specifications in the full PIM catalogue", meta: "66-SKU CATALOGUE | LIVE", href: "/products", imageSrc: `${R2_TIER1}/home-tech-process.jpg` },
@@ -2066,7 +1989,6 @@ export const productLinesMap: Record<string, ProductLineData> = {
     videoTitle: "Factory-Direct Precision Process Instrumentation",
     videoDescription: "How HSM Sensors combines rugged 316L process instruments with connected wireless telemetry across industrial plants.",
     downloads: [
-      { id: "ps-1", category: "Brochure", popular: true, title: "HSM Sensors 66-SKU Industrial Instrumentation Master Catalogue", summary: "Full specification matrix across Flow, Level, Pressure, Temperature, Ultrasonic, Laser Gas, Displacement, Analytical, and IIoT.", language: "English / Chinese", date: "2026-10-05", size: "9.40 MB", format: "PDF", thumbSrc: `${R2_TIER1}/prod-process-studio.jpg` },
       { id: "ps-2", category: "Certificate", popular: true, title: "ISO 9001, EU CE Conformity & Xiamen Metrology Calibration Summary", summary: "Quality management system, CE safety/EMC declarations, and accredited metrology calibration traceability.", language: "English / Chinese", date: "2026-08-20", size: "2.15 MB", format: "PDF" },
     ],
   },
@@ -2227,7 +2149,7 @@ export const storiesMap: Record<string, StoryArticleData> = {
     heroAlt: "Clean sustainable industrial facility monitored by HSM Sensors",
     takeaways: [
       "CQC Certificate CQCIT26.0267X verifies both Zone 0 gas (Ex ia IIC T4 Ga) and Zone 20 dust (Ex ia IIIC T200 130°C Da) intrinsic safety.",
-      "Combining mechanical PHM (wireless vibration-temperature) with process telemetry (flow, level, pressure, HV fiber temp, laser methane) eliminates operational silos.",
+      "Flow, level, pressure, temperature and ultrasonic measurement.",
       "Over 180,000 deployed sensors and 900,000+ issued health reports validate HSM Sensors across chemical, power, coal, auto, biopharma, and metallurgy leaders.",
     ],
     sections: [
@@ -2243,7 +2165,7 @@ export const storiesMap: Record<string, StoryArticleData> = {
       {
         heading: "UNITING ROTATING-EQUIPMENT PHM WITH 66 PROCESS SENSORS",
         paragraphs: [
-          "True plant reliability requires seeing both how a machine moves and what flows through it. By offering 4G/LoRa/wired vibration-temperature monitoring alongside 316L thermal flow switches, magnetic level transmitters, 40 MPa pressure controllers, 100 kV fiber-optic temperature systems, and TDLAS laser methane detectors, HSM gives engineering teams one accountable manufacturer.",
+          "Flow, level, pressure, temperature and ultrasonic measurement.",
         ],
         imageSrc: `${R2_TIER1}/home-tech-process.jpg`,
         imageAlt: "HSM 316L process sensor engineering manifold",
@@ -2496,10 +2418,9 @@ export const pressReleases: readonly PressReleaseArticle[] = [
     imageAlt: "Petrochemical refinery wireless sensor monitoring",
     highlights: [
       "Eliminates hot-work conduit permits across dense refinery pipe racks and tank farms",
-      "Pairs seamlessly with HSM1000 0.06 s TDLAS laser methane leak detection",
     ],
     paragraphs: [
-      "Petrochemical complexes running multi-year turnaround cycles rely on continuous pump and compressor bearing diagnostics plus remote laser gas detection to protect plant personnel and asset availability.",
+      "Monitor bearing vibration and temperature on rotating machinery.",
     ],
     downloads: [{ label: "Petrochemical Pump Pilot Brief (PDF)", size: "3.8 MB" }],
   },
@@ -2531,7 +2452,7 @@ export const pressReleases: readonly PressReleaseArticle[] = [
     imageSrc: `${R2_TIER1}/prod-process-studio.jpg`,
     imageAlt: "HSM 66-SKU stainless steel process instrumentation family",
     highlights: [
-      "10 measurement categories including flow, level, pressure, temperature, ultrasonic, laser gas, displacement, and DO/pH",
+      "Flow, level, pressure, temperature and ultrasonic measurement.",
       "Factory-direct evaluation samples and custom lengths, threads, and wetted materials built in Xiamen",
     ],
     paragraphs: [
@@ -2804,7 +2725,7 @@ export const outrunCampaignData = {
       id: "make-for-us",
       label: "Petrochemical & Process",
       title: "Refinery Long-Cycle Monitoring + 66-SKU Process Instrumentation",
-      body: "Combine Ex ia wireless rotating-asset PHM with TDLAS laser methane detection and 316L flow, level, pressure, and temperature instruments.",
+      body: "Flow, level, pressure, temperature and ultrasonic measurement.",
       imageSrc: `${R2_TIER1}/camp-bento-petro.jpg`,
       ctaLabel: "Explore Petrochemical",
       ctaHref: "/new/industries/oil-gas",
@@ -2823,13 +2744,6 @@ export const outrunCampaignData = {
           excerpt: "316L thermal flow switches, magnetic level gauges, and 40 MPa controllers.",
           imageSrc: `${R2_TIER1}/prod-process-studio.jpg`,
           href: "/new/products/digital-powertrain",
-        },
-        {
-          title: "0.06 s TDLAS Laser Methane Remote Leak Localization",
-          meta: "HAZARDOUS GAS SAFETY",
-          excerpt: "Wearable, handheld, and fixed pan-tilt laser detection for tank farms and lines.",
-          imageSrc: `${R2_TIER1}/home-area-flowlevel.jpg`,
-          href: "/new/areas/renewable-power",
         },
       ],
     },
@@ -2880,13 +2794,12 @@ export const partnerFilterGroups = {
     "HSM IEM-Cloud AI Platform",
     "Flow & Level Instrumentation",
     "Pressure & Temperature",
-    "Ex ia & Laser Methane",
   ],
   productLines: [
     "HSM-WZ Ultra (4G CAT1)",
     "HSMWZ-LR01 (LoRa 2km)",
     "HSM-WZ Split (High-Vib)",
-    "HSM Process Suite (66 SKUs)",
+    "HSM Process Suite",
   ],
   expertises: [
     "Headquarters R&D & Factory",
@@ -2912,7 +2825,6 @@ export const channelPartners: readonly ChannelPartner[] = [
       "HSM IEM-Cloud AI Platform",
       "Flow & Level Instrumentation",
       "Pressure & Temperature",
-      "Ex ia & Laser Methane",
     ],
     channelTypes: ["Headquarters R&D & Factory", "Pilot Site Survey & Commissioning"],
     productLine: "HSM-WZ Ultra (4G CAT1)",
@@ -2929,7 +2841,7 @@ export const channelPartners: readonly ChannelPartner[] = [
       "Shanghai · Suzhou · Nanjing · Ningbo",
       "Direct Engineering Desk: +86 183 5022 6317",
     ],
-    products: ["Wireless Vibration & PHM", "HSM IEM-Cloud AI Platform", "Ex ia & Laser Methane"],
+    products: ["Wireless Vibration & PHM", "HSM IEM-Cloud AI Platform"],
     channelTypes: ["Pilot Site Survey & Commissioning", "Explosion-Proof System Integration"],
     productLine: "HSM-WZ Ultra (4G CAT1)",
     expertise: "Pilot Site Survey & Commissioning",
@@ -2961,7 +2873,7 @@ export const channelPartners: readonly ChannelPartner[] = [
       "Huainan · Taiyuan · Ordos · Yulin",
       "Direct Engineering Desk: +86 183 5022 6317",
     ],
-    products: ["Wireless Vibration & PHM", "Ex ia & Laser Methane"],
+    products: ["Wireless Vibration & PHM"],
     channelTypes: ["Explosion-Proof System Integration", "Pilot Site Survey & Commissioning"],
     productLine: "HSM-WZ Split (High-Vib)",
     expertise: "Explosion-Proof System Integration",
@@ -2979,7 +2891,7 @@ export const channelPartners: readonly ChannelPartner[] = [
     ],
     products: ["Wireless Vibration & PHM", "Flow & Level Instrumentation", "Pressure & Temperature"],
     channelTypes: ["Pilot Site Survey & Commissioning"],
-    productLine: "HSM Process Suite (66 SKUs)",
+    productLine: "HSM Process Suite",
     expertise: "Pilot Site Survey & Commissioning",
     valueProvider: true,
   },
@@ -2993,7 +2905,7 @@ export const channelPartners: readonly ChannelPartner[] = [
       "Xi'an · Lanzhou · Jinchang · Urumqi",
       "Direct Engineering Desk: +86 183 5022 6317",
     ],
-    products: ["Wireless Vibration & PHM", "HSM IEM-Cloud AI Platform", "Ex ia & Laser Methane"],
+    products: ["Wireless Vibration & PHM", "HSM IEM-Cloud AI Platform"],
     channelTypes: ["Explosion-Proof System Integration"],
     productLine: "HSM-WZ Split (High-Vib)",
     expertise: "Explosion-Proof System Integration",
@@ -3043,7 +2955,7 @@ export const channelPartners: readonly ChannelPartner[] = [
     ],
     products: ["Flow & Level Instrumentation", "Wireless Vibration & PHM"],
     channelTypes: ["Pilot Site Survey & Commissioning"],
-    productLine: "HSM Process Suite (66 SKUs)",
+    productLine: "HSM Process Suite",
     expertise: "Pilot Site Survey & Commissioning",
     valueProvider: true,
   },
@@ -3059,7 +2971,7 @@ export const channelPartners: readonly ChannelPartner[] = [
     ],
     products: ["Wireless Vibration & PHM", "Flow & Level Instrumentation", "Pressure & Temperature"],
     channelTypes: ["Global Export & OEM Support"],
-    productLine: "HSM Process Suite (66 SKUs)",
+    productLine: "HSM Process Suite",
     expertise: "Global Export & OEM Support",
     valueProvider: true,
   },
@@ -3075,7 +2987,7 @@ export const channelPartners: readonly ChannelPartner[] = [
     ],
     products: ["Flow & Level Instrumentation", "Pressure & Temperature", "Wireless Vibration & PHM"],
     channelTypes: ["Global Export & OEM Support"],
-    productLine: "HSM Process Suite (66 SKUs)",
+    productLine: "HSM Process Suite",
     expertise: "Global Export & OEM Support",
     valueProvider: true,
   },
@@ -3085,11 +2997,11 @@ export const channelPartners: readonly ChannelPartner[] = [
     country: "Middle East",
     city: "UAE / Saudi Arabia (Export)",
     addressLines: [
-      "Hazardous-Area Wireless PHM, Laser Methane & High-Temp Process Sensors",
+      "Hazardous-Area Wireless PHM & High-Temp Process Sensors",
       "Direct Engineering Support from Xiamen Headquarters",
       "Email: 157583564@qq.com",
     ],
-    products: ["Ex ia & Laser Methane", "Wireless Vibration & PHM", "Flow & Level Instrumentation"],
+    products: ["Wireless Vibration & PHM", "Flow & Level Instrumentation"],
     channelTypes: ["Global Export & OEM Support"],
     productLine: "HSM-WZ Ultra (4G CAT1)",
     expertise: "Global Export & OEM Support",
@@ -3107,7 +3019,7 @@ export const channelPartners: readonly ChannelPartner[] = [
     ],
     products: ["Flow & Level Instrumentation", "Pressure & Temperature", "HSM IEM-Cloud AI Platform"],
     channelTypes: ["Global Export & OEM Support"],
-    productLine: "HSM Process Suite (66 SKUs)",
+    productLine: "HSM Process Suite",
     expertise: "Global Export & OEM Support",
     valueProvider: true,
   },

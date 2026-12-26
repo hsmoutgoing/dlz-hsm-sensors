@@ -1,3 +1,4 @@
+import { currentModel } from '@/lib/catalogue/range';
 import { NextResponse } from "next/server";
 import { verifyTurnstileToken } from "@/lib/cms/cloudflare-edge";
 import { contactSchema } from "@/lib/contact-schema";
@@ -124,7 +125,7 @@ export async function POST(request: Request) {
     country: data.country ?? "",
     phone: data.phone ?? "",
     intent: data.intent,
-    model: subject ? (subject.kind === "model" ? subject.key : "") : data.model ?? "",
+    model: subject ? (subject.kind === "model" ? subject.key : "") : currentModel(data.model ?? ""),
     category: subject?.category ?? data.category ?? "",
     quantity: data.quantity ?? "",
     message,

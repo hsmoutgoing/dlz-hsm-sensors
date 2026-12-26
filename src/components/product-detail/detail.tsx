@@ -25,7 +25,7 @@ export async function ProductDetail({ product: p, category, related = [], locale
   const quote = `${newSite ? '/new/contact' : '/contact'}?intent=quote&model=${encodeURIComponent(p.model)}${newSite ? '' : '#enquiry'}`;
   const catalogueHref = newSite ? '/new/products' : '/products';
   const specs = keySpecs(p);
-  const longModel = p.model.length > 12;
+  const modelSize = Math.min(18, 124 / Math.max(1, p.model.length));
   return <article className={s.sheet} data-product-detail={p.slug}>
     <div className={s.wrap}>
       <nav className={s.crumb} aria-label={t('Breadcrumb')}>
@@ -34,7 +34,7 @@ export async function ProductDetail({ product: p, category, related = [], locale
       </nav>
       <section className={s.hero} aria-labelledby="product-heading">
         <div className={s.heroCopy} data-enter>
-          <h1 id="product-heading"><span className={longModel ? s.longModel : undefined}>{p.model}</span>{' '}{t(p.name)}</h1>
+          <h1 id="product-heading"><span style={{ fontSize: `min(82px, ${modelSize}cqi)` }}>{p.model}</span>{' '}{t(p.name)}</h1>
           {p.variant && <p className={s.variant}>{t(p.variant)}</p>}
           <p>{t(p.summary)}</p>
           {specs.length > 0 && <dl className={s.quick}>{specs.map(({ label, value }, i) => <div key={`${label}-${i}`}><dt>{t(label)}</dt><dd>{t(value)}</dd></div>)}</dl>}
