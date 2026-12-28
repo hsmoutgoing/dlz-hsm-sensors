@@ -154,7 +154,7 @@ export function buildInitialSeedDocuments(): SeedDoc[] {
         ...detail,
         linkedCatalogueSkus:
           sector.slug === "data-centers"
-            ? ["hsm30-thermal-flow-switch-digital", "hws10-float-level-switch"]
+            ? ["hsm30-thermal-flow-switch-digital"]
             : [],
       } as unknown as Record<string, unknown>,
     });

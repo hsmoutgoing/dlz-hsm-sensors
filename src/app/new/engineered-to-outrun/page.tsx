@@ -7,7 +7,6 @@ import {
 import { globalSubNavLinks } from "@/lib/new-fresh/subpages-data";
 import { EnterpriseCustomersStrip } from "../components/customers-strip";
 import { NewFreshShell } from "../components/page-shell";
-import { StoriesGrid } from "../components/stories-grid";
 import { OutrunExperience } from "./outrun-experience";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +42,6 @@ export default async function EngineeredToOutrunPage({
       <OutrunExperience data={campaign} locale={locale}
         storyHref={homeData && !homeData.hiddenBlocks?.includes("stories") ? homeData.stories.featured.href : undefined} />
       <EnterpriseCustomersStrip locale={locale} />
-      {homeData && !homeData.hiddenBlocks?.includes("stories") && <StoriesGrid data={homeData.stories} />}
     </NewFreshShell>
   );
 }

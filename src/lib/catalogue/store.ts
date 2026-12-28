@@ -1,9 +1,10 @@
+import { currentModel } from './range';
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { getCategory } from "../categories";
 import type { CategorySlug } from "../content-types";
-import { getProduct } from "../products";
+import { getProduct, products } from "../products";
 import { getCatalogueDatabase, HWS10_SKU, type Query } from "./database";
 import { catalogueEnglishSource, chineseCatalogueContent } from './localized-content';
 import { withoutCatalogueSpecIds } from './spec-identities';
@@ -122,6 +123,11 @@ async function databaseOrThrow() {
   return database;
 }
 
+function catalogueIdentity(row: Pick<ProductRow, 'sku' | 'category' | 'model'>) {
+  const category = row.sku === 'hsmwz-121' && row.category === 'iot' ? 'vibration' : row.category;
+  return { category, model: currentModel(row.model) };
+}
+
 async function product(query: Query, sku: string, lock: "share" | "update"): Promise<ProductRow> {
   if (!skuSchema.safeParse(sku).success) throw new CatalogueError('not_found', '找不到所选产品。');
   const [row] = await query<ProductRow>(
@@ -157,7 +163,7 @@ async function snapshot(query: Query, row: ProductRow): Promise<CatalogueState> 
     WHERE sku = $1 ORDER BY name, id`, [row.sku]);
   const byId = new Map(pointers.map((entry) => [entry.id, revision(entry)]));
   return {
-    sku: row.sku, model: row.model, category: row.category, listed: row.listed, archived: row.archived,
+    sku: row.sku, ...catalogueIdentity(row), listed: row.listed, archived: row.archived,
     imported: Boolean(getProduct(row.sku)), head: row.head, sources,
     ...(row.published_id ? { published: byId.get(row.published_id) } : {}),
     ...(row.draft_id ? { draft: byId.get(row.draft_id) } : {}),
@@ -187,11 +193,12 @@ export async function readCataloguePreview(revisionId: string) {
 
 export async function readCatalogueEntries(): Promise<CatalogueEntry[]> {
   const database = await databaseOrThrow();
-  return database.query<CatalogueEntry>(`SELECT p.sku, p.model, p.category, coalesce(nullif(r.content->>'name', ''), p.model) AS name,
+  const entries = await database.query<CatalogueEntry>(`SELECT p.sku, p.model, p.category, coalesce(nullif(r.content->>'name', ''), p.model) AS name,
     CASE WHEN p.archived THEN 'archived' WHEN p.listed THEN 'listed' WHEN p.published_id IS NULL THEN 'unpublished' ELSE 'unlisted' END AS visibility,
     CASE WHEN p.submitted_id IS NOT NULL THEN 'review' WHEN p.draft_id IS NOT NULL THEN 'draft' ELSE 'approved' END AS workflow
     FROM catalogue_p0.products p LEFT JOIN catalogue_p0.revisions r ON r.sku = p.sku AND r.id = coalesce(p.submitted_id, p.draft_id, p.published_id)
     WHERE p.category IS NOT NULL ORDER BY p.model, p.sku`);
+  return entries.map(entry => ({ ...entry, ...catalogueIdentity(entry) }));
 }
 
 /** null means the CMS is intentionally disabled; database failures propagate. */
@@ -202,7 +209,7 @@ export async function readPublicCatalogue(): Promise<{ sku: string; model: strin
     `SELECT p.sku, p.model, p.category, r.content, r.created_at FROM catalogue_p0.products p
        JOIN catalogue_p0.revisions r ON r.sku = p.sku AND r.id = p.published_id
        WHERE p.listed AND NOT p.archived AND p.category IS NOT NULL ORDER BY p.model, p.sku`);
-  return rows.map(({ created_at, ...row }) => ({ ...row, modifiedAt: new Date(created_at).toISOString() }));
+  return rows.map(({ created_at, ...row }) => ({ ...row, ...catalogueIdentity(row), modifiedAt: new Date(created_at).toISOString() }));
 }
 
 export async function readPublishedHws10(): Promise<CatalogueRevisionContent | null> {
@@ -292,10 +299,11 @@ function parseOrThrow<T>(result: z.SafeParseReturnType<unknown, T>): T {
 
 export async function createCatalogueProduct(actor: CatalogueActor, input: unknown, options?: AssistantSave): Promise<CatalogueState> {
   actor = checkedActor(actor);
-  const { model, category, content } = parseOrThrow(createSchema.safeParse(input));
+  const { model: supplied, category, content } = parseOrThrow(createSchema.safeParse(input));
+  const model = currentModel(supplied);
   const sku = model.toLowerCase().replace(/[ ._/-]+/g, '-');
   // Keep imported canonical slugs reserved, including when a seed is archived.
-  if (getProduct(sku)) throw new CatalogueError('conflict', '此产品网址已存在，请在产品库打开现有产品。');
+  if (getProduct(sku) || products.some(item => item.model.toLowerCase() === model.toLowerCase())) throw new CatalogueError('conflict', '此产品网址已存在，请在产品库打开现有产品。');
   const picture = options?.attachment && await encodeCatalogueRaster(options.attachment);
   const database = await databaseOrThrow();
   return database.transaction(async query => {

@@ -109,7 +109,7 @@ test("AI editorial & localization assistant works deterministically without exte
   }
 });
 
-test("Phase 2B/2C end-to-end: 61 seeded docs, 66-SKU PIM bridge, new entities, 6-locale MSM publish & scheduled publish", async () => {
+test("Phase 2B/2C end-to-end: 67 seeded docs, 51-SKU PIM bridge, new entities, 6-locale MSM publish & scheduled publish", async () => {
   const workDir = await mkdtemp(join(tmpdir(), "hsm-cms-2bc-"));
   const prevCmsUrl = process.env.CMS_DATABASE_URL;
   const prevCatUrl = process.env.CATALOGUE_DATABASE_URL;
@@ -123,20 +123,20 @@ test("Phase 2B/2C end-to-end: 61 seeded docs, 66-SKU PIM bridge, new entities, 6
   const publisher = { id: "pub-2", label: "Publisher", role: "publisher" };
 
   try {
-    // 1. Verify all 68 structured CMS documents seeded automatically
+    // 1. Verify all 67 structured CMS documents seeded automatically
     const allDocs = await listCmsDocuments();
-    assert.equal(allDocs.length, 68);
+    assert.equal(allDocs.length, 67);
     const byType = (t) => allDocs.filter((d) => d.docType === t).length;
     assert.equal(byType("page_home"), 1);
     assert.equal(byType("page_campaign"), 1);
-    assert.equal(byType("area"), 6);
+    assert.equal(byType("area"), 5);
     assert.equal(byType("industry"), 18);
     assert.equal(byType("product_line"), 5);
     assert.equal(byType("article"), 21);
     assert.equal(byType("partner"), 13);
 
     const skus = await listAvailableCatalogueSkus("en");
-    assert.equal(skus.length, 66);
+    assert.equal(skus.length, 51);
     const gofa = await getPublishedProductLine("gofa", "en");
     assert.equal(gofa.linkedModels.length, 0);
 

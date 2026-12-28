@@ -92,7 +92,6 @@ export const newFreshPageData: NewFreshPageData = {
           { label: "HSM IEM-Cloud AI Platform", href: "/new/areas/automation" },
           { label: "Flow & Level Instrumentation", href: "/new/areas/motion" },
           { label: "Pressure & Temperature", href: "/new/areas/power-conversion-control" },
-          { label: "Ex ia Safety & Laser Methane", href: "/new/areas/renewable-power" },
           { label: "Displacement, Optics & IIoT", href: "/new/areas/robotics" },
           { label: "HSM-WZ Ultra (4G CAT1 24kHz)", href: "/new/products/gofa" },
           { label: "HSMWZ-LR01 (LoRa 2km Kit)", href: "/new/products/emax-3" },
@@ -249,8 +248,8 @@ export const newFreshPageData: NewFreshPageData = {
     subtitle:
       "Intrinsically safe wireless vibration-temperature sensors, HSM IEM-Cloud AI diagnostics, and precision process instrumentation engineered for zero unplanned downtime",
     cta: {
-      label: "Explore our capability",
-      href: "/new/engineered-to-outrun",
+      label: "Browse products",
+      href: "/new/products",
     },
     videoSrc: `${R2_VIDEOS}/vid-home-hero.mp4?v=2`,
     posterSrc: `${R2_TIER1}/home-hero-poster.jpg`,
@@ -362,16 +361,6 @@ export const newFreshPageData: NewFreshPageData = {
         href: "/new/areas/power-conversion-control",
         imageSrc: `${R2_TIER1}/home-area-pressuretemp.jpg`,
         imageAlt: "HSM differential pressure controller and high-voltage fiber-optic temperature sensing unit",
-      },
-      {
-        id: "renewable-power",
-        tabLabel: "Ex ia Safety & Laser Gas",
-        title: "Explosion-Proof & TDLAS Laser Methane",
-        description:
-          "Certified Ex ia IIC T4 Ga / Ex ia IIIC T200 130°C Da wireless condition monitoring paired with 0.06 s response tunable-diode laser methane detectors (wearable, handheld, and fixed pan-tilt) for pipelines and tank farms.",
-        href: "/new/areas/renewable-power",
-        imageSrc: `${R2_TIER1}/home-area-exgas.jpg`,
-        imageAlt: "Explosion-proof petrochemical station equipped with HSM Ex ia wireless gateway and laser gas detector",
       },
       {
         id: "robotics",
@@ -542,9 +531,9 @@ export const newFreshPageData: NewFreshPageData = {
       {
         id: "digital-powertrain",
         tabLabel: "HSM Process Suite (66 SKUs)",
-        title: "HSM Process Sensors · Flow, Level, Pressure, Temp & Laser Gas",
+        title: "Process Instrumentation",
         description:
-          "Factory-direct Xiamen catalogue of 66 proven industrial instruments: thermal flow switches, magnetic & magnetostrictive level transmitters, 40 MPa pressure controllers, 100 kV fluorescent fiber-optic temperature systems, TDLAS laser methane detectors, and linear displacement sensors.",
+          "Flow, level, pressure, temperature and ultrasonic measurement.",
         cta: { label: "Explore Process Suite", href: "/new/products/digital-powertrain" },
         imageSrc: `${R2_TIER1}/home-tech-process.jpg`,
         imageAlt: "HSM 316L stainless steel industrial flow, level, pressure and displacement sensor suite",
@@ -608,7 +597,6 @@ export const newFreshPageData: NewFreshPageData = {
           { label: "HSM Process Suite (66 SKUs)", href: "/new/products/digital-powertrain" },
           { label: "Flow & Level Sensing", href: "/new/areas/motion" },
           { label: "Pressure & HV Fiber Temp", href: "/new/areas/power-conversion-control" },
-          { label: "Ex ia & Laser Methane", href: "/new/areas/renewable-power" },
           { label: "Full 66-SKU Catalogue", href: "/new/products" },
         ],
       },

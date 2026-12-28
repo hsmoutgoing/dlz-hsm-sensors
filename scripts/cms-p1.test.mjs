@@ -44,19 +44,19 @@ after(async () => {
 
 test('search prioritizes exact normalized models, supports term order and bilingual text', async () => {
   const hits = [
-    { href: '/story', title: 'About HWS10', description: '', kind: 'article' },
-    { href: '/model', title: 'Float switch', description: 'Rod operated', kind: 'model', models: ['HWS-10'] },
+    { href: '/story', title: 'About HWS20', description: '', kind: 'article' },
+    { href: '/model', title: 'Float switch', description: 'Rod operated', kind: 'model', models: ['HWS-20'] },
   ];
-  assert.equal(rankSearch(hits, 'ＨＷＳ １０')[0].href, '/model');
+  assert.equal(rankSearch(hits, 'ＨＷＳ ２０')[0].href, '/model');
   assert.equal(rankSearch(hits, 'rod float')[0].href, '/model');
-  const response = await search(new Request('http://localhost/api/new-search?q=HWS-10&lang=zh'));
+  const response = await search(new Request('http://localhost/api/new-search?q=HWS-20&lang=zh'));
   assert.equal(response.status, 200);
-  assert.match((await response.json()).results[0].title, /^HWS10.*浮球/);
-  assert.ok((await searchPublished('浮球', 'en')).some(item => item.title.includes('HWS10')));
+  assert.match((await response.json()).results[0].title, /^HWS20.*浮球/);
+  assert.ok((await searchPublished('浮球', 'en')).some(item => item.title.includes('HWS20')));
 });
 
 test('scheduled features render only listed targets and preserve category and series rules', async () => {
-  const feature = { target: 'model:hws10-float-level-switch', titleZh: '测试重点产品', titleEn: 'QA featured model',
+  const feature = { target: 'model:hws20-float-level-switch', titleZh: '测试重点产品', titleEn: 'QA featured model',
     summaryZh: '', summaryEn: '', imageSrc: '', videoSrc: '', start: '2025-01-01T00:00:00.000Z', end: '2099-01-01T00:00:00.000Z' };
   assert.ok(featuredProductSchema.safeParse(feature).success);
   assert.equal(activeFeature(feature, Date.parse(feature.end)), false);
@@ -65,10 +65,10 @@ test('scheduled features render only listed targets and preserve category and se
   const home = await getPublishedHomeData('zh');
   const withFeature = { ...home, featuredProducts: [feature] };
   assert.equal((await featuredProducts(withFeature, 'zh'))[0].title, feature.titleZh);
-  const model = await readCatalogue();
+  const model = await readCatalogue('hws20-float-level-switch');
   const hidden = await catalogueCommand(publisher, { action: 'unlist', sku: model.sku, expectedHead: model.head });
   assert.deepEqual(await featuredProducts(withFeature, 'zh'), []);
-  assert.equal((await searchPublished('HWS10', 'en')).some(item => item.title.startsWith('HWS10 ·')), false);
+  assert.equal((await searchPublished('HWS20', 'en')).some(item => item.title.startsWith('HWS20 ·')), false);
   await catalogueCommand(publisher, { action: 'list', sku: model.sku, expectedHead: hidden.head });
   const legacy = ['mps10-rod-displacement-transducer', 'mds10-draw-wire-transducer', 'mms10-magnetostrictive-displacement-transducer'];
   assert.deepEqual(confirmedSeriesLinks('gofa', legacy), []);
@@ -78,16 +78,16 @@ test('scheduled features render only listed targets and preserve category and se
 test('multi-model inquiry resolves published same-category selections and rejects mixed categories', async () => {
   const make = compare => submitInquiry(new Request('http://localhost/api/inquiries', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
     name: 'QA visitor', company: 'Test fixture', email: 'qa@example.invalid', intent: 'quote', message: 'Synthetic test message only.',
-    selection: { kind: 'model', key: 'HWS10' }, elapsedMs: 5000, compare, requestId: randomUUID(),
+    selection: { kind: 'model', key: 'HWS20' }, elapsedMs: 5000, compare, requestId: randomUUID(),
   }) }));
   assert.equal((await make(['HSM10'])).status, 422);
-  assert.equal((await make(['HWS20', 'hws20'])).status, 422);
-  const response = await make(['HWS20']);
+  assert.equal((await make(['HWT10', 'hwt10'])).status, 422);
+  const response = await make(['HWT10']);
   assert.equal(response.status, 201);
   const { getInquiryStore } = await jiti.import('../src/lib/inquiries/store.ts');
   const [record] = await getInquiryStore().list(1);
-  assert.equal(record.model, 'HWS10');
-  assert.match(record.message, /HWS10.*\n.*HWS20/);
+  assert.equal(record.model, 'HWS20');
+  assert.match(record.message, /HWS20.*\n.*HWT10/);
 });
 
 test('CMS AI applies a confirmed batch atomically, pins heads, audits and restores the previous draft', async () => {
@@ -116,7 +116,7 @@ test('CMS AI applies a confirmed batch atomically, pins heads, audits and restor
 });
 
 test('an existing model accepts separately edited English while protecting current publication', async () => {
-  const model = catalogueForEditing(await readCatalogue());
+  const model = catalogueForEditing(await readCatalogue('hws20-float-level-switch'));
   const { english, ...content } = model.published.content;
   const revised = { ...english, summary: 'Reviewed English description for the existing model.' };
   const saved = await catalogueCommand(editor, { action: 'save', sku: model.sku, expectedHead: model.head, content, english: revised });

@@ -1683,7 +1683,8 @@
   border-color: var(--nf-blue);
 }
 
-.wtbSearchInputWrap {
+.wtbSearchInputWrap,
+.catalogueSearchWrap {
   position: relative;
   display: flex;
   align-items: center;
@@ -2309,6 +2310,117 @@
   background: var(--nf-white);
 }
 
+.productIntro {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  padding-block: clamp(24px, 5svh, 56px) 24px;
+}
+
+.featureHeading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.productBenefits {
+  margin-top: clamp(36px, 6vw, 80px);
+  padding-block: 36px;
+  border-block: 1px solid var(--nf-gray-200);
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1.5fr;
+  gap: 28px;
+}
+
+.productBenefits p {
+  margin-top: 12px;
+  display: block;
+  overflow: visible;
+}
+
+@keyframes featureIn {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .featuredGrid .flagshipCard {
+    animation: featureIn 450ms ease-out backwards;
+  }
+  .featuredGrid .flagshipCard:nth-child(2) { animation-delay: 90ms; }
+}
+
+.featuredGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 24px;
+}
+
+.featuredGrid .flagshipCardMedia {
+  height: clamp(210px, 36svh, 390px);
+  aspect-ratio: auto;
+  background: white;
+}
+
+.featuredGrid .flagshipCardMedia a {
+  display: block;
+  height: 100%;
+}
+
+.featuredGrid .selectionTools {
+  margin-block: auto 0;
+  padding-top: 12px;
+}
+
+.featuredGrid .flagshipCardMedia img {
+  object-fit: contain;
+}
+
+.featuredGrid img[src$="temperature-vibration-series.jpg"] {
+  object-fit: cover;
+  object-position: center 34%;
+}
+
+.featuredGrid .flagshipCardMedia:has(img[src$="ub300-ultrasonic-sensor.jpg"]) {
+  background: #e4f5fc;
+}
+
+.featuredGrid .flagshipCardDesc {
+  display: block;
+  overflow: visible;
+}
+
+@media (max-width: 880px) {
+  .productBenefits { grid-template-columns: 1fr; }
+  .featuredGrid .flagshipCardBody { padding: 16px; }
+  .featuredGrid .flagshipCardMedia { height: 180px; }
+  .featuredGrid .selectionTools a { padding-inline: 12px; }
+}
+
+@media (max-width: 700px) {
+  .productIntro { padding-block: 20px; }
+  .productIntro h1 { font-size: 24px; line-height: 1.2; }
+  .featuredGrid { grid-template-columns: 1fr; gap: 16px; }
+  .featuredGrid .flagshipCardMedia { height: clamp(115px, 19svh, 170px); }
+  .productIntro a { padding-inline: 12px; font-size: 13px; }
+  .featuredGrid .flagshipCardBody { gap: 6px; }
+  .featuredGrid .flagshipCardTitle { font-size: 19px; }
+  .featuredGrid .selectionTools { gap: 6px; padding-top: 6px; }
+}
+
+@media (max-width: 700px) and (max-height: 730px) {
+  .featuredGrid .flagshipCard { display: grid; grid-template-columns: 30% 1fr; }
+  .featuredGrid .flagshipCardMedia { height: auto; }
+  .featuredGrid .flagshipCardMedia a { position: absolute; inset: 0; }
+  .featuredGrid .flagshipCardMedia img { object-fit: contain; }
+  .featuredGrid .flagshipCardBody { min-width: 0; padding: 12px; overflow-wrap: anywhere; }
+  .featuredGrid .flagshipCardTitle { font-size: 17px; }
+  .featuredGrid .selectionTools a { font-size: 12px; padding-inline: 10px; }
+}
+
 .flagshipCardsGrid {
   margin-top: 36px;
   display: grid;
@@ -2441,7 +2553,6 @@
 }
 
 .catalogueSearchWrap {
-  position: relative;
   width: 100%;
   max-width: 420px;
 }

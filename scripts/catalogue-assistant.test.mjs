@@ -34,6 +34,8 @@ before(async () => {
   process.env.CATALOGUE_AI_CONFIG_SECRET = 'f'.repeat(64);
   directory = await mkdtemp(join(tmpdir(), 'hsm-ai-test-'));
   process.env.HSM_CATALOGUE_LOCAL_DIR = directory;
+  const state = await readCatalogue();
+  await catalogueCommand({ id: 'publisher', label: 'Publisher', role: 'publisher' }, { action: 'list', sku: state.sku, expectedHead: state.head });
 });
 
 after(async () => {

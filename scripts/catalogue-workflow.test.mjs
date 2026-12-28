@@ -40,27 +40,54 @@ function change(actor, state, command) {
   return catalogueCommand(actor, { sku: state.sku, expectedHead: state.head, ...command });
 }
 
-test('imports all 66 products as editable, keeping the HWS10 public content and revision', async () => {
+test('keeps 68 editable products and the withdrawn HWS10 history', async () => {
   assert.equal(isCatalogueEnabled(), true);
   const state = await readCatalogue();
   const database = await getCatalogueDatabase();
   const rows = await database.query(`SELECT p.sku, p.editable, r.content FROM catalogue_p0.products p
     JOIN catalogue_p0.revisions r ON r.sku = p.sku AND r.id = p.published_id`);
-  assert.equal(rows.length, 66);
+  assert.equal(rows.length, 68);
   assert.ok(rows.every(row => row.editable));
   const inventory = await readCatalogueEntries();
   assert.equal(inventory.length, rows.length);
-  assert.ok(inventory.every(item => item.visibility === 'listed'));
-  assert.deepEqual(new Set((await readPublicCatalogue()).map(item => item.sku)), new Set(inventory.map(item => item.sku)));
+  assert.deepEqual(inventory.filter(item => item.visibility === 'unlisted').map(item => item.model).sort(),
+    ["HCT40","HLS01","HPS20","HPS2088","HSM-PTZ-M","HSM1000","HSM300","HTS11","HWS10","HWT100","HWT20","HWT2088","PCC100","PCC216","PDD1020","TPT100","TPT2088"]);
+  assert.equal(inventory.filter(item => item.model.startsWith('HSMUF')).length, 7);
+  assert.deepEqual(inventory.filter(item => item.category === 'vibration').map(item => item.model), ['HSMWZ-121', 'HSMWZ-211']);
+  assert.deepEqual(new Set((await readPublicCatalogue()).map(item => item.sku)), new Set(inventory.filter(item => item.visibility === 'listed').map(item => item.sku)));
   assert.equal(state.published.content.name, '杆式浮球液位开关');
   assert.match(state.published.content.summary, /磁性浮球/);
   assert.equal(state.published.content.specs[0].title, '测量');
   assert.equal(catalogueContentForLocale(state.published.content, 'en').summary, HWS10_DEFAULT_SUMMARY);
   assert.equal(catalogueContentForLocale(state.published.content, 'en').name, 'Rod Float Level Switch');
   assert.equal(state.published.content.image, '/images/products/hws10-float-level-switch.jpg');
-  assert.deepEqual(await readPublishedHws10(), state.published.content);
+  assert.equal(await readPublishedHws10(), null);
   assert.deepEqual(state.history, [state.published]);
   assert.deepEqual(state.events.map(({ action }) => action), ['seed']);
+  await change(publisher, state, { action: 'list' });
+  assert.deepEqual(await readPublishedHws10(), state.published.content);
+});
+
+test('an open catalogue with the previous wired category resolves both models before restart', async () => {
+  const database = await getCatalogueDatabase();
+  const sku = 'hsmwz-121';
+  await database.query("UPDATE catalogue_p0.products SET category = 'iot' WHERE sku = $1", [sku]);
+  try {
+    const models = (await readPublicCatalogue()).filter(item => item.category === 'vibration');
+    assert.deepEqual(models.map(item => item.sku), ['hsmwz-121', 'hsmwz-211']);
+    assert.equal((await readCatalogue(sku)).category, 'vibration');
+    assert.equal((await readCatalogueEntries()).find(item => item.sku === sku).category, 'vibration');
+    const before = await readCatalogue(sku);
+    globalThis.hsmLocalCatalogueVersions.delete('local:' + directory);
+    const clients = await Promise.all([getCatalogueDatabase(), getCatalogueDatabase()]);
+    assert.ok(clients.every(client => client === database));
+    const upgraded = await readCatalogue(sku);
+    assert.equal(upgraded.history.length, before.history.length + 1);
+    assert.equal(upgraded.published.content.specs.flatMap(group => group.rows).length, 20);
+    assert.equal((await readCatalogue(sku)).published.id, upgraded.published.id);
+  } finally {
+    await database.query("UPDATE catalogue_p0.products SET category = 'vibration' WHERE sku = $1", [sku]);
+  }
 });
 
 test('discards only the selected draft and never changes the approved product', async () => {
@@ -228,12 +255,30 @@ test('reopens persisted draft, published pointer and audit in a fresh process', 
       ${source}
       await (await getCatalogueDatabase()).close();
     `], { cwd: root, env: { ...process.env, HSM_CATALOGUE_LOCAL_DIR: fresh }, encoding: 'utf8', timeout: 15_000 }));
-    const written = run(`const state = await readCatalogue();
+    const legacy = run(`const { withdrawnModels } = await loader.import('./src/lib/catalogue/range.ts');
+      withdrawnModels.clear();
+      console.log(JSON.stringify(await readCatalogue()));`);
+    assert.equal(legacy.listed, true);
+    const migrated = run('console.log(JSON.stringify(await readCatalogue()));');
+    assert.equal(migrated.listed, false);
+    assert.equal(migrated.published.id, legacy.published.id);
+    assert.equal(migrated.events.filter(event => event.action === 'unlist').length, 1);
+    const written = run(`const initial = await readCatalogue();
+      const state = await catalogueCommand(${JSON.stringify(publisher)}, { action: 'list', expectedHead: initial.head });
       const { english: _english, ...content } = catalogueForEditing(state).published.content;
       content.summary = '服务重启后仍保留草稿。';
       content.specs[0].rows[0].label = '改名后的参数';
       const next = await catalogueCommand(${JSON.stringify(editor)}, { action: 'save', expectedHead: state.head, content });
       console.log(JSON.stringify(next));`);
+    assert.deepEqual(run('console.log(JSON.stringify(await readCatalogue()));'), written);
+    const oldWired = run(`const database = await getCatalogueDatabase();
+      await database.query("UPDATE catalogue_p0.products SET category = 'iot', listed = false WHERE sku = 'hsmwz-121'");
+      console.log(JSON.stringify((await readCatalogue('hsmwz-121')).published.id));`);
+    const wired = run("console.log(JSON.stringify(await readCatalogue('hsmwz-121')));");
+    assert.equal(wired.category, 'vibration');
+    assert.equal(wired.listed, false);
+    assert.ok(wired.history.some(item => item.id === oldWired));
+    assert.notEqual(wired.published.id, oldWired);
     assert.deepEqual(run('console.log(JSON.stringify(await readCatalogue()));'), written);
     const difference = run(`const { catalogueChanges } = await loader.import('./src/lib/catalogue/changes.ts');
       const {published, draft} = catalogueForEditing(await readCatalogue());
@@ -304,6 +349,31 @@ test('grants only server application privileges to the private schema', async ()
   } finally {
     await db.close();
     await rm(temporary, { recursive: true, force: true });
+  }
+});
+
+test('managed rollout creates two drafts once and preserves manual relisting', async () => {
+  const { PGlite } = await import('@electric-sql/pglite');
+  const { seedCatalogue } = await jiti.import('../src/lib/catalogue/database.ts');
+  const db = await PGlite.create();
+  const database = { transaction: callback => db.transaction(tx => callback(async (sql, args) => (await tx.query(sql, args)).rows)) };
+  try {
+    await db.exec(await readFile(join(root, 'docs/catalogue-p0.sql'), 'utf8'));
+    await seedCatalogue(database, 'managed');
+    assert.equal((await db.query('SELECT sku FROM catalogue_p0.products')).rows.length, 66);
+    await db.exec("UPDATE catalogue_p0.products SET listed = true WHERE model = 'HWS10'; UPDATE catalogue_p0.events SET actor = '{}' WHERE sku = 'hws10-float-level-switch';");
+    await seedCatalogue(database, 'rollout');
+    const readDrafts = async () => (await db.query("SELECT draft_id FROM catalogue_p0.products WHERE category = 'vibration' AND draft_id IS NOT NULL AND published_id IS NULL AND NOT listed ORDER BY sku")).rows;
+    const drafts = await readDrafts();
+    assert.equal(drafts.length, 2);
+    const listed = async () => (await db.query("SELECT listed FROM catalogue_p0.products WHERE model = 'HWS10'")).rows[0].listed;
+    assert.equal(await listed(), false);
+    await db.exec("UPDATE catalogue_p0.products SET listed = true WHERE model = 'HWS10'");
+    await seedCatalogue(database, 'rollout');
+    assert.deepEqual(await readDrafts(), drafts);
+    assert.equal(await listed(), true);
+  } finally {
+    await db.close();
   }
 });
 

@@ -8,6 +8,8 @@ import { gasProducts } from "./gas";
 import { displacementProducts } from "./displacement";
 import { analyticalProducts } from "./analytical";
 import { iotProducts } from "./iot";
+import { wirelessTemperatureVibration } from './hsmwz-211';
+import { temperatureVibration } from './temperature-vibration';
 import { motionProducts } from "./motion";
 
 /**
@@ -25,6 +27,8 @@ export const products: readonly Product[] = [
   ...analyticalProducts,
   ...iotProducts,
   ...motionProducts,
+  temperatureVibration,
+  wirelessTemperatureVibration,
 ];
 
 const bySlug = new Map(products.map((p) => [p.slug, p]));
@@ -50,7 +54,7 @@ export const featuredSlugs: readonly string[] = [
   "ub300-ultrasonic-sensor",
   "hps10-submersible-level-transmitter",
   "hms10-magnetostrictive-level-transmitter",
-  "pcc216-pressure-controller",
+  temperatureVibration.slug,
 ];
 
 export const featuredProducts: readonly Product[] = featuredSlugs

@@ -53,7 +53,7 @@ export const categories: readonly Category[] = [
     shortName: "Ultrasonic",
     tagline: "Non-contact distance sensing from 120 mm to 4 m, unaffected by colour or gloss",
     intro:
-      "Ultrasonic sensors time the echo of a sound pulse, so they detect clear glass, polished metal, black rubber and liquid surfaces that optical sensors miss. The UB series covers seven sensing ranges from 120 mm to 4000 mm in M12, M18 and M30 threaded barrels, all with PNP or NPN switching output and an adjustable window. Because the measurement is acoustic rather than optical, dust, mist and ambient light do not degrade it. Typical duty is presence detection on a conveyor, fill-level checking in a bin, loop control on a web, and collision avoidance on AGVs.",
+      "Ultrasonic sensors time the echo of a sound pulse, so they detect clear glass, polished metal, black rubber and liquid surfaces that optical sensors miss. The HSMUF series covers seven sensing ranges from 120 mm to 4000 mm in M12, M18 and M30 threaded barrels, all with PNP or NPN switching output and an adjustable window. Because the measurement is acoustic rather than optical, dust, mist and ambient light do not degrade it. Typical duty is presence detection on a conveyor, fill-level checking in a bin, loop control on a web, and collision avoidance on AGVs.",
     measures: ["Distance", "Presence", "Fill height"],
     outputs: ["PNP", "NPN", "Analogue (selected models)"],
   },
@@ -86,6 +86,15 @@ export const categories: readonly Category[] = [
       "Dissolved oxygen and pH are the two measurements that decide whether a biological process is healthy. The DOG-208FA polarographic electrode withstands 130 °C steam sterilisation and is built for small bioreactors; the DOG200 transmitter drives it with automatic temperature compensation, isolated 4–20 mA output and dual relay control. The PHG-2091Pro accepts a range of analogue pH electrodes through a built-in A/D stage and reports over Modbus RTU, with a solid-electrolyte reference that resists blocking in dirty service.",
     measures: ["Dissolved oxygen", "pH", "Temperature (compensation)"],
     outputs: ["4–20 mA", "Relay", "RS485 Modbus RTU"],
+  },
+  {
+    slug: "vibration",
+    name: "Temperature and vibration sensors",
+    shortName: "Temperature & vibration",
+    tagline: "Three-axis vibration and temperature monitoring",
+    intro: "Choose wired RS485 or wireless LoRa with FanMesh for machine monitoring.",
+    measures: ["Temperature", "Vibration measurement"],
+    outputs: ["RS485", "LoRa / FanMesh"],
   },
   {
     slug: "iot",

@@ -19,6 +19,7 @@ const CATEGORY_ORDER = [
   "gas",
   "analytical",
   "displacement",
+  "vibration",
   "ultrasonic",
   "iot",
   "motion",
@@ -33,6 +34,7 @@ const CATEGORY_LABELS: Record<string, { en: string; zh: string }> = {
   gas: { en: "Gas & Laser", zh: "气体与激光安全" },
   analytical: { en: "Water Analysis", zh: "水质分析" },
   displacement: { en: "Displacement", zh: "位移测量" },
+  vibration: { en: "Temperature & vibration", zh: "温振传感" },
   ultrasonic: { en: "Ultrasonic", zh: "超声波" },
   iot: { en: "Industrial IoT", zh: "工业物联网" },
   motion: { en: "Motion & Power", zh: "运动与电能" },
@@ -150,9 +152,7 @@ export function ProductsCatalogueShowcase({
           {isZh ? "工业过程传感与自动化产品全系陈列" : translate(locale, "COMPLETE INDUSTRIAL PROCESS SENSOR PORTFOLIO")}
         </h2>
         <p className={styles.sectionLead}>
-          {isZh
-            ? "覆盖流量、液位、压力、温度、气体安全、水质分析、位移、超声波、工业物联网与运动控制十大门类，点击任意产品卡片即可查看核心技术参数或预约原厂选型报价。"
-            : translate(locale, "Browse all {0} factory-direct instruments across flow, level, pressure, temperature, gas safety, water analysis, displacement, ultrasonic, IIoT, and motion sensing. Click any model card to inspect technical specifications.", models.length)}
+          {translate(locale, "Select a model to review its specifications or request a quote.")}
         </p>
 
         <div className={subStyles.catalogueToolbar}>
@@ -162,11 +162,7 @@ export function ProductsCatalogueShowcase({
               <input
                 type="search"
                 className={`${subStyles.wtbInput} ${subStyles.wtbSearchInput}`}
-                placeholder={
-                  isZh
-                    ? "按型号或关键词检索（如 HSM10 / HWS10 / PDD / 激光甲烷）..."
-                    : translate(locale, "Search by model or parameter (e.g. HSM10, HWS10, PDD, laser methane)...")
-                }
+                placeholder={translate(locale, "Search by model or parameter")}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
