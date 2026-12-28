@@ -152,40 +152,9 @@ export const newFreshPageData: NewFreshPageData = {
       { label: "Contact", href: "/new/contact" },
     ],
     search: {
-      placeholder: "Search HSM-WZ, HSMWZ-LR01, IEM-Cloud, Ex ia, flow, level...",
-      popularSearches: [
-        "HSM-WZ Ultra",
-        "HSMWZ-LR01",
-        "Ex ia IIC T4",
-        "HSM IEM-Cloud",
-        "coal screen split",
-      ],
-      popularLinks: [
-        {
-          title: "HSM-WZ Ultra | 4G CAT1 24kHz Wireless Vibration-Temp Sensor",
-          description:
-            "262,144-point live streaming waveform, acoustic mel-spectrogram, 3D magnetic flux speed sensing, Ex ia IIC T4 Ga.",
-          href: "/new/products/gofa",
-        },
-        {
-          title: "HSMWZ-LR01 | LoRa 5-in-1 Wireless Sensor & Ex Gateway Kit",
-          description:
-            "Triaxial acceleration, velocity, displacement, temperature & tilt — 2 km range, 200 nodes per gateway, IP68.",
-          href: "/new/products/emax-3",
-        },
-        {
-          title: "HSM IEM-Cloud | Equipment Health & AI Fault Diagnosis Platform",
-          description:
-            "FFT spectrum, envelope demodulation, APEF early warning, LLM diagnostic copilot, and DCS/MES/SCADA integration.",
-          href: "/new/products/genix",
-        },
-        {
-          title: "Chemical & Petrochemical Pump Health Pilot Package (8 / 15 / 30 pts)",
-          description:
-            "Zero-trenching wireless monitoring engineered for long-cycle hazardous chemical pump farms.",
-          href: "/new/industries/chemical",
-        },
-      ],
+      placeholder: "Search by model or parameter",
+      popularSearches: [],
+      popularLinks: [],
     },
     regions: [
       {

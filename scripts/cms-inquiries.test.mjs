@@ -126,8 +126,9 @@ test('published product metadata wins; identical retries only create one record'
 
 test('series and industry use published CMS documents, never a fallback for missing or archived content', async () => {
   cms = await getCmsDatabase();
+  assert.equal((await submit({ selection: { kind: 'series', key: 'gofa' } })).status, 422);
   for (const [kind, key, expected] of [
-    ['series', 'gofa', '[/new/products/gofa] HSM-WZ Ultra'],
+    ['series', 'genix', '[/new/products/genix] HSM IEM-Cloud'],
     ['industry', 'chemical', '[/new/industries/chemical] Chemical'],
   ]) {
     const result = await submit({ selection: { kind, key } });

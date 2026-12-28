@@ -1,4 +1,12 @@
 {
+  "Specify the equipment, mounting location, measurement range and communication requirements.": "Bitte nennen Sie Gerätetyp, Einbauort, Messbereich und Kommunikationsanforderungen.",
+  "Ask our engineers for technical documentation for your model.": "Fordern Sie die technischen Unterlagen für Ihr Modell beim Technikteam an.",
+  "Latest announcement": "Aktuelle Meldung",
+  "Search history": "Suchverlauf",
+  "Clear history": "Alle löschen",
+  "No recent searches": "Keine bisherigen Suchen",
+  "Remove {0} from history": "„{0}“ aus dem Verlauf entfernen",
+  "Description of {0}": "Beschreibung von {0}",
   "Temperature & vibration": "Temperatur & Schwingung",
   "Choose wired RS485 or wireless LoRa with FanMesh for machine monitoring.": "Maschinen per RS485-Kabel oder drahtlos über LoRa mit FanMesh überwachen.",
   "All models ({0})": "Alle Modelle ({0})",

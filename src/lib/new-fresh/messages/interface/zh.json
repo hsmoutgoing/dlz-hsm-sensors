@@ -1,4 +1,12 @@
 {
+  "Specify the equipment, mounting location, measurement range and communication requirements.": "请说明设备类型、安装位置、测量范围和通信要求。",
+  "Ask our engineers for technical documentation for your model.": "请按具体型号向工程团队索取技术资料。",
+  "Latest announcement": "最新动态",
+  "Search history": "历史搜索",
+  "Clear history": "全部删除",
+  "No recent searches": "暂无搜索记录",
+  "Remove {0} from history": "删除搜索记录「{0}」",
+  "Description of {0}": "{0} 的简介",
   "Temperature & vibration": "温振传感",
   "Choose wired RS485 or wireless LoRa with FanMesh for machine monitoring.": "可通过有线 RS485 接入设备，也可通过 LoRa 和 FanMesh 无线组网监测。",
   "All models ({0})": "全部型号（{0}）",

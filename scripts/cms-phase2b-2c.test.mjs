@@ -138,7 +138,7 @@ test("Phase 2B/2C end-to-end: 67 seeded docs, 51-SKU PIM bridge, new entities, 6
     const skus = await listAvailableCatalogueSkus("en");
     assert.equal(skus.length, 51);
     const gofa = await getPublishedProductLine("gofa", "en");
-    assert.equal(gofa.linkedModels.length, 0);
+    assert.equal(gofa, null);
 
     // 3. Create & publish a new Industry + new Channel Partner
     const newInd = await createCmsDocument({

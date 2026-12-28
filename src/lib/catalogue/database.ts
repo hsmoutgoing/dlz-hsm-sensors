@@ -4,6 +4,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { PGlite } from "@electric-sql/pglite";
 import { withdrawnModels } from './range';
+import { additions, inspectRange, rangeActor, RangeConflict } from './rollout';
 import { products } from "../products";
 import { chineseCatalogueContent } from './localized-content';
 import { HWS10_DEFAULT_SUMMARY, type CatalogueActor, type CatalogueContent } from "./types";
@@ -34,19 +35,19 @@ export function isCatalogueEnabled(): boolean {
 }
 
 export const HWS10_SKU = "hws10-float-level-switch";
-const rangeActor = { id: 'catalogue-range-20261225', label: '产品目录调整', role: 'publisher' };
 const importActor: CatalogueActor = { id: "catalogue-seed", label: "Catalogue import", role: "publisher" };
 
-export async function seedCatalogue(database: Database, mode: 'local' | 'managed' | 'rollout'): Promise<void> {
-  await database.transaction(async (query) => {
+export async function seedCatalogue(database: Database, mode: 'local' | 'managed' | 'rollout') {
+  return database.transaction(async (query) => {
+    const plan = mode === 'rollout' ? await inspectRange(query, true) : null;
+    if (plan?.changes.some(item => item.action === '冲突')) throw new RangeConflict(plan);
     for (const product of products) {
-      const vibration = product.category === 'vibration';
-      if (mode === 'managed' && vibration) continue;
-      if (mode === 'rollout' && !vibration) continue;
+      if (mode === 'managed' && additions.has(product.slug)) continue;
+      if (plan && !plan.changes.some(item => item.sku === product.slug && item.action === '新建')) continue;
       const flagship = product.slug === HWS10_SKU;
       // A legacy row has no category. Only initialize its listing once; preserve
       // all version pointers and never relist a product an administrator removed.
-      await query(`UPDATE catalogue_p0.products SET category = $2, editable = true,
+      if (!plan) await query(`UPDATE catalogue_p0.products SET category = $2, editable = true,
         listed = published_id IS NOT NULL WHERE sku = $1 AND category IS NULL`, [product.slug, product.category]);
       const inserted = await query<{ sku: string }>(
         `INSERT INTO catalogue_p0.products (sku, model, category, editable, head)
@@ -56,6 +57,7 @@ export async function seedCatalogue(database: Database, mode: 'local' | 'managed
       const listed = !withdrawnModels.has(product.model);
       let upgradeWiredSeed = false;
       if (!inserted.length) {
+        if (plan) throw new Error('创建期间目录发生变化');
         if (product.slug !== 'hsmwz-121' || mode !== 'local') continue;
         const moved = await query<{ imported: boolean }>(
           `UPDATE catalogue_p0.products AS wired SET category = $2, head = gen_random_uuid()
@@ -98,12 +100,23 @@ export async function seedCatalogue(database: Database, mode: 'local' | 'managed
       await query(`INSERT INTO catalogue_p0.events (sku, action, revision_id, actor) VALUES ($1, 'seed', $2, $3)`,
         [product.slug, id, JSON.stringify(!listed || product.slug === 'hsmwz-121' ? rangeActor : importActor)]);
     }
-    if (mode !== 'managed') await withdrawRetiredModels(query);
+    if (mode === 'managed') return;
+    const retired = plan
+      ? plan.changes.filter(item => item.action === '下架').map(item => item.sku)
+      : products.filter(item => withdrawnModels.has(item.model)).map(item => item.slug);
+    await withdrawRetiredModels(query, retired);
+    if (plan) {
+      const result = await inspectRange(query);
+      if (result.changes.some((item, index) => item.action === '冲突' || item.before !== plan.changes[index].after)) {
+        throw new Error('执行结果与预检不一致');
+      }
+      return { ...plan, total: result.total, listed: result.listed };
+    }
   });
 }
 
-async function withdrawRetiredModels(query: Query) {
-  const retired = products.filter(item => withdrawnModels.has(item.model)).map(item => item.slug);
+async function withdrawRetiredModels(query: Query, retired: string[]) {
+  if (!retired.length) return;
   await query(
     `WITH removed AS (
       UPDATE catalogue_p0.products AS product SET listed = false, head = gen_random_uuid()
@@ -124,13 +137,21 @@ function localQuery(connection: Pick<PGlite, "query">): Query {
     (await connection.query<Row>(text, parameters)).rows;
 }
 
-export function openCatalogueRollout() {
+export async function runCatalogueRollout(apply: boolean) {
   const config = configuration();
   if (!config || !('url' in config)) throw new Error('Missing catalogue database URL');
-  return openDatabase(config, 'rollout');
+  const database = await openDatabase(config, 'unseeded');
+  try {
+    if (!apply) return await inspectRange(database.query);
+    const result = await seedCatalogue(database, 'rollout');
+    if (!result) throw new Error('缺少执行报告');
+    return result;
+  } finally {
+    await database.close();
+  }
 }
 
-async function openDatabase(config: Configuration, mode: 'managed' | 'rollout' = 'managed'): Promise<Database> {
+async function openDatabase(config: Configuration, mode: 'managed' | 'unseeded' = 'managed'): Promise<Database> {
   if ("url" in config) {
     const { default: postgres } = await import("postgres");
     const sql = postgres(config.url, { prepare: false, max: 2, idle_timeout: 20, connect_timeout: 10 });
@@ -147,7 +168,7 @@ async function openDatabase(config: Configuration, mode: 'managed' | 'rollout' =
       },
     };
     try {
-      await seedCatalogue(database, mode);
+      if (mode === 'managed') await seedCatalogue(database, mode);
       return database;
     } catch (error) {
       await sql.end({ timeout: 1 });

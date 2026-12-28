@@ -830,6 +830,9 @@
 }
 
 .searchPanel {
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   width: min(1100px, calc(100vw - 96px));
   background: var(--nf-white);
   padding: 20px 24px 36px;
@@ -852,12 +855,6 @@
   transform: translateY(-6px);
 }
 
-.searchPopularBox {
-  background: var(--nf-gray-50);
-  border-radius: 8px;
-  padding: 24px 24px 28px;
-}
-
 .searchSectionTitle {
   font-size: 13px;
   line-height: 18px;
@@ -868,15 +865,6 @@
   text-transform: uppercase;
   color: var(--nf-ink);
   margin-bottom: 16px;
-}
-
-.searchTermsList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
 }
 
 .searchTermBtn {
@@ -899,27 +887,9 @@
 .searchLinksGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 36px;
-}
-
-.searchLinkCard {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.searchLinkCard:hover .searchLinkTitle {
-  color: var(--nf-blue);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.searchLinkTitle {
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
-  color: var(--nf-ink);
-  transition: color 0.16s ease;
+  gap: 4px 36px;
+  align-items: start;
+  margin-bottom: 18px;
 }
 
 .searchLinkDesc {

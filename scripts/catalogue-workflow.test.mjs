@@ -352,6 +352,55 @@ test('grants only server application privileges to the private schema', async ()
   }
 });
 
+test('read-only inventory check and rollout agree, stop on conflicts and roll back a late failure', async () => {
+  const { PGlite } = await import('@electric-sql/pglite');
+  const { seedCatalogue } = await jiti.import('../src/lib/catalogue/database.ts');
+  const { inspectRange, RangeConflict } = await jiti.import('../src/lib/catalogue/rollout.ts');
+  const db = await PGlite.create();
+  const query = async (sql, args) => (await db.query(sql, args)).rows;
+  const database = { transaction: callback => db.transaction(tx => callback(async (sql, args) => (await tx.query(sql, args)).rows)) };
+  try {
+    await db.exec(await readFile(join(root, 'docs/catalogue-p0.sql'), 'utf8'));
+    await seedCatalogue(database, 'managed');
+    await db.exec("UPDATE catalogue_p0.products SET listed = true; UPDATE catalogue_p0.events SET actor = '{}'");
+    const snapshot = () => query('SELECT sku, head, listed, published_id, draft_id FROM catalogue_p0.products ORDER BY sku');
+    const original = await snapshot();
+    const plan = await inspectRange(async (sql, args) => {
+      assert.match(sql, /^SELECT /);
+      assert.doesNotMatch(sql, /FOR UPDATE/);
+      return query(sql, args);
+    });
+    assert.equal(plan.listed, 66);
+    assert.equal(plan.changes.length, 19);
+    assert.equal(plan.changes.filter(item => item.action === '下架').length, 17);
+    assert.equal(plan.changes.filter(item => item.action === '新建').length, 2);
+    assert.deepEqual(await snapshot(), original);
+    await db.exec("UPDATE catalogue_p0.products SET model = 'HSMWZ-121' WHERE model = 'HWS10'");
+    const mismatched = await snapshot();
+    await assert.rejects(seedCatalogue(database, 'rollout'), error => {
+      assert.ok(error instanceof RangeConflict);
+      assert.deepEqual(error.report.changes.filter(item => item.action === '冲突').map(item => item.model).sort(), ['HSMWZ-121', 'HWS10']);
+      return true;
+    });
+    assert.deepEqual(await snapshot(), mismatched);
+    await db.exec("UPDATE catalogue_p0.products SET model = 'HWS10' WHERE model = 'HSMWZ-121'");
+    await db.exec("ALTER TABLE catalogue_p0.events ADD CONSTRAINT test_stop CHECK (action <> 'unlist')");
+    await assert.rejects(seedCatalogue(database, 'rollout'), /test_stop/);
+    assert.deepEqual(await snapshot(), original);
+    await db.exec('ALTER TABLE catalogue_p0.events DROP CONSTRAINT test_stop');
+    const applied = await seedCatalogue(database, 'rollout');
+    assert.deepEqual(applied.changes, plan.changes);
+    assert.equal(applied.total, 68);
+    assert.equal(applied.listed, 49);
+    const updated = await snapshot();
+    const revisions = new Map(updated.map(row => [row.sku, row.published_id]));
+    for (const row of original) assert.equal(revisions.get(row.sku), row.published_id);
+    assert.ok((await inspectRange(query)).changes.every(item => item.action === '保留'));
+  } finally {
+    await db.close();
+  }
+});
+
 test('managed rollout creates two drafts once and preserves manual relisting', async () => {
   const { PGlite } = await import('@electric-sql/pglite');
   const { seedCatalogue } = await jiti.import('../src/lib/catalogue/database.ts');
@@ -369,7 +418,8 @@ test('managed rollout creates two drafts once and preserves manual relisting', a
     const listed = async () => (await db.query("SELECT listed FROM catalogue_p0.products WHERE model = 'HWS10'")).rows[0].listed;
     assert.equal(await listed(), false);
     await db.exec("UPDATE catalogue_p0.products SET listed = true WHERE model = 'HWS10'");
-    await seedCatalogue(database, 'rollout');
+    const repeated = await seedCatalogue(database, 'rollout');
+    assert.equal(repeated.changes.find(item => item.model === 'HWS10').action, '保留已恢复');
     assert.deepEqual(await readDrafts(), drafts);
     assert.equal(await listed(), true);
   } finally {

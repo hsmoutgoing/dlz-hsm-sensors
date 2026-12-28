@@ -2499,22 +2499,6 @@
   flex: 1;
 }
 
-.flagshipBadges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 4px;
-}
-
-.flagshipBadge {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--nf-ink);
-  background: #f2f4f7;
-  padding: 4px 9px;
-  border-radius: 999px;
-}
-
 .flagshipCardCta {
   margin-top: 8px;
   display: inline-flex;
@@ -2530,6 +2514,78 @@
   background: #f5f6f8;
   border-top: 1px solid var(--nf-gray-100);
   border-bottom: 1px solid var(--nf-gray-100);
+}
+
+.modelList {
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.modelList li {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(18px, 3vw, 48px);
+  padding: 26px 0;
+  border-top: 1px solid var(--nf-gray-200);
+  overflow-wrap: anywhere;
+}
+
+.modelList img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: white;
+  border-radius: 12px;
+}
+
+.modelList h3 {
+  margin: 0 0 6px;
+  font-size: clamp(19px, 2vw, 26px);
+  font-weight: 600;
+}
+
+.modelList p {
+  max-width: 72ch;
+  margin: 6px 0 0;
+  color: var(--nf-gray-700);
+  line-height: 1.6;
+}
+
+.modelActions {
+  display: grid;
+  color: var(--nf-blue);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.modelActions a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.modelActions a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 760px) {
+  .modelList li {
+    grid-template-columns: 76px minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+  }
+
+  .modelActions {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
 }
 
 .catalogueSection {
@@ -2854,8 +2910,6 @@
 .selectionTools button:disabled { opacity: .55; cursor: not-allowed; }
 .searchResults { list-style: none; padding: 0; margin-block: 24px; }
 .searchResults li { padding-block: 16px; border-top: 1px solid #dadde3; }
-.searchResults h2 { margin: 6px 0; font-size: 20px; }
-.searchResults a { text-decoration: underline; }
 .comparableCard { display: flex; flex-direction: column; min-width: 0; }
 .comparableCard > button { flex: 1; width: 100%; }
 .compareToggle { display: flex; align-items: center; gap: 8px; padding: 10px; font-size: 14px; }

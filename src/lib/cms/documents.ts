@@ -1,4 +1,5 @@
 import 'server-only';
+import { retiredDocuments } from './retired-series';
 import { getR2Object } from './cloudflare-r2';
 import { getCmsDatabase } from './database';
 import type { CmsAsset } from './types';
@@ -14,8 +15,9 @@ export async function hasPublishedReference(id: string) {
     `SELECT 1 FROM cms_p0.documents d
      JOIN cms_p0.revisions r ON r.doc_key = d.doc_key AND r.id = d.published_id
      WHERE d.listed AND NOT d.archived AND (d.doc_type = 'product_line' OR d.doc_key LIKE 'article:press:%')
+       AND d.doc_key NOT IN (SELECT jsonb_array_elements_text($2::jsonb))
        AND r.payload->'downloads' @> jsonb_build_array(jsonb_build_object('assetId', $1::text)) LIMIT 1`,
-    [id],
+    [id, JSON.stringify([...retiredDocuments])],
   );
   return rows.length > 0;
 }

@@ -75,6 +75,53 @@ test('scheduled features render only listed targets and preserve category and se
   assert.deepEqual(confirmedSeriesLinks('gofa', legacy, true), legacy);
 });
 
+test('unlisting and restoring each vibration model updates features, comparison, inquiry, search and sitemap', async () => {
+  const { default: sitemap } = await jiti.import('../src/app/sitemap.ts');
+  const { resolveSubject } = await jiti.import('../src/lib/inquiries/subject.ts');
+  const { listAvailableCatalogueSkus } = await jiti.import('../src/lib/cms/pim-bridge.ts');
+  const home = { featuredProducts: [] };
+  for (const sku of ['hsmwz-211', 'hsmwz-121']) {
+    const original = await readCatalogue(sku);
+    const subject = { kind: 'model', key: original.model };
+    const path = '/new/products/models/vibration/' + sku;
+    const visible = async () => [
+      (await sitemap()).some(entry => new URL(entry.url).pathname === path),
+      (await searchPublished(original.model, 'zh')).some(hit => hit.href === path),
+      (await listAvailableCatalogueSkus('en')).some(item => item.sku === sku),
+      (await resolveSubject(subject, 'zh'))?.key === original.model,
+    ];
+    const hidden = await catalogueCommand(publisher, { action: 'unlist', sku, expectedHead: original.head });
+    try {
+      assert.deepEqual(await visible(), [false, false, false, false]);
+      const remaining = (await featuredProducts(home, 'en')).find(item => item.category === 'vibration');
+      assert.equal(remaining.href.endsWith(sku), false);
+      assert.doesNotMatch(remaining.image, /temperature-vibration-series/);
+      assert.doesNotMatch(remaining.advantage.body, sku === 'hsmwz-211' ? /LoRa|FanMesh/ : /RS485/);
+      assert.equal((await resolveSubject({ kind: 'model', key: 'UB300-18GM45' }, 'en')).key, 'HSMUF300-18GM45');
+    } finally {
+      await catalogueCommand(publisher, { action: 'list', sku, expectedHead: hidden.head });
+    }
+    assert.deepEqual(await visible(), [true, true, true, true]);
+    assert.deepEqual((await readCatalogue(sku)).history, original.history);
+  }
+});
+
+test('retired vibration campaigns stay out of public navigation, search and inquiry choices', async () => {
+  const { getPublication } = await jiti.import('../src/lib/cms/publication.ts');
+  const { resolveSubject } = await jiti.import('../src/lib/inquiries/subject.ts');
+  for (const locale of ['en', 'zh', 'de', 'es', 'fr', 'ja']) {
+    const site = await getPublication(locale);
+    for (const key of ['gofa', 'emax-3', 'azipod']) {
+      assert.equal(site.visible('/new/products/' + key), false);
+      assert.equal(site.get('product_line:' + key), null);
+    }
+    const content = ['industry:', 'chrome:', 'area:', 'product_line:', 'article:', 'page:campaign:'].flatMap(prefix => site.list(prefix));
+    assert.doesNotMatch(JSON.stringify(content), /HSM-WZ|HSMWZ-LR01|262,144|4G CAT1|CQCIT26/i);
+  }
+  assert.equal(await resolveSubject({ kind: 'series', key: 'emax-3' }, 'en'), null);
+  assert.deepEqual(await searchPublished('HSM-WZ221', 'zh'), []);
+});
+
 test('multi-model inquiry resolves published same-category selections and rejects mixed categories', async () => {
   const make = compare => submitInquiry(new Request('http://localhost/api/inquiries', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
     name: 'QA visitor', company: 'Test fixture', email: 'qa@example.invalid', intent: 'quote', message: 'Synthetic test message only.',

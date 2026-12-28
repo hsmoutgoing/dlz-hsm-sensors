@@ -1,4 +1,12 @@
 {
+  "Specify the equipment, mounting location, measurement range and communication requirements.": "機器の種類、取付位置、測定範囲、通信要件をお知らせください。",
+  "Ask our engineers for technical documentation for your model.": "機種別の技術資料は技術担当者にご請求ください。",
+  "Latest announcement": "最新情報",
+  "Search history": "検索履歴",
+  "Clear history": "すべて削除",
+  "No recent searches": "検索履歴はありません",
+  "Remove {0} from history": "履歴から「{0}」を削除",
+  "Description of {0}": "{0} の概要",
   "Temperature & vibration": "温度・振動",
   "Choose wired RS485 or wireless LoRa with FanMesh for machine monitoring.": "設備監視には有線 RS485 または LoRa と FanMesh による無線接続を選べます。",
   "All models ({0})": "全機種（{0}）",

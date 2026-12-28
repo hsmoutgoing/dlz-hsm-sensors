@@ -6,7 +6,6 @@ import Link from "next/link";
 import { selectionSchema } from "@/lib/contact-schema";
 import { inquiryModels, resolveSubject } from "@/lib/inquiries/subject";
 import { resolveNewFreshLocale } from "@/lib/cms/loader";
-import { certification } from "@/lib/new-fresh/subpages-data";
 import { getNewFreshUiDict } from "@/lib/new-fresh/ui-i18n";
 import styles from "../new-fresh.module.css";
 import subStyles from "../subpages.module.css";
@@ -122,11 +121,6 @@ export default async function NewFreshContactPage({
                 </p>
                 <p className={subStyles.contactInfoLine}>
                   {isZh ? contact.addressZh : translate(locale, contact.addressEn)}
-                </p>
-                <p className={subStyles.contactInfoLine}>
-                  {isZh
-                    ? `CQC 防爆证号：${certification.certCode}（${certification.exMarking}）`
-                    : translate(locale, "CQC Cert: {0} ({1})", certification.certCode, certification.exMarking)}
                 </p>
               </div>
 

@@ -344,7 +344,7 @@ export function ProductsCatalogueShowcase({
                   {selectedSku.summary}
                 </p>
                 <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
-                  <Link href={`/new/contact?model=${encodeURIComponent(selectedSku.model)}&intent=quote`} className={styles.pillPrimary}>
+                  <Link href={"/new/contact?" + new URLSearchParams({ model: selectedSku.model, lang: locale, intent: "quote" })} className={styles.pillPrimary}>
                     <span>{isZh ? "预约选型与询价" : translate(locale, "Request Quote / Sample")}</span>
                     <ArrowRightIcon size={16} />
                   </Link>

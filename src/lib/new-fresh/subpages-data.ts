@@ -2795,12 +2795,7 @@ export const partnerFilterGroups = {
     "Flow & Level Instrumentation",
     "Pressure & Temperature",
   ],
-  productLines: [
-    "HSM-WZ Ultra (4G CAT1)",
-    "HSMWZ-LR01 (LoRa 2km)",
-    "HSM-WZ Split (High-Vib)",
-    "HSM Process Suite",
-  ],
+  productLines: ["HSM Process Suite"],
   expertises: [
     "Headquarters R&D & Factory",
     "Pilot Site Survey & Commissioning",
