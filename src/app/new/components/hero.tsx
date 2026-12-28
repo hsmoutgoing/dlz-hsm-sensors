@@ -1,6 +1,7 @@
 "use client";
 
 import type { Locale } from '@/lib/i18n/shared';
+import { heroLink } from '@/lib/new-fresh/hero-link';
 import { translate } from '@/lib/new-fresh/translate';
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -9,11 +10,7 @@ import styles from "../new-fresh.module.css";
 import { ArrowRightIcon, PauseIcon, PlayIcon } from "./icons";
 
 export function NewFreshHero({ data, locale = 'en' }: { locale?: Locale; data: HeroPromoBlock }) {
-  const legacyCta = data.cta.href === '/new/engineered-to-outrun' &&
-    ["Explore our capability", translate(locale, "Explore our capability")].includes(data.cta.label);
-  const cta = legacyCta || !data.cta.href
-    ? { href: '/new/products', label: translate(locale, 'Browse products') }
-    : data.cta;
+  const cta = heroLink(data.cta, locale);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(true);
 
@@ -71,7 +68,7 @@ export function NewFreshHero({ data, locale = 'en' }: { locale?: Locale; data: H
           </h1>
           <p className={styles.heroSubtitle}>{data.subtitle}</p>
           <div className={styles.heroActions}>
-            <Link href={cta.href === '/new/products' ? '/new/products?lang=' + locale : cta.href} className={styles.pillPrimary}>
+            <Link href={cta.href} className={styles.pillPrimary}>
               <span>{cta.label}</span>
               <ArrowRightIcon size={18} />
             </Link>

@@ -228,7 +228,7 @@ async function audit(
 ): Promise<void> {
   await query(
     `INSERT INTO catalogue_p0.events (sku, action, revision_id, actor, reason, asset_id)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
+       VALUES ($1, $2, $3, $4::text::jsonb, $5, $6)`,
     [sku, action, revisionId, JSON.stringify({ ...actor, ...(source && { source }) }), reason, assetId],
   );
 }
@@ -281,7 +281,7 @@ async function writeDraft(query: Query, sku: string, actor: CatalogueActor, cand
     ...(english && { english: { ...english, image: english.image || image } }),
   };
   const revisionId = randomUUID();
-  await query('INSERT INTO catalogue_p0.revisions (sku, id, content, asset_id, actor) VALUES ($1, $2, $3, $4, $5)',
+  await query('INSERT INTO catalogue_p0.revisions (sku, id, content, asset_id, actor) VALUES ($1, $2, $3::text::jsonb, $4, $5::text::jsonb)',
     [sku, revisionId, JSON.stringify(content), assetId, JSON.stringify(actor)]);
   for (const file of options?.files ?? []) {
     await query(`INSERT INTO catalogue_p0.sources (sku, id, revision_id, name, content_type, bytes)

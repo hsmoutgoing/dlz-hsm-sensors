@@ -17,6 +17,8 @@ Object.assign(process.env, {
 });
 const jiti = createJiti(import.meta.url, { alias: { '@': resolve('src'), 'server-only': fileURLToPath(import.meta.resolve('server-only')) } });
 const cms = await jiti.import('../src/lib/cms/loader.ts');
+const { heroLink } = await jiti.import('../src/lib/new-fresh/hero-link.ts');
+const { translate } = await jiti.import('../src/lib/new-fresh/translate.ts');
 const store = await jiti.import('../src/lib/cms/store.ts');
 const { defaultContact } = await jiti.import('../src/lib/cms/site-settings.ts');
 const { getCmsDatabase } = await jiti.import('../src/lib/cms/database.ts');
@@ -80,6 +82,45 @@ test('PDF requires both public visibility and a listed revision, including after
   await deleteR2Object(objectKey);
   assert.deepEqual((await cms.getPublishedPressRelease('news-3')).downloads, []);
   assert.equal((await download()).status, 404);
+});
+
+test('only legacy home links redirect to the localized product centre', () => {
+  const href = '/new/engineered-to-outrun';
+  for (const locale of ['zh', 'en', 'de', 'fr', 'es', 'ja']) {
+    for (const label of ['Explore our capability', translate(locale, 'Explore our capability')]) {
+      assert.deepEqual(heroLink({ href, label }, locale), {
+        label: translate(locale, 'Browse products'), href: '/new/products?lang=' + locale,
+      });
+    }
+  }
+  for (const custom of [{ href, label: '参观工厂' }, { href: '/new/media', label: '探索核心能力' }]) {
+    assert.deepEqual(heroLink(custom, 'zh'), custom);
+  }
+});
+
+test('published Chinese legacy overlays respect the current brand and product link', async () => {
+  const home = (await store.getCmsDocument('page:home')).published.payload;
+  await draft('page:home', { hero: { ...home.hero, cta: {
+    href: '/new/engineered-to-outrun', label: 'Explore our capability',
+  } } });
+  await change('page:home', 'publish', { directFromDraft: true });
+  const overlay = (key, fields) => db.query(
+    `INSERT INTO cms_p0.locale_overlays (doc_key, locale, base_revision_id, translated_fields, status, actor)
+     SELECT doc_key, 'zh', published_id, $2::jsonb, 'published', '{}' FROM cms_p0.documents WHERE doc_key = $1
+     ON CONFLICT (doc_key, locale) DO UPDATE SET translated_fields = EXCLUDED.translated_fields`,
+    [key, JSON.stringify(fields)]);
+  await overlay('chrome:theme', { brandName: '海思迈传感' });
+  await overlay('page:home', { 'hero.cta.label': '探索核心能力', 'hero.eyebrow': '海思迈传感 · 工业 PHM 与传感',
+    'news.heading': '海思迈传感最新资讯', 'contact.heading': '联系海思迈传感' });
+  const published = await cms.getPublishedHomeData('zh');
+  assert.deepEqual(heroLink(published.hero.cta, 'zh'), { href: '/new/products?lang=zh', label: '浏览产品' });
+  assert.equal((await cms.getPublishedChrome('zh')).header.brandName, 'HSM Sensors');
+  assert.match(published.hero.eyebrow, /^HSM Sensors/);
+  assert.equal(published.news.heading, 'HSM Sensors最新资讯');
+  assert.equal(published.contact.heading, '联系HSM Sensors');
+  await overlay('chrome:theme', { brandName: '自定义品牌' });
+  assert.equal((await cms.getPublishedChrome('zh')).header.brandName, '自定义品牌');
+  await overlay('chrome:theme', { brandName: '海思迈传感' });
 });
 
 test('existing site settings accept bilingual contact data only after publication', async () => {
