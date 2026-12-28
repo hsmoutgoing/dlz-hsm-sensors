@@ -38,6 +38,10 @@ const sections: Record<string, string> = {
   product_line: "products", area: "areas", industry: "industries", "article:press": "news", "article:story": "stories",
 };
 
+const oldChineseBrandLabels = new Set([
+  '海思迈传感 · 工业 PHM 与传感', '海思迈传感最新资讯', '联系海思迈传感', '海思迈传感简介',
+]);
+
 export const getPublication = cache(async (locale: CmsSiteLocale) => {
   const [rows, products] = await Promise.all([publishedRows(locale), getPublicProducts(locale)]);
   const documents = new Map<string, Payload>();
@@ -46,6 +50,9 @@ export const getPublication = cache(async (locale: CmsSiteLocale) => {
     const payload = typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload;
     const overlay = typeof row.translated_fields === "string" ? JSON.parse(row.translated_fields) : row.translated_fields;
     const corrections: Record<string, string> = {};
+    if (locale === 'zh' && row.doc_key === 'chrome:theme' && overlay?.brandName === '海思迈传感') {
+      corrections.brandName = payload.brandName;
+    }
     const hiddenItems = new Set<string>();
     const originalFields = extractTranslatableEntries(payload, Infinity);
     for (const { path, sourceText } of originalFields) {
@@ -113,6 +120,7 @@ export const getPublication = cache(async (locale: CmsSiteLocale) => {
     return !/^\/new\/(?:(?:news|stories|areas|industries|products)\/|engineered-to-outrun$)/.test(path) || Object.hasOwn(routes, path);
   }
   function displayText(text: string) {
+    if (locale === 'zh' && oldChineseBrandLabels.has(text)) return text.replace('海思迈传感', () => brand);
     return currentModel(text)
       .replaceAll('HSM Process Suite (66 SKUs)', 'HSM Process Suite')
       .replaceAll('HWS10 /', 'HWS20 /')

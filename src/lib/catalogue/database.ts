@@ -83,12 +83,12 @@ export async function seedCatalogue(database: Database, mode: 'local' | 'managed
           : `${product.model} ${product.name}`,
       };
       await query(
-        `INSERT INTO catalogue_p0.revisions (sku, id, content, actor) VALUES ($1, $2, $3, $4)`,
+        `INSERT INTO catalogue_p0.revisions (sku, id, content, actor) VALUES ($1, $2, $3::text::jsonb, $4::text::jsonb)`,
         [product.slug, id, JSON.stringify({ ...chineseCatalogueContent(content), english: content }), JSON.stringify(importActor)],
       );
       if (mode === 'rollout') {
         await query(`UPDATE catalogue_p0.products SET draft_id = $2 WHERE sku = $1`, [product.slug, id]);
-        await query(`INSERT INTO catalogue_p0.events (sku, action, revision_id, actor) VALUES ($1, 'create', $2, $3)`,
+        await query(`INSERT INTO catalogue_p0.events (sku, action, revision_id, actor) VALUES ($1, 'create', $2, $3::text::jsonb)`,
           [product.slug, id, JSON.stringify(importActor)]);
         continue;
       }
@@ -97,7 +97,7 @@ export async function seedCatalogue(database: Database, mode: 'local' | 'managed
       } else {
         await query(`UPDATE catalogue_p0.products SET published_id = $2, listed = $3 WHERE sku = $1`, [product.slug, id, listed]);
       }
-      await query(`INSERT INTO catalogue_p0.events (sku, action, revision_id, actor) VALUES ($1, 'seed', $2, $3)`,
+      await query(`INSERT INTO catalogue_p0.events (sku, action, revision_id, actor) VALUES ($1, 'seed', $2, $3::text::jsonb)`,
         [product.slug, id, JSON.stringify(!listed || product.slug === 'hsmwz-121' ? rangeActor : importActor)]);
     }
     if (mode === 'managed') return;
@@ -120,14 +120,14 @@ async function withdrawRetiredModels(query: Query, retired: string[]) {
   await query(
     `WITH removed AS (
       UPDATE catalogue_p0.products AS product SET listed = false, head = gen_random_uuid()
-      WHERE listed AND sku IN (SELECT jsonb_array_elements_text($1::jsonb))
+      WHERE listed AND sku IN (SELECT jsonb_array_elements_text($1::text::jsonb))
         AND NOT EXISTS (
           SELECT 1 FROM catalogue_p0.events AS event
           WHERE event.sku = product.sku AND event.actor->>'id' = $2
             AND event.action IN ('seed', 'unlist')
         )
       RETURNING sku
-    ) INSERT INTO catalogue_p0.events (sku, action, actor) SELECT sku, 'unlist', $3 FROM removed`,
+    ) INSERT INTO catalogue_p0.events (sku, action, actor) SELECT sku, 'unlist', $3::text::jsonb FROM removed`,
     [JSON.stringify(retired), rangeActor.id, JSON.stringify(rangeActor)],
   );
 }

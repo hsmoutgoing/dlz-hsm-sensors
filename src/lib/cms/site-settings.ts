@@ -33,7 +33,7 @@ export const contactLabels: Record<keyof ContactSettings, string> = {
 };
 
 export function brandLabel(name: string) {
-  return name.trim() === "HSM Sensor" ? "HSM Sensors" : name;
+  return ["HSM Sensor", "海思迈传感"].includes(name.trim()) ? "HSM Sensors" : name;
 }
 
 export function normalizeContact(contact: ContactSettings): ContactSettings {
