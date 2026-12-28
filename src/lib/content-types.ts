@@ -16,6 +16,7 @@ export type CategorySlug =
   | "gas"
   | "displacement"
   | "analytical"
+  | "vibration"
   | "iot"
   | "motion";
 

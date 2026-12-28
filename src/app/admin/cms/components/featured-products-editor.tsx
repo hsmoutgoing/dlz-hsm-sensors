@@ -36,7 +36,11 @@ export function FeaturedProductsEditor({ features, categoryDisplay, onFeatures, 
     void load();
     return () => controller.abort();
   }, []);
-  const categoryRows = categoryDisplay ?? categories.map(category => ({ slug: category.slug, labelEn: category.shortName, labelZh: categoryNames[category.slug] }));
+  const categoryRows = [
+    ...(categoryDisplay ?? []),
+    ...categories.filter(category => !categoryDisplay?.some(item => item.slug === category.slug))
+      .map(category => ({ slug: category.slug, labelEn: category.shortName, labelZh: categoryNames[category.slug] })),
+  ];
   function move<Item>(items: readonly Item[], index: number, step: number) {
     const next = [...items];
     [next[index], next[index + step]] = [next[index + step], next[index]];
@@ -86,7 +90,7 @@ export function FeaturedProductsEditor({ features, categoryDisplay, onFeatures, 
   </Space>;
 }
 
-const categoryNames = { flow: "流量传感", level: "液位物位", pressure: "压力变送", temperature: "温度测控", gas: "气体与激光安全", analytical: "水质分析", displacement: "位移测量", ultrasonic: "超声波", iot: "工业物联网", motion: "运动与电能" };
+const categoryNames = { flow: "流量传感", level: "液位物位", pressure: "压力变送", temperature: "温度测控", gas: "气体与激光安全", analytical: "水质分析", displacement: "位移测量", ultrasonic: "超声波", vibration: "温振传感", iot: "工业物联网", motion: "运动与电能" };
 
 function localDate(iso: string) {
   if (!iso) return "";

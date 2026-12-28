@@ -94,12 +94,12 @@ test('fast submissions and incomplete verification cannot produce a receipt', as
 });
 
 test('legacy contact format gets a generated reference in local memory', async () => {
-  const result = await submit({ model: 'HWS10', category: 'level' });
+  const result = await submit({ model: 'HWS20', category: 'level' });
   assert.equal(result.status, 201);
   assert.equal(result.body.temporary, true);
   const [record] = await getInquiryStore().list(1);
   assert.equal(record.id, result.body.reference);
-  assert.equal(record.model, 'HWS10');
+  assert.equal(record.model, 'HWS20');
   assert.equal(record.category, 'level');
 });
 
@@ -108,26 +108,27 @@ test('published product metadata wins; identical retries only create one record'
   try {
     catalogue = await getCatalogueDatabase();
     const requestId = crypto.randomUUID();
-    const fields = { requestId, selection: { kind: 'model', key: 'hws10' }, locale: 'zh',
+    const fields = { requestId, selection: { kind: 'model', key: 'hws20' }, locale: 'zh',
       model: 'ignored', category: 'ignored', quantity: '30' };
     assert.deepEqual(await submit(fields), { status: 201, body: { ok: true, reference: requestId, temporary: true } });
     assert.equal((await submit(fields)).status, 200);
     assert.equal((await submit({ ...fields, quantity: '50' })).status, 503);
     const rows = (await getInquiryStore().list(10)).filter(row => row.id === requestId);
     assert.equal(rows.length, 1);
-    assert.equal(rows[0].model, 'HWS10');
+    assert.equal(rows[0].model, 'HWS20');
     assert.equal(rows[0].category, 'level');
     assert.equal(rows[0].quantity, '30');
     assert.match(rows[0].message, /^\[\/new\/products\] .*浮球/);
-    await catalogue.query('UPDATE catalogue_p0.products SET listed = false WHERE model = $1', ['HWS10']);
+    await catalogue.query('UPDATE catalogue_p0.products SET listed = false WHERE model = $1', ['HWS20']);
     assert.equal((await submit({ selection: fields.selection })).status, 422);
   } finally { process.env.NODE_ENV = 'test'; }
 });
 
 test('series and industry use published CMS documents, never a fallback for missing or archived content', async () => {
   cms = await getCmsDatabase();
+  assert.equal((await submit({ selection: { kind: 'series', key: 'gofa' } })).status, 422);
   for (const [kind, key, expected] of [
-    ['series', 'gofa', '[/new/products/gofa] HSM-WZ Ultra'],
+    ['series', 'genix', '[/new/products/genix] HSM IEM-Cloud'],
     ['industry', 'chemical', '[/new/industries/chemical] Chemical'],
   ]) {
     const result = await submit({ selection: { kind, key } });

@@ -8,7 +8,6 @@ import {
 } from "@/lib/cms/loader";
 import {
   globalSubNavLinks,
-  certification,
   mediaHubData,
 } from "@/lib/new-fresh/subpages-data";
 import { getNewFreshUiDict } from "@/lib/new-fresh/ui-i18n";
@@ -29,7 +28,7 @@ export default async function MediaHubPage({
 }) {
   const sp = await searchParams;
   const locale = await resolveNewFreshLocale(sp.lang);
-  const { contact, visible } = await getPublication(locale);
+  const { contact } = await getPublication(locale);
   const ui = getNewFreshUiDict(locale);
   const isZh = locale === "zh";
   const [pressItems, homeData] = await Promise.all([
@@ -41,21 +40,12 @@ export default async function MediaHubPage({
     ? {
         eyebrow: "商务与工程咨询专线",
         heading: "厦门原厂工程与媒体直连",
-        body: `直接联系${contact.legalNameZh}，预约现场试点勘测、索取防爆合格证（${certification.certCode}）扫描件、定制量程或对接媒体采访。${contact.primaryNameZh}：${contact.primaryPhone} · ${contact.secondaryNameZh}：${contact.secondaryPhone}。`,
+        body: `直接联系${contact.legalNameZh}，预约现场试点勘测、索取产品资料、定制量程或对接媒体采访。${contact.primaryNameZh}：${contact.primaryPhone} · ${contact.secondaryNameZh}：${contact.secondaryPhone}。`,
         ctaLabel: "联系厦门工程团队",
       }
     : { ...translateLabels(mediaHubData.mediaContacts, locale),
         body: translate(locale, "Contact {0} for pilot surveys, certificates and media inquiries. {1}: {2} · {3}: {4}.", contact.legalName, contact.primaryName, contact.primaryPhone, contact.secondaryName, contact.secondaryPhone),
       };
-
-  const complianceBlock = isZh
-    ? {
-        eyebrow: "权威资质与质量体系",
-        heading: "气尘双本安防爆、CE 与 ISO 9001 认证",
-        body: `海思迈传感严格执行国家与国际标准，拥有 CQC 气尘双本安防爆合格证（${certification.certCode}，${certification.exMarking}）、欧盟 CE 认证、ISO 9001 质量管理体系认证、厦门市计量检定测试院检定证书及多项发明专利与软件著作权。`,
-        ctaLabel: "查看 CQC 本安防爆认证动态",
-      }
-    : translateLabels(mediaHubData.annualReport, locale);
 
   return (
     <NewFreshShell
@@ -90,16 +80,12 @@ export default async function MediaHubPage({
               <span>{ui.mediaContactsCta}</span>
               <ArrowRightIcon size={18} />
             </Link>
-            <Link href="#annual-reporting" className={styles.pillPrimary}>
-              <span>{ui.annualReportCta}</span>
-              <ArrowRightIcon size={18} />
-            </Link>
             <Link href="/new/contact" className={styles.pillPrimary}>
               <span>{ui.subscribePressCta}</span>
               <ArrowRightIcon size={18} />
             </Link>
             {pressItems.length > 0 && <Link href={"/new/news/" + pressItems[0].slug} className={styles.pillPrimary}>
-              <span>{ui.latestReleaseCta}</span>
+              <span>{translate(locale, 'Latest announcement')}</span>
               <ArrowRightIcon size={18} />
             </Link>}
           </div>
@@ -142,38 +128,6 @@ export default async function MediaHubPage({
         </div>
       </section>
 
-      {/* Section 5: Certifications & Quality 50/50 Split */}
-      <section
-        id="annual-reporting"
-        className={`${subStyles.mediaPromoBand} ${subStyles.mediaPromoBandAlt}`}
-      >
-        <div className={styles.container}>
-          <div className={subStyles.campaignPhotoSplitReverse}>
-            <div className={subStyles.splitIntroBody}>
-              <p className={styles.storyMeta}>{complianceBlock.eyebrow}</p>
-              <Reveal>
-                <h2 className={styles.sectionH2}>{complianceBlock.heading}</h2>
-              </Reveal>
-              <p>{complianceBlock.body}</p>
-              {visible(mediaHubData.annualReport.ctaHref) && <Link
-                href={mediaHubData.annualReport.ctaHref}
-                className={styles.pillOutlineLight}
-              >
-                <span>{complianceBlock.ctaLabel}</span>
-                <ArrowRightIcon size={18} />
-              </Link>}
-            </div>
-            <div className={subStyles.campaignPhotoWrap}>
-              <img
-                src={mediaHubData.annualReport.imageSrc}
-                alt={mediaHubData.annualReport.imageAlt}
-                referrerPolicy="no-referrer"
-                loading="lazy"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
     </NewFreshShell>
   );
 }

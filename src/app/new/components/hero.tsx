@@ -9,6 +9,11 @@ import styles from "../new-fresh.module.css";
 import { ArrowRightIcon, PauseIcon, PlayIcon } from "./icons";
 
 export function NewFreshHero({ data, locale = 'en' }: { locale?: Locale; data: HeroPromoBlock }) {
+  const legacyCta = data.cta.href === '/new/engineered-to-outrun' &&
+    ["Explore our capability", translate(locale, "Explore our capability")].includes(data.cta.label);
+  const cta = legacyCta || !data.cta.href
+    ? { href: '/new/products', label: translate(locale, 'Browse products') }
+    : data.cta;
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(true);
 
@@ -65,12 +70,12 @@ export function NewFreshHero({ data, locale = 'en' }: { locale?: Locale; data: H
             {data.headline}
           </h1>
           <p className={styles.heroSubtitle}>{data.subtitle}</p>
-          {data.cta.href && <div className={styles.heroActions}>
-            <Link href={data.cta.href} className={styles.pillPrimary}>
-              <span>{data.cta.label}</span>
+          <div className={styles.heroActions}>
+            <Link href={cta.href === '/new/products' ? '/new/products?lang=' + locale : cta.href} className={styles.pillPrimary}>
+              <span>{cta.label}</span>
               <ArrowRightIcon size={18} />
             </Link>
-          </div>}
+          </div>
         </div>
       </div>
 

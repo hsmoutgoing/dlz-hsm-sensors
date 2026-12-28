@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card, ColorPicker, Input, Segmented, Select, Tooltip } from "antd";
+import { Button, Card, ColorPicker, Input, Segmented, Tooltip } from "antd";
 import { contactLabels, defaultContact, type ContactSettings } from "@/lib/cms/site-settings";
 import { useState } from "react";
 import { useAdminLeave } from "@/components/admin-workspace";
@@ -343,22 +343,6 @@ export function ChromeEditor({ actor, initialKey }: { actor: CmsActor; initialKe
                       }
                     />
                   </div>
-                </div>
-
-                <div className={styles.fieldGroup}>
-                  <div className={styles.fieldLabelRow}>热门搜索词（逗号分隔）</div>
-                  <Select
-                    mode="tags"
-                    aria-label="热门搜索词"
-                    disabled={locked}
-                    value={[...headerHook.value.search.popularSearches]}
-                    tokenSeparators={[",", "，"]}
-                    maxCount={12}
-                    style={{ width: "100%" }}
-                    onChange={(popularSearches: string[]) => headerHook.updateLocal((header) => ({
-                      ...header, search: { ...header.search, popularSearches },
-                    }))}
-                  />
                 </div>
 
                 <div className={styles.fieldGroup}>

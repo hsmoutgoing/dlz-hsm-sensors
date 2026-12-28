@@ -6,7 +6,6 @@ import { isCatalogueEnabled, readCatalogue, readCatalogueEntries } from '@/lib/c
 import { catalogueForEditing } from '@/lib/catalogue/localized-content';
 import { getI18n } from '@/lib/i18n/server';
 import { categories } from '@/lib/categories';
-import { HWS10_SKU } from '@/lib/catalogue/database';
 import { CatalogueWorkbench } from './workbench';
 import { AdminHeading } from '@/components/admin-ui';
 
@@ -23,7 +22,7 @@ export default async function CataloguePage({ searchParams }: { searchParams: Pr
   try {
     const inventory = await readCatalogueEntries();
     const { sku } = await searchParams;
-    const selected = inventory.find(item => item.sku === (sku ?? HWS10_SKU)) ?? inventory.find(item => item.visibility !== 'archived');
+    const selected = inventory.find(item => item.sku === (sku ?? 'hsmwz-121')) ?? inventory.find(item => item.visibility !== 'archived');
     const state = selected && catalogueForEditing(await readCatalogue(selected.sku));
     const { t } = await getI18n('zh');
     return <CatalogueWorkbench actor={actor} initialState={state} initialInventory={inventory}

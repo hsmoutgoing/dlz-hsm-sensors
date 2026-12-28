@@ -16,6 +16,7 @@ import {
 import type { CmsSiteLocale } from "@/lib/cms/types";
 import type { HeaderData } from "@/lib/new-fresh/schema";
 import { getNewFreshUiDict } from "@/lib/new-fresh/ui-i18n";
+import { rememberSearch, SearchHistory, SearchResult } from './search-controls';
 import type { SearchHit } from "@/lib/new-fresh/search-ranking";
 import styles from "../new-fresh.module.css";
 import subStyles from "../subpages.module.css";
@@ -243,7 +244,11 @@ export function NewFreshHeader({
     return () => { clearTimeout(timer); controller.abort(); };
   }, [locale, overlay, searchTerm]);
   const current = suggestions?.term === searchTerm && suggestions.locale === locale ? suggestions : undefined;
-  const filteredLinks = searchTerm ? current?.hits ?? [] : data.search.popularLinks;
+  const filteredLinks = current?.hits ?? [];
+  function visitResult() {
+    rememberSearch(searchTerm);
+    openOverlay('none');
+  }
   const searchUrl = "/new/search?" + new URLSearchParams({ q: searchTerm, lang: locale });
 
   // ABB exact scroll hide/show behavior: stays visible until > 100vh, hides on DOWN, reveals on UP
@@ -361,7 +366,7 @@ export function NewFreshHeader({
                   onSubmit={(event) => {
                     event.preventDefault();
                     if (!searchTerm) return;
-                    openOverlay("none");
+                    visitResult();
                     router.push(searchUrl);
                   }}
                   role="search"
@@ -639,7 +644,7 @@ export function NewFreshHeader({
           }`}
           role="dialog"
           aria-modal="true"
-          aria-label="Search suggestions"
+          aria-label={ui.searchSubmit}
           onClick={(e) => {
             if (e.target === e.currentTarget) openOverlay("none");
           }}
@@ -649,51 +654,15 @@ export function NewFreshHeader({
               searchVisible ? styles.searchPanelVisible : styles.searchPanelHidden
             }`}
           >
-            <div className={styles.searchPopularBox}>
-              <h2 className={styles.searchSectionTitle}>{locale === "zh" ? "热门搜索" : translate(locale, "POPULAR SEARCHES")}</h2>
-              <ul className={styles.searchTermsList}>
-                {data.search.popularSearches.map((term, idx) => (
-                  <li
-                    key={term}
-                    className={styles.megaCascadeItem}
-                    style={{ "--stagger-idx": idx } as CSSProperties}
-                  >
-                    <button
-                      type="button"
-                      className={styles.searchTermBtn}
-                      onClick={() => setQuery(term)}
-                    >
-                      {term}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className={styles.searchLinksSection}>
-              <h2 className={styles.searchSectionTitle}>
-                {query.trim()
-                  ? translate(locale, "RESULTS FOR \"{0}\"", query.trim().toUpperCase())
-                  : translate(locale, "POPULAR LINKS")}
-              </h2>
+            <SearchHistory locale={locale} select={term => {
+              setQuery(term);
+              searchInputRef.current?.focus();
+            }} />
+            {searchTerm && <div className={styles.searchLinksSection}>
+              <h2 className={styles.searchSectionTitle}>{translate(locale, 'RESULTS FOR "{0}"', searchTerm)}</h2>
               <div className={styles.searchLinksGrid}>
                 {filteredLinks.length > 0 ? (
-                  filteredLinks.map((item, idx) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={`${styles.searchLinkCard} ${styles.megaCascadeItem}`}
-                      style={{ "--stagger-idx": idx + 2 } as CSSProperties}
-                      onClick={() => openOverlay("none")}
-                    >
-                      <span className={styles.searchLinkTitle}>
-                        {item.title}
-                      </span>
-                      <span className={styles.searchLinkDesc}>
-                        {item.description}
-                      </span>
-                    </Link>
-                  ))
+                  filteredLinks.map(item => <SearchResult key={item.href} hit={item} locale={locale} onVisit={visitResult} />)
                 ) : (
                   <p className={styles.searchLinkDesc} role="status">
                     {!current ? (locale === "zh" ? "正在搜索…" : translate(locale, "Searching…"))
@@ -702,10 +671,10 @@ export function NewFreshHeader({
                   </p>
                 )}
               </div>
-              {searchTerm && <Link href={searchUrl} onClick={() => openOverlay("none")}>
+              <Link href={searchUrl} onClick={visitResult}>
                 {locale === "zh" ? "查看完整搜索结果" : translate(locale, "View all results")}
-              </Link>}
-            </div>
+              </Link>
+            </div>}
           </div>
         </div>
       )}

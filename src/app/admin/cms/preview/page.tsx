@@ -33,7 +33,7 @@ export const dynamic = "force-dynamic";
 export default async function CmsDraftPreviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ docKey?: string; rev?: string; locale?: string }>;
+  searchParams: Promise<{ docKey?: string; rev?: string; locale?: string; view?: string }>;
 }) {
   const actor = await getCmsActor();
   if (!actor) {
@@ -47,6 +47,7 @@ export default async function CmsDraftPreviewPage({
   const rev = sp.rev || null;
   const locale = normalizeSiteLocale(sp.locale);
   const preview = await getCmsPreviewState({ docKey, revisionId: rev, locale });
+  const productPreview = docKey === 'page:home' && sp.view === 'products';
   const hidden = new Set(preview.home.hiddenBlocks ?? []);
 
   return (
@@ -57,7 +58,7 @@ export default async function CmsDraftPreviewPage({
       >
         <Flex align="center" justify="space-between" className="sticky top-0 z-[9999] border-b border-slate-200 bg-white px-4 py-1">
           <Tag color="blue">实时预览 · {locale.toUpperCase()}</Tag>
-          <Button type="link" size="small" href={locale === "en" ? "/new" : `/new?lang=${locale}`} target="_blank" rel="noreferrer">打开新版官网</Button>
+          <Button type="link" size="small" href={(productPreview ? "/new/products" : "/new") + "?lang=" + locale} target="_blank" rel="noreferrer">打开新版官网</Button>
         </Flex>
 
         <NewFreshHeader data={preview.chrome.header} />
@@ -194,18 +195,19 @@ export default async function CmsDraftPreviewPage({
               </div>
             </div>
           </article>
+        ) : productPreview ? (
+          <>
+            <FeaturedProducts home={preview.home} locale={locale} />
+            {!hidden.has("stories") && <StoriesGrid data={preview.home.stories} />}
+          </>
         ) : (
           <>
-            {!hidden.has("hero") && <NewFreshHero data={preview.home.hero} />}
-            <FeaturedProducts home={preview.home} locale={locale} />
+            {!hidden.has("hero") && <NewFreshHero locale={locale} data={preview.home.hero} />}
             {!hidden.has("industries") && (
               <IndustriesCarousel data={preview.home.industries} />
             )}
             {!hidden.has("highlights") && (
               <ContentHighlights data={preview.home.highlights} />
-            )}
-            {!hidden.has("stories") && (
-              <StoriesGrid data={preview.home.stories} />
             )}
             {!hidden.has("news") && <NewsGrid data={preview.home.news} />}
             {!hidden.has("technology") && (

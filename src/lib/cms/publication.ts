@@ -1,11 +1,14 @@
 import "server-only";
+import { legacyPromotion, retiredDocuments } from './retired-series';
+import { translate } from '../new-fresh/translate';
 import { localizeContent } from '@/lib/new-fresh/content-translations';
 import { i18nForLocale } from '@/lib/i18n/server';
 import { cache } from "react";
 import { getPublicProducts } from "@/lib/catalogue/published";
 import { newModelPath } from "@/lib/new-fresh/product-path";
 import { buildInitialSeedDocuments, getCmsDatabase, getCmsDatabaseMode } from "./database";
-import { applyLocaleOverlay } from "./locales";
+import { currentModel } from '../catalogue/range';
+import { applyLocaleOverlay, extractTranslatableEntries } from "./locales";
 import { brandLabel, defaultContact, normalizeContact } from "./site-settings";
 import type { CmsSiteLocale, CmsThemePayload } from "./types";
 
@@ -29,6 +32,8 @@ async function publishedRows(locale: CmsSiteLocale): Promise<Published[]> {
   );
 }
 
+const obsoleteCopy = /\b(?:methane|méthane|metano)\b|\bmethan(?!ol)|甲烷|メタン|TDLAS|laser (?:gas|CH4)|激光气体|HSM(?:300|1000|-PTZ-M)\b/i;
+
 const sections: Record<string, string> = {
   product_line: "products", area: "areas", industry: "industries", "article:press": "news", "article:story": "stories",
 };
@@ -37,9 +42,59 @@ export const getPublication = cache(async (locale: CmsSiteLocale) => {
   const [rows, products] = await Promise.all([publishedRows(locale), getPublicProducts(locale)]);
   const documents = new Map<string, Payload>();
   for (const row of rows) {
+    if (retiredDocuments.has(row.doc_key)) continue;
     const payload = typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload;
     const overlay = typeof row.translated_fields === "string" ? JSON.parse(row.translated_fields) : row.translated_fields;
-    documents.set(row.doc_key, applyLocaleOverlay(localizeContent(payload, locale), overlay));
+    const corrections: Record<string, string> = {};
+    const hiddenItems = new Set<string>();
+    const originalFields = extractTranslatableEntries(payload, Infinity);
+    for (const { path, sourceText } of originalFields) {
+      if (legacyPromotion(sourceText) || legacyPromotion(overlay?.[path])) {
+        const lastIndex = path.lastIndexOf(']');
+        if (lastIndex >= 0) hiddenItems.add(path.slice(0, lastIndex + 1));
+        if (lastIndex < 0) {
+          const message = path === 'search.placeholder' ? 'Search by model or parameter'
+            : path === 'introBody' ? 'Specify the equipment, mounting location, measurement range and communication requirements.'
+            : path === 'heroSubtitle' ? 'Temperature and vibration sensors'
+            : 'Ask our engineers for technical documentation for your model.';
+          corrections[path] = path === 'productLine' ? '—' : translate(locale, message);
+        }
+        continue;
+      }
+      const updated = currentModel(sourceText).replace('HWS10 / Magnetic / Magnetostrictive', 'HWS20 / Magnetic / Magnetostrictive');
+      if (updated !== sourceText) corrections[path] = updated;
+      if (obsoleteCopy.test(sourceText) || obsoleteCopy.test(overlay?.[path] ?? '')) {
+        corrections[path] = 'Process Instrumentation';
+      }
+    }
+    const current = applyLocaleOverlay(payload, corrections);
+    const translated = localizeContent(current, locale);
+    const approved = overlay && Object.fromEntries(Object.entries(overlay).filter(([path]) => !Object.hasOwn(corrections, path)));
+    const published = applyLocaleOverlay(translated, approved);
+    const counts: Record<string, string> = {};
+    const originals = new Map(originalFields.map(item => [item.path, item.sourceText]));
+    for (const { path, sourceText } of extractTranslatableEntries(published, Infinity)) {
+      const original = originals.get(path) ?? '';
+      if (/\b66(?:-SKU| SKUs| process| precision| proven| interactive)/i.test(original) && sourceText.includes('66')) {
+        counts[path] = sourceText.replace(/(?<![A-Za-z0-9.])66(?![0-9])/g, String(products.length));
+      }
+    }
+    function prune(value: unknown, path: string): unknown {
+      if (Array.isArray(value)) {
+        return value.flatMap((item, index) => {
+          const entry = path + '[' + index + ']';
+          if (hiddenItems.has(entry) || legacyPromotion(item)) return [];
+          return [prune(item, entry)];
+        });
+      }
+      if (!value || typeof value !== 'object') return value;
+      return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, prune(child, path ? path + '.' + key : key)]));
+    }
+    const clean = applyLocaleOverlay(published, counts);
+    if (row.doc_key === 'area:robotics' && legacyPromotion(clean.videoPoster)) {
+      clean.videoPoster = clean.heroImage;
+    }
+    documents.set(row.doc_key, hiddenItems.size ? prune(clean, '') as Payload : clean);
   }
   const theme = documents.get("chrome:theme") as unknown as CmsThemePayload | undefined;
   const contact = normalizeContact(theme?.contactSettings ?? defaultContact);
@@ -58,12 +113,13 @@ export const getPublication = cache(async (locale: CmsSiteLocale) => {
     return !/^\/new\/(?:(?:news|stories|areas|industries|products)\/|engineered-to-outrun$)/.test(path) || Object.hasOwn(routes, path);
   }
   function displayText(text: string) {
-    return text
+    return currentModel(text)
+      .replaceAll('HSM Process Suite (66 SKUs)', 'HSM Process Suite')
+      .replaceAll('HWS10 /', 'HWS20 /')
       .replaceAll("All 18 Industries", "All " + industryCount + " Industries")
       .replace(/\bHSM Sensors?\b(?! Technology)/g, () => brand)
       .replace(/\bHSM SENSORS?\b/g, () => brand.toUpperCase())
       .replaceAll("HSM Sensors Technology (Xiamen) Co., Ltd.", () => contact.legalName)
-      .replace(/\b66(?=-SKU| (?:SKUs?\b|precision process|process (?:measurement|instruments|sensors)|proven industrial|interactive HSM)|\s*款)/gi, String(products.length))
       .replaceAll(defaultContact.primaryPhone, () => contact.primaryPhone)
       .replaceAll(defaultContact.secondaryPhone, () => contact.secondaryPhone)
       .replaceAll(defaultContact.email, () => contact.email)
@@ -74,14 +130,23 @@ export const getPublication = cache(async (locale: CmsSiteLocale) => {
   }
   function render(value: unknown, field = ""): unknown {
     if (typeof value === "string") {
+      if (field === 'areaHref' && !visible(value)) return '/new/products';
+      if (field === 'productLine' && legacyPromotion(value)) return '';
+      if (field === 'productLine' && value === 'HSM Process Suite (66 SKUs)') return 'HSM Process Suite';
       if (field === "href" && (value === "/privacy" || value === "/terms")) return "/new" + value;
       if (field === "ctaHref" && !visible(value)) return "";
       if (field === "productLine" || field === "assetId" || field === "id" || field === "slug" || /^(?:https?:|\/|#)/.test(value)) return value;
       return displayText(value);
     }
+    if (field === 'popularSearches' || field === 'popularLinks') return [];
     if (field === "downloads") return value;
     if (Array.isArray(value)) {
       return value.filter(item => {
+        if (legacyPromotion(item?.imageSrc) || legacyPromotion(item)) return false;
+        if (item?.id === 'methane-safety' || item?.id === 'renewable-power') return false;
+        if (field === 'stats' && (item?.value === '0.06 s' || legacyPromotion(item?.value))) return false;
+        if (item?.href === '/products/gas' || item?.href === '/new/areas/renewable-power') return false;
+        if (field === 'products' && item === 'Process Instrumentation') return false;
         const href = item?.href ?? item?.cta?.href ?? item?.ctaHref;
         return typeof href !== "string" || visible(href);
       }).map(item => render(item));

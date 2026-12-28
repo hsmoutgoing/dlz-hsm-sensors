@@ -373,11 +373,7 @@ export function ModernContactForm({
               required
               minLength={10}
               className={subStyles.formTextarea}
-              placeholder={
-                isZh
-                  ? "请填写设备类型（如化工机泵/风机/选煤筛）、预计测点数（如 8/15/30 点试点）、防爆等级或量程接口需求..."
-                  : translate(locale, "Tell us about your rotating machinery, explosion-proof zone (Zone 0/1/20), wireless protocol (4G CAT1 / LoRa), or process range...")
-              }
+              placeholder={translate(locale, 'Specify the equipment, mounting location, measurement range and communication requirements.')}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
             />

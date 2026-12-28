@@ -35,10 +35,6 @@ const ZH_OPTION_LABELS: Record<string, string> = {
   "HSM IEM-Cloud AI Platform": "HSM IEM-Cloud AI 诊断平台",
   "Flow & Level Instrumentation": "流量与液位仪表",
   "Pressure & Temperature": "压力与温度仪表",
-  "Ex ia & Laser Methane": "本安防爆与激光甲烷",
-  "HSM-WZ Ultra (4G CAT1)": "HSM-WZ 超高频系列（4G CAT1）",
-  "HSMWZ-LR01 (LoRa 2km)": "HSMWZ-LR01（LoRa 2km）",
-  "HSM-WZ Split (High-Vib)": "HSM-WZ 分体高振系列",
   "Headquarters R&D & Factory": "厦门总部研发与制造基地",
   "Pilot Site Survey & Commissioning": "现场试点勘测与调试交付",
   "Explosion-Proof System Integration": "防爆系统集成与合规交付",
@@ -46,7 +42,7 @@ const ZH_OPTION_LABELS: Record<string, string> = {
 };
 
 function labelOpt(val: string, isZh: boolean): string {
-  if (val === "HSM Process Suite (66 SKUs)") return isZh ? "海思迈工业过程仪表" : "HSM Process Suite";
+  if (val === "HSM Process Suite") return isZh ? "海思迈工业过程仪表" : "HSM Process Suite";
   return isZh ? (ZH_OPTION_LABELS[val] ?? val) : val;
 }
 

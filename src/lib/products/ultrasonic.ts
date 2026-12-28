@@ -1,7 +1,7 @@
 import type { Product } from "@/lib/content-types";
 
 /**
- * The UB series is a family: seven sensing ranges in three barrel sizes.
+ * The HSMUF series is a family: seven sensing ranges in three barrel sizes.
  * Each model is its own product page because buyers search by sensing range
  * and barrel size, not by family name.
  */
@@ -53,7 +53,7 @@ const sharedSpecs = (range: string, blind: string, resolution: string, response:
 export const ultrasonicProducts: readonly Product[] = [
   {
     slug: "ub120-ultrasonic-sensor",
-    model: "UB120-12GM55",
+    model: "HSMUF120-12GM55",
     name: "Ultrasonic Proximity Sensor",
     variant: "20–120 mm, M12",
     category: "ultrasonic",
@@ -79,14 +79,14 @@ export const ultrasonicProducts: readonly Product[] = [
   },
   {
     slug: "ub200-ultrasonic-sensor",
-    model: "UB200-12GM65",
+    model: "HSMUF200-12GM65",
     name: "Ultrasonic Distance Sensor",
     variant: "20–120 mm, analogue",
     category: "ultrasonic",
     summary:
       "The analogue-output member of the M12 family: 4–20 mA, 0–10 V, RS485 Modbus and IO-Link on one sensor, with a 20–120 mm range. Use it where you need the distance value, not just a switch.",
     intro:
-      "Same acoustic front end as the UB120, with an output stage that reports the measured distance rather than a threshold crossing. Four interfaces are available on the same body — 4–20 mA, 0–10 V, RS485 Modbus RTU and IO-Link — so the sensor can be specified once and integrated into whichever control platform the machine uses. That matters for machine builders who ship the same mechanism to customers with different PLC standards.",
+      "Same acoustic front end as the HSMUF120, with an output stage that reports the measured distance rather than a threshold crossing. Four interfaces are available on the same body — 4–20 mA, 0–10 V, RS485 Modbus RTU and IO-Link — so the sensor can be specified once and integrated into whichever control platform the machine uses. That matters for machine builders who ship the same mechanism to customers with different PLC standards.",
     highlights: [
       "Analogue distance output, not just a switch",
       "4–20 mA, 0–10 V, RS485 Modbus and IO-Link",
@@ -145,7 +145,7 @@ export const ultrasonicProducts: readonly Product[] = [
   },
   {
     slug: "ub300-ultrasonic-sensor",
-    model: "UB300-18GM45",
+    model: "HSMUF300-18GM45",
     name: "Ultrasonic Proximity Sensor",
     variant: "30–300 mm, M18",
     category: "ultrasonic",
@@ -171,7 +171,7 @@ export const ultrasonicProducts: readonly Product[] = [
   },
   {
     slug: "ub500-ultrasonic-sensor",
-    model: "UB500-18GM45",
+    model: "HSMUF500-18GM45",
     name: "Ultrasonic Proximity Sensor",
     variant: "50–500 mm, M18",
     category: "ultrasonic",
@@ -197,7 +197,7 @@ export const ultrasonicProducts: readonly Product[] = [
   },
   {
     slug: "ub1000-ultrasonic-sensor",
-    model: "UB1000-18GM55",
+    model: "HSMUF1000-18GM55",
     name: "Ultrasonic Proximity Sensor",
     variant: "60–1000 mm, M18",
     category: "ultrasonic",
@@ -223,7 +223,7 @@ export const ultrasonicProducts: readonly Product[] = [
   },
   {
     slug: "ub2000-ultrasonic-sensor",
-    model: "UB2000-30GM60",
+    model: "HSMUF2000-30GM60",
     name: "Ultrasonic Proximity Sensor",
     variant: "100–2000 mm, M30",
     category: "ultrasonic",
@@ -249,7 +249,7 @@ export const ultrasonicProducts: readonly Product[] = [
   },
   {
     slug: "ub4000-ultrasonic-sensor",
-    model: "UB4000-30GM60",
+    model: "HSMUF4000-30GM60",
     name: "Ultrasonic Proximity Sensor",
     variant: "200–4000 mm, M30",
     category: "ultrasonic",

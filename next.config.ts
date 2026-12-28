@@ -66,6 +66,7 @@ const nextConfig: NextConfig = {
       { source: "/new-fresh", destination: "/new", permanent: true },
       { source: "/new-fresh/:path*", destination: "/new/:path*", permanent: true },
       { source: "/", destination: "/new", permanent: true },
+      { source: "/new/products/models/iot/hsmwz-121", destination: "/new/products/models/vibration/hsmwz-121", permanent: true },
       { source: "/products/:category/:slug", destination: "/new/products/models/:category/:slug", permanent: true },
       { source: "/products/:category", destination: "/new/products?category=:category", permanent: true },
       { source: "/industries/chemical", destination: "/new/industries/chemical", permanent: true },

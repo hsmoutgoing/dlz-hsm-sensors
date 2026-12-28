@@ -51,13 +51,13 @@ test('PDF requires both public visibility and a listed revision, including after
   assert.equal((await download()).status, 404);
   await assert.rejects(store.updateCmsAsset({ id, actor: { ...actor, role: 'editor' }, visibility: 'public' }), { status: 403 });
   await store.updateCmsAsset({ id, actor, visibility: 'public' });
-  const key = 'product_line:gofa';
-  assert.deepEqual((await cms.getPublishedProductLine('gofa')).downloads, []);
+  const key = 'product_line:genix';
+  assert.deepEqual((await cms.getPublishedProductLine('genix')).downloads, []);
   await draft(key, { downloads: [{ assetId: id, id, title: 'PDF', category: 'Manual', language: '中文',
     summary: '说明书', date: '2025-01-01', size: '10 MB', format: 'PDF' }] });
   assert.equal((await download()).status, 404);
   await change(key, 'publish', { directFromDraft: true });
-  const [file] = (await cms.getPublishedProductLine('gofa', 'zh')).downloads;
+  const [file] = (await cms.getPublishedProductLine('genix', 'zh')).downloads;
   assert.equal(file.size, body.length + ' B');
   assert.equal(file.href, '/api/cms/media/' + id);
   const response = await download();
@@ -67,18 +67,18 @@ test('PDF requires both public visibility and a listed revision, including after
   assert.deepEqual(Buffer.from(await response.arrayBuffer()), body);
   await store.updateCmsAsset({ id, actor, visibility: 'private' });
   assert.equal((await download()).status, 404);
-  assert.deepEqual((await cms.getPublishedProductLine('gofa')).downloads, []);
+  assert.deepEqual((await cms.getPublishedProductLine('genix')).downloads, []);
   await change(key, 'unlist');
   await store.updateCmsAsset({ id, actor, visibility: 'public' });
   assert.equal((await download()).status, 404);
-  assert.equal(await cms.getPublishedProductLine('gofa'), null);
-  assert.equal((await cms.getPublishedProductLines()).length, 4);
-  const press = 'article:press:news-1';
+  assert.equal(await cms.getPublishedProductLine('genix'), null);
+  assert.equal((await cms.getPublishedProductLines()).length, 1);
+  const press = 'article:press:news-3';
   await draft(press, { downloads: [{ assetId: id, label: '附件', size: '5 MB' }] });
   await change(press, 'publish', { directFromDraft: true });
-  assert.equal((await cms.getPublishedPressRelease('news-1')).downloads[0].href, file.href);
+  assert.equal((await cms.getPublishedPressRelease('news-3')).downloads[0].href, file.href);
   await deleteR2Object(objectKey);
-  assert.deepEqual((await cms.getPublishedPressRelease('news-1')).downloads, []);
+  assert.deepEqual((await cms.getPublishedPressRelease('news-3')).downloads, []);
   assert.equal((await download()).status, 404);
 });
 
@@ -95,11 +95,11 @@ test('existing site settings accept bilingual contact data only after publicatio
 });
 
 test('withdrawn models and empty CMS collections stay absent from public views', async () => {
-  await catalogue.query('UPDATE catalogue_p0.products SET listed = false WHERE model = $1', ['HWS10']);
-  const line = await cms.getPublishedProductLine('emax-3');
-  assert.ok(!line.linkedModels.some(item => item.model === 'HWS10'));
+  await catalogue.query('UPDATE catalogue_p0.products SET listed = false WHERE model = $1', ['HWS20']);
+  const line = await cms.getPublishedProductLine('digital-powertrain');
+  assert.ok(!line.linkedModels.some(item => item.model === 'HWS20'));
   const chrome = await cms.getPublishedChrome();
-  assert.match(JSON.stringify(chrome.header), /65-SKU/);
+  assert.match(JSON.stringify(chrome.header), /50-SKU/);
   await db.query("UPDATE cms_p0.documents SET listed = false WHERE doc_type IN ('industry','article','partner','area','page_campaign')");
   assert.deepEqual(await cms.getPublishedPartners(), []);
   assert.deepEqual(await cms.getPublishedIndustryDirectory(), []);
@@ -108,7 +108,7 @@ test('withdrawn models and empty CMS collections stay absent from public views',
   assert.equal(await cms.getPublishedBusinessArea('motion'), null);
   assert.equal(await cms.getPublishedCampaignData(), null);
   assert.equal(await cms.getPublishedStory('workforce-for-energy-resilience'), null);
-  assert.equal(await cms.getPublishedPressRelease('news-1'), null);
+  assert.equal(await cms.getPublishedPressRelease('news-3'), null);
   assert.equal(await cms.getPublishedProductLine('missing'), null);
   const home = await cms.getPublishedHomeData();
   assert.deepEqual(home.news.items, []);
